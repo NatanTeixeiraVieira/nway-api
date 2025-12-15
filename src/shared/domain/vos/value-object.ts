@@ -1,0 +1,43 @@
+export abstract class ValueObject {
+  equals(vo: this): boolean {
+    if (vo === null || vo === undefined) return false;
+
+    if (vo.constructor.name !== this.constructor.name) return false;
+
+    return ValueObject.isEqual(vo, this);
+  }
+
+  private static isEqual(a: ValueObject, b: ValueObject): boolean {
+    if (a === b) return true;
+
+    if (a == null || b == null) return a === b;
+    if (typeof a !== 'object' || typeof b !== 'object') {
+      return a === b;
+    }
+
+    if (a instanceof Date && b instanceof Date) {
+      return a.getTime() === b.getTime();
+    }
+
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (!ValueObject.isEqual(a[i], b[i])) return false;
+      }
+      return true;
+    }
+
+    const aKeys = Object.keys(a);
+    const bKeys = Object.keys(b);
+
+    if (aKeys.length !== bKeys.length) return false;
+
+    for (const key of aKeys) {
+      if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
+      if (!ValueObject.isEqual(a[key], b[key])) return false;
+    }
+
+    return true;
+  }
+}
