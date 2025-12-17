@@ -1,3 +1,4 @@
+import { ErrorCode } from '@/shared/domain/errors/code/error-code';
 import { ValueObject } from '@/shared/domain/vos/value-object';
 import { validate as uuidValidate } from 'uuid';
 
@@ -13,7 +14,7 @@ export class Id extends ValueObject {
   private validate(): void {
     const isValid = uuidValidate(this.value);
     if (!isValid) {
-      this.notification.addError('O ID precisa ser um UUID válido', 'id');
+      this.notification.addError(ErrorCode.INVALID_ID, 'id');
     }
   }
 

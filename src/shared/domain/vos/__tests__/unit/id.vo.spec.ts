@@ -1,3 +1,4 @@
+import { ErrorCode } from '@/shared/domain/errors/code/error-code';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { validate as uuidValidate } from 'uuid';
 
@@ -13,6 +14,9 @@ describe('Id Unit Tests', () => {
 
     expect(id.notification.hasErrors()).toBeTruthy();
     expect(id.notification['errors'].size).toBe(1);
+    expect(id.notification['errors'].get('id')).toStrictEqual([
+      ErrorCode.INVALID_ID,
+    ]);
     expect(validateSpy).toHaveBeenCalledTimes(1);
   });
 
