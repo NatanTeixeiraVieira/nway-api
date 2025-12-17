@@ -1,4 +1,8 @@
+import { Notification } from '@/shared/domain/validators/notification';
+
 export abstract class ValueObject {
+  notification: Notification = new Notification();
+
   equals(vo: this): boolean {
     if (vo === null || vo === undefined) return false;
 
