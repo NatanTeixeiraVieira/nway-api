@@ -1,4 +1,5 @@
 import { Getter } from '@/shared/domain/decorators/getter.decorator';
+import { Notification } from '@/shared/domain/validators/notification';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 type Audit = {
@@ -20,11 +21,12 @@ type ConstructorEntityProps = {
   audit?: Audit;
 };
 
-type BaseProps = Record<string, unknown>;
+export type BaseProps = Record<string, unknown>;
 
 @Getter()
 export abstract class Entity<Props extends BaseProps> {
-  private readonly props: Props & EntityProps;
+  readonly notification: Notification = new Notification();
+  protected readonly props: Props & EntityProps;
 
   constructor(props: Props & ConstructorEntityProps) {
     this.props = {
@@ -40,7 +42,7 @@ export abstract class Entity<Props extends BaseProps> {
   }
 
   get id() {
-    return this.props.id.value;
+    return this.props.id;
   }
 
   get audit() {
