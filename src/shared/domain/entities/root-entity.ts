@@ -1,10 +1,11 @@
-import { BaseProps, Entity } from '@/shared/domain/entities/entity';
+import { Audit, BaseProps, Entity } from '@/shared/domain/entities/entity';
 import { DomainEvent } from '@/shared/domain/events/domain-event';
 import EventEmitter from 'events';
 
 export abstract class RootEntity<
   Props extends BaseProps,
-> extends Entity<Props> {
+  A extends Audit,
+> extends Entity<Props, A> {
   events: Set<DomainEvent> = new Set<DomainEvent>();
   localMediator = new EventEmitter();
 

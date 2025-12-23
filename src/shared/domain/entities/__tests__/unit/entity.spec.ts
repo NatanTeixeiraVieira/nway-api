@@ -1,4 +1,4 @@
-import { Entity } from '@/shared/domain/entities/entity';
+import { Audit, Entity } from '@/shared/domain/entities/entity';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 type StubEntityProps = {
@@ -8,7 +8,7 @@ type StubEntityProps = {
 
 interface StubEntity extends StubEntityProps {}
 
-class StubEntity extends Entity<StubEntityProps> {}
+class StubEntity extends Entity<StubEntityProps, Audit> {}
 
 describe('Entity unit tests', () => {
   describe('constructor', () => {

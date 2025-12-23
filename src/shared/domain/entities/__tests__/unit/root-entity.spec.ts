@@ -1,3 +1,4 @@
+import { Audit } from '@/shared/domain/entities/entity';
 import { RootEntity } from '@/shared/domain/entities/root-entity';
 import { DomainEvent } from '@/shared/domain/events/domain-event';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -22,7 +23,7 @@ type StubRootEntityProps = {
 
 interface StubRootEntity extends StubRootEntityProps {}
 
-class StubRootEntity extends RootEntity<StubRootEntityProps> {
+class StubRootEntity extends RootEntity<StubRootEntityProps, Audit> {
   constructor(props: StubRootEntityProps) {
     super(props);
     this.registerHandler(StubEvent.name, this.onStubEvent.bind(this));

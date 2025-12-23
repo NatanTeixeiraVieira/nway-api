@@ -2,33 +2,33 @@ import { Getter } from '@/shared/domain/decorators/getter.decorator';
 import { Notification } from '@/shared/domain/validators/notification';
 import { Id } from '@/shared/domain/vos/id.vo';
 
-type Audit = {
+export type Audit = {
   createdAt?: Date;
   updatedAt?: Date;
   deletedAt?: Date | null;
   createdBy?: Id;
   updatedBy?: Id;
   deletedBy?: Id | null;
-};
+} | null;
 
-type EntityProps = {
+type EntityProps<A> = {
   id: Id;
-  audit?: Audit;
+  audit?: A;
 };
 
-type ConstructorEntityProps = {
+type ConstructorEntityProps<A> = {
   id?: string;
-  audit?: Audit;
+  audit?: A;
 };
 
 export type BaseProps = Record<string, unknown>;
 
 @Getter()
-export abstract class Entity<Props extends BaseProps> {
+export abstract class Entity<Props extends BaseProps, A extends Audit> {
   readonly notification: Notification = new Notification();
-  protected readonly props: Props & EntityProps;
+  protected readonly props: Props & EntityProps<A>;
 
-  constructor(props: Props & ConstructorEntityProps) {
+  constructor(props: Props & ConstructorEntityProps<A>) {
     this.props = {
       ...props,
       id: new Id(props.id),
@@ -49,17 +49,17 @@ export abstract class Entity<Props extends BaseProps> {
     return this.props.audit;
   }
 
-  toJSON(): Props & EntityProps {
+  toJSON(): Props & EntityProps<A> {
     return {
       ...this.props,
     };
   }
 
-  private normalizeAudit(audit?: Audit): Audit | undefined {
-    if (!audit) return undefined;
+  private normalizeAudit(audit?: A): A | undefined {
+    if (audit === undefined || audit === null) return undefined;
 
     return Object.fromEntries(
       Object.entries(audit).filter(([, value]) => value !== undefined),
-    ) as Audit;
+    ) as A;
   }
 }
