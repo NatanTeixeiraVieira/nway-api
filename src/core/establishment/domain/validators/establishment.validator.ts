@@ -1,0 +1,67 @@
+import { Establishment } from '@/core/establishment/domain/entities/establishment.entity';
+import { EstablishmentErrorCode } from '@/core/establishment/domain/errors/code/establishment-error-code';
+import { ClassValidatorFields } from '@/shared/domain/validators/class-validator-fields';
+import { Notification } from '@/shared/domain/validators/notification';
+
+class EstablishmentRules {
+  name: string;
+
+  corporateReason: string;
+
+  description: string | null;
+
+  showRelatedProducts: boolean;
+
+  active: boolean;
+
+  complement: string | null;
+
+  constructor(aggregate: Establishment) {
+    Object.assign(this, aggregate);
+  }
+}
+
+class EstablishmentValidator extends ClassValidatorFields {
+  validate(
+    notification: Notification,
+    data: Establishment,
+    fields?: string[],
+  ): boolean {
+    const newFields = fields?.length ? fields : undefined;
+
+    this.validateActiveEstablishmentRules(notification, data);
+
+    return super.validate(
+      notification,
+      new EstablishmentRules(data),
+      newFields,
+    );
+  }
+
+  private validateActiveEstablishmentRules(
+    notification: Notification,
+    data: Establishment,
+  ): void {
+    if (!data.active) return;
+
+    if (!data.payer) {
+      notification.addError(
+        EstablishmentErrorCode.ESTABLISHMENT_ACTIVE_REQUIRES_PAYER,
+        'payer',
+      );
+    }
+
+    if (!data.nextDueDate) {
+      notification.addError(
+        EstablishmentErrorCode.ESTABLISHMENT_ACTIVE_REQUIRES_NEXT_DUE_DATE,
+        'nextDueDate',
+      );
+    }
+  }
+}
+
+export class EstablishmentValidatorFactory {
+  static create() {
+    return new EstablishmentValidator();
+  }
+}
