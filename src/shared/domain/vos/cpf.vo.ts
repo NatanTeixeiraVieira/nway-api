@@ -14,7 +14,7 @@ export class Cpf extends ValueObject {
   private validate(): void {
     const isValid = validateCpf(this.value);
     if (!isValid) {
-      this.notification.addError(ErrorCode.INVALID_CPF, 'cpf');
+      this._notification.addError(ErrorCode.INVALID_CPF, 'cpf');
     }
   }
 }

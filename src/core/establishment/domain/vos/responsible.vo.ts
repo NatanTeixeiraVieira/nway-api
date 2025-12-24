@@ -3,15 +3,15 @@ import { PhoneNumber } from '@/shared/domain/vos/phone-number.vo';
 import { ValueObject } from '@/shared/domain/vos/value-object';
 
 type ResponsibleProps = {
-  responsibleName: string;
-  responsibleCpf: Cpf;
-  responsiblePhoneNumber: PhoneNumber;
+  name: string;
+  cpf: Cpf;
+  phoneNumber: PhoneNumber;
 };
 
 export class Responsible extends ValueObject {
-  readonly responsibleName: string;
-  readonly responsibleCpf: Cpf;
-  readonly responsiblePhoneNumber: PhoneNumber;
+  readonly name: string;
+  readonly cpf: Cpf;
+  readonly phoneNumber: PhoneNumber;
 
   constructor(props: ResponsibleProps) {
     super();

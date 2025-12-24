@@ -1,36 +1,44 @@
+export interface Notifiable {
+  notification: Notification;
+}
+
+export type NotifiableKeys<T> = {
+  [K in keyof T]: T[K] extends Notifiable | null ? K : never;
+}[keyof T];
+
 export class Notification {
-  private readonly errors = new Map<string, string[] | string>();
+  private readonly _errors = new Map<string, string[] | string>();
 
   addError(error: string, field?: string) {
     if (field) {
-      const errors = (this.errors.get(field) ?? []) as string[];
+      const errors = (this._errors.get(field) ?? []) as string[];
       errors.indexOf(error) === -1 && errors.push(error);
-      this.errors.set(field, errors);
+      this._errors.set(field, errors);
     } else {
-      this.errors.set(error, error);
+      this._errors.set(error, error);
     }
   }
 
   setError(error: string | string[], field?: string) {
     if (field) {
-      this.errors.set(field, Array.isArray(error) ? error : [error]);
+      this._errors.set(field, Array.isArray(error) ? error : [error]);
     } else {
       if (Array.isArray(error)) {
         error.forEach((value) => {
-          this.errors.set(value, value);
+          this._errors.set(value, value);
         });
         return;
       }
-      this.errors.set(error, error);
+      this._errors.set(error, error);
     }
   }
 
   hasErrors(): boolean {
-    return this.errors.size > 0;
+    return this._errors.size > 0;
   }
 
   copyErrors(notification: Notification) {
-    notification.errors.forEach((value, field) => {
+    notification._errors.forEach((value, field) => {
       if (Array.isArray(value)) {
         value.forEach((error) => {
           this.addError(error, field);
@@ -46,14 +54,14 @@ export class Notification {
   }
 
   replaceErrors(notification: Notification) {
-    notification.errors.forEach((value, field) => {
+    notification._errors.forEach((value, field) => {
       this.setError(value, field);
     });
   }
 
   toJSON() {
     const errors: Array<string | { [key: string]: string[] }> = [];
-    this.errors.forEach((value, key) => {
+    this._errors.forEach((value, key) => {
       if (typeof value === 'string') {
         errors.push(value);
       } else {
@@ -61,5 +69,9 @@ export class Notification {
       }
     });
     return errors;
+  }
+
+  get errors() {
+    return this._errors;
   }
 }

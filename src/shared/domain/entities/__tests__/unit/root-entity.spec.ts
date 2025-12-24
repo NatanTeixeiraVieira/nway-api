@@ -29,6 +29,8 @@ class StubRootEntity extends RootEntity<StubRootEntityProps, Audit> {
     this.registerHandler(StubEvent.name, this.onStubEvent.bind(this));
   }
 
+  protected validate(): void {}
+
   operation() {
     this.props.name = this.name.toUpperCase();
     this.applyEvent(new StubEvent(this.id, this.name));

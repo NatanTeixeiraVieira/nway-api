@@ -13,9 +13,9 @@ export function EstablishmentDataBuilder(
   props?: Partial<Establishment & { id: string }>,
 ): Establishment {
   const responsible = new Responsible({
-    responsibleName: 'John Doe',
-    responsibleCpf: new Cpf('12345678909'),
-    responsiblePhoneNumber: new PhoneNumber('5511987654321'),
+    name: 'John Doe',
+    cpf: new Cpf('12345678909'),
+    phoneNumber: new PhoneNumber('5511987654321'),
   });
 
   const address = new Address({
@@ -43,7 +43,7 @@ export function EstablishmentDataBuilder(
     coordinates,
     cnpj,
     corporateReason: 'My Corporate Reason',
-    establishmentPhoneNumber: phoneNumber,
+    phoneNumber,
     slug,
     payer: null,
     nextDueDate: null,

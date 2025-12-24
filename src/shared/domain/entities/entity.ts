@@ -1,5 +1,8 @@
 import { Getter } from '@/shared/domain/decorators/getter.decorator';
-import { Notification } from '@/shared/domain/validators/notification';
+import {
+  Notifiable,
+  Notification,
+} from '@/shared/domain/validators/notification';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 export type Audit = {
@@ -21,14 +24,19 @@ type ConstructorEntityProps<A> = {
   audit?: A;
 };
 
+export type ConstructorProps<Props, A> = Props & ConstructorEntityProps<A>;
+
 export type BaseProps = Record<string, unknown>;
 
 @Getter()
-export abstract class Entity<Props extends BaseProps, A extends Audit> {
-  readonly notification: Notification = new Notification();
+export abstract class Entity<
+  Props extends BaseProps,
+  A extends Audit,
+> implements Notifiable {
+  private readonly _notification: Notification = new Notification();
   protected readonly props: Props & EntityProps<A>;
 
-  constructor(props: Props & ConstructorEntityProps<A>) {
+  constructor(props: ConstructorProps<Props, A>) {
     this.props = {
       ...props,
       id: new Id(props.id),
@@ -61,5 +69,9 @@ export abstract class Entity<Props extends BaseProps, A extends Audit> {
     return Object.fromEntries(
       Object.entries(audit).filter(([, value]) => value !== undefined),
     ) as A;
+  }
+
+  get notification() {
+    return this._notification;
   }
 }

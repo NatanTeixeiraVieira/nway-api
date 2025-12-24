@@ -11,7 +11,7 @@ export class Cnpj extends ValueObject {
   private validate(): void {
     const isValid = validateCnpj(this.value);
     if (!isValid) {
-      this.notification.addError(ErrorCode.INVALID_CNPJ, 'cnpj');
+      this._notification.addError(ErrorCode.INVALID_CNPJ, 'cnpj');
     }
   }
 }

@@ -16,12 +16,12 @@ export class PostalCode extends ValueObject {
 
   private validate() {
     if (!/^\d{8}$/.test(this.value)) {
-      this.notification.addError(ErrorCode.INVALID_POSTAL_CODE, 'postalCode');
+      this._notification.addError(ErrorCode.INVALID_POSTAL_CODE, 'postalCode');
       return;
     }
 
     if (/^(\d)\1{7}$/.test(this.value)) {
-      this.notification.addError(ErrorCode.INVALID_POSTAL_CODE, 'postalCode');
+      this._notification.addError(ErrorCode.INVALID_POSTAL_CODE, 'postalCode');
     }
   }
 }

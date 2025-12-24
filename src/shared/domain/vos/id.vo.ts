@@ -14,7 +14,7 @@ export class Id extends ValueObject {
   private validate(): void {
     const isValid = uuidValidate(this.value);
     if (!isValid) {
-      this.notification.addError(ErrorCode.INVALID_ID, 'id');
+      this._notification.addError(ErrorCode.INVALID_ID, 'id');
     }
   }
 

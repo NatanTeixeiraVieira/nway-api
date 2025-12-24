@@ -4,15 +4,15 @@ import { Email } from '@/shared/domain/vos/email.vo';
 import { ValueObject } from '@/shared/domain/vos/value-object';
 
 type PayerProps = {
-  payerName: string;
-  payerDocument: Cpf | Cnpj;
-  payerEmail: Email;
+  name: string;
+  document: Cpf | Cnpj;
+  email: Email;
 };
 
 export class Payer extends ValueObject {
-  readonly payerName: string;
-  readonly payerDocument: Cpf | Cnpj;
-  readonly payerEmail: Email;
+  readonly name: string;
+  readonly document: Cpf | Cnpj;
+  readonly email: Email;
 
   constructor(props: PayerProps) {
     super();

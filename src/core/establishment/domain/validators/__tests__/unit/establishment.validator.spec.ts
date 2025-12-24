@@ -37,6 +37,7 @@ describe('EstablishmentValidator unit tests', () => {
   describe('validate', () => {
     it('should call super.validate with EstablishmentRules', () => {
       const establishment = EstablishmentDataBuilder();
+      mockSuperValidate.mockClear(); // Clear calls from constructor
 
       validator.validate(notification, establishment);
 
@@ -57,6 +58,7 @@ describe('EstablishmentValidator unit tests', () => {
 
     it('should call super.validate with filtered fields when fields parameter is provided', () => {
       const establishment = EstablishmentDataBuilder();
+      mockSuperValidate.mockClear(); // Clear calls from constructor
       const fields = ['name', 'corporateReason'];
 
       validator.validate(notification, establishment, fields);
@@ -70,6 +72,7 @@ describe('EstablishmentValidator unit tests', () => {
 
     it('should not pass fields parameter when empty array is provided', () => {
       const establishment = EstablishmentDataBuilder();
+      mockSuperValidate.mockClear(); // Clear calls from constructor
 
       validator.validate(notification, establishment, []);
 
@@ -82,6 +85,7 @@ describe('EstablishmentValidator unit tests', () => {
 
     it('should return the result from super.validate', () => {
       const establishment = EstablishmentDataBuilder();
+      mockSuperValidate.mockClear(); // Clear calls from constructor
       mockSuperValidate.mockReturnValue(false);
 
       const result = validator.validate(notification, establishment);
@@ -106,9 +110,9 @@ describe('EstablishmentValidator unit tests', () => {
 
     it('should not add errors when establishment is active and has payer and nextDueDate', () => {
       const payer = new Payer({
-        payerName: 'Payer Name',
-        payerDocument: new Cpf('12345678909'),
-        payerEmail: new Email('payer@example.com'),
+        name: 'Payer Name',
+        document: new Cpf('12345678909'),
+        email: new Email('payer@example.com'),
       });
       const nextDueDate = new Date();
       const establishment = EstablishmentDataBuilder({
@@ -141,9 +145,9 @@ describe('EstablishmentValidator unit tests', () => {
 
     it('should add error when establishment is active but nextDueDate is null', () => {
       const payer = new Payer({
-        payerName: 'Payer Name',
-        payerDocument: new Cpf('12345678909'),
-        payerEmail: new Email('payer@example.com'),
+        name: 'Payer Name',
+        document: new Cpf('12345678909'),
+        email: new Email('payer@example.com'),
       });
       const establishment = EstablishmentDataBuilder({
         active: true,
@@ -197,9 +201,9 @@ describe('EstablishmentValidator unit tests', () => {
 
     it('should not add errors when establishment is active and nextDueDate is a valid date', () => {
       const payer = new Payer({
-        payerName: 'Payer Name',
-        payerDocument: new Cpf('12345678909'),
-        payerEmail: new Email('payer@example.com'),
+        name: 'Payer Name',
+        document: new Cpf('12345678909'),
+        email: new Email('payer@example.com'),
       });
       const nextDueDate = new Date('2024-12-31');
       const establishment = EstablishmentDataBuilder({

@@ -12,7 +12,10 @@ export class PhoneNumber extends ValueObject {
 
   private validate() {
     if (this.value.length !== 13 && this.value.length !== 12) {
-      this.notification.addError(ErrorCode.INVALID_PHONE_NUMBER, 'phoneNumber');
+      this._notification.addError(
+        ErrorCode.INVALID_PHONE_NUMBER,
+        'phoneNumber',
+      );
     }
 
     this.validateBrazilianPhoneNumber();
@@ -20,7 +23,10 @@ export class PhoneNumber extends ValueObject {
 
   private validateBrazilianPhoneNumber() {
     if (!this.value.startsWith('55')) {
-      this.notification.addError(ErrorCode.INVALID_PHONE_NUMBER, 'phoneNumber');
+      this._notification.addError(
+        ErrorCode.INVALID_PHONE_NUMBER,
+        'phoneNumber',
+      );
     }
   }
 }

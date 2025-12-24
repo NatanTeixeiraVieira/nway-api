@@ -1,7 +1,10 @@
-import { Notification } from '@/shared/domain/validators/notification';
+import {
+  Notifiable,
+  Notification,
+} from '@/shared/domain/validators/notification';
 
-export abstract class ValueObject {
-  readonly notification: Notification = new Notification();
+export abstract class ValueObject implements Notifiable {
+  protected readonly _notification: Notification = new Notification();
 
   equals(vo: this): boolean {
     if (vo === null || vo === undefined) return false;
@@ -43,5 +46,9 @@ export abstract class ValueObject {
     }
 
     return true;
+  }
+
+  get notification() {
+    return this._notification;
   }
 }

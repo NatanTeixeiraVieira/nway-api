@@ -13,8 +13,8 @@ describe('Id Unit Tests', () => {
     const id = new Id('invalid-uuid');
 
     expect(id.notification.hasErrors()).toBeTruthy();
-    expect(id.notification['errors'].size).toBe(1);
-    expect(id.notification['errors'].get('id')).toStrictEqual([
+    expect(id.notification.errors.size).toBe(1);
+    expect(id.notification.errors.get('id')).toStrictEqual([
       ErrorCode.INVALID_ID,
     ]);
     expect(validateSpy).toHaveBeenCalledTimes(1);

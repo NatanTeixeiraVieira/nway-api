@@ -36,8 +36,8 @@ describe('Cnpj unit tests', () => {
 
       expect(cnpj.value).toBe(invalidCnpj);
       expect(cnpj.notification.hasErrors()).toBeTruthy();
-      expect(cnpj.notification['errors'].size).toBe(1);
-      expect(cnpj.notification['errors'].get('cnpj')).toStrictEqual([
+      expect(cnpj.notification.errors.size).toBe(1);
+      expect(cnpj.notification.errors.get('cnpj')).toStrictEqual([
         ErrorCode.INVALID_CNPJ,
       ]);
       expect(mockValidateCnpj).toHaveBeenCalledWith(invalidCnpj);
@@ -52,8 +52,8 @@ describe('Cnpj unit tests', () => {
 
       expect(cnpj.value).toBe(invalidCnpj);
       expect(cnpj.notification.hasErrors()).toBeTruthy();
-      expect(cnpj.notification['errors'].size).toBe(1);
-      expect(cnpj.notification['errors'].get('cnpj')).toStrictEqual([
+      expect(cnpj.notification.errors.size).toBe(1);
+      expect(cnpj.notification.errors.get('cnpj')).toStrictEqual([
         ErrorCode.INVALID_CNPJ,
       ]);
       expect(mockValidateCnpj).toHaveBeenCalledWith(invalidCnpj);
@@ -68,8 +68,8 @@ describe('Cnpj unit tests', () => {
 
       expect(cnpj.value).toBe(invalidCnpj);
       expect(cnpj.notification.hasErrors()).toBeTruthy();
-      expect(cnpj.notification['errors'].size).toBe(1);
-      expect(cnpj.notification['errors'].get('cnpj')).toStrictEqual([
+      expect(cnpj.notification.errors.size).toBe(1);
+      expect(cnpj.notification.errors.get('cnpj')).toStrictEqual([
         ErrorCode.INVALID_CNPJ,
       ]);
       expect(mockValidateCnpj).toHaveBeenCalledWith(invalidCnpj);
@@ -84,8 +84,8 @@ describe('Cnpj unit tests', () => {
 
       expect(cnpj.value).toBe(invalidCnpj);
       expect(cnpj.notification.hasErrors()).toBeTruthy();
-      expect(cnpj.notification['errors'].size).toBe(1);
-      expect(cnpj.notification['errors'].get('cnpj')).toStrictEqual([
+      expect(cnpj.notification.errors.size).toBe(1);
+      expect(cnpj.notification.errors.get('cnpj')).toStrictEqual([
         ErrorCode.INVALID_CNPJ,
       ]);
       expect(mockValidateCnpj).toHaveBeenCalledWith(invalidCnpj);
@@ -100,8 +100,8 @@ describe('Cnpj unit tests', () => {
 
       expect(cnpj.value).toBe(invalidCnpj);
       expect(cnpj.notification.hasErrors()).toBeTruthy();
-      expect(cnpj.notification['errors'].size).toBe(1);
-      expect(cnpj.notification['errors'].get('cnpj')).toStrictEqual([
+      expect(cnpj.notification.errors.size).toBe(1);
+      expect(cnpj.notification.errors.get('cnpj')).toStrictEqual([
         ErrorCode.INVALID_CNPJ,
       ]);
       expect(mockValidateCnpj).toHaveBeenCalledWith(invalidCnpj);
@@ -116,8 +116,8 @@ describe('Cnpj unit tests', () => {
 
       expect(cnpj.value).toBe(invalidCnpj);
       expect(cnpj.notification.hasErrors()).toBeTruthy();
-      expect(cnpj.notification['errors'].size).toBe(1);
-      expect(cnpj.notification['errors'].get('cnpj')).toStrictEqual([
+      expect(cnpj.notification.errors.size).toBe(1);
+      expect(cnpj.notification.errors.get('cnpj')).toStrictEqual([
         ErrorCode.INVALID_CNPJ,
       ]);
       expect(mockValidateCnpj).toHaveBeenCalledWith(invalidCnpj);

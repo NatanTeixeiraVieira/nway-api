@@ -21,7 +21,7 @@ export class Coordinates extends ValueObject {
     const isValidLongitude = this.longitude >= -180 && this.longitude <= 180;
 
     if (!isValidLatitude || !isValidLongitude) {
-      this.notification.addError(ErrorCode.INVALID_COORDINATES, 'coordinates');
+      this._notification.addError(ErrorCode.INVALID_COORDINATES, 'coordinates');
     }
   }
 }

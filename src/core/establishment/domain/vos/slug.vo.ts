@@ -22,12 +22,12 @@ export class Slug extends ValueObject {
 
   private validate() {
     if (!this.value) {
-      this.notification.addError(EstablishmentErrorCode.INVALID_SLUG, 'slug');
+      this._notification.addError(EstablishmentErrorCode.INVALID_SLUG, 'slug');
     }
 
     const isValidFormat = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(this.value);
     if (!isValidFormat) {
-      this.notification.addError(EstablishmentErrorCode.INVALID_SLUG, 'slug');
+      this._notification.addError(EstablishmentErrorCode.INVALID_SLUG, 'slug');
     }
   }
 }

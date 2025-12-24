@@ -16,14 +16,14 @@ export class Email extends ValueObject {
 
   private validate() {
     if (!this.value) {
-      this.notification.addError(ErrorCode.INVALID_EMAIL, 'email');
+      this._notification.addError(ErrorCode.INVALID_EMAIL, 'email');
       return;
     }
 
     const isValidFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value);
 
     if (!isValidFormat) {
-      this.notification.addError(ErrorCode.INVALID_EMAIL, 'email');
+      this._notification.addError(ErrorCode.INVALID_EMAIL, 'email');
     }
   }
 }
