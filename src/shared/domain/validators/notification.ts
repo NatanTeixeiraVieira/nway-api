@@ -38,7 +38,7 @@ export class Notification {
   }
 
   copyErrors(notification: Notification) {
-    notification._errors.forEach((value, field) => {
+    notification.errors.forEach((value, field) => {
       if (Array.isArray(value)) {
         value.forEach((error) => {
           this.addError(error, field);
@@ -54,14 +54,14 @@ export class Notification {
   }
 
   replaceErrors(notification: Notification) {
-    notification._errors.forEach((value, field) => {
+    notification.errors.forEach((value, field) => {
       this.setError(value, field);
     });
   }
 
   toJSON() {
     const errors: Array<string | { [key: string]: string[] }> = [];
-    this._errors.forEach((value, key) => {
+    this.errors.forEach((value, key) => {
       if (typeof value === 'string') {
         errors.push(value);
       } else {
