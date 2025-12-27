@@ -1,0 +1,144 @@
+import { EstablishmentErrorCodeApp } from '@/core/establishment/application/errors/code/establishment-error-code-app';
+import {
+  EstablishmentOutput,
+  EstablishmentOutputMapper,
+} from '@/core/establishment/application/outputs/establishment.output';
+import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
+import { Establishment } from '@/core/establishment/domain/entities/establishment.entity';
+import { EstablishmentRegisteredEvent } from '@/core/establishment/domain/events/establishment-registered.event';
+import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
+import { NotFoundError } from '@/shared/application/errors/not-found-error';
+import { CityQuery } from '@/shared/application/queries/city.query';
+import { PlanQuery } from '@/shared/application/queries/plan.query';
+import { CnpjService } from '@/shared/application/services/cnpj.service';
+import { PostalCodeService } from '@/shared/application/services/postal-code.service';
+import { UseCase } from '@/shared/application/usecases/use-case';
+import { City } from '@/shared/domain/entities/city.entity';
+import { EventDispatcher } from '@/shared/domain/events/event-dispatcher';
+import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
+
+type Input = {
+  postalCode: string;
+  neighborhood: string;
+  street: string;
+  streetNumber: string;
+  complement?: string | null;
+
+  responsibleName: string;
+  responsibleCpf: string;
+  responsiblePhoneNumber: string;
+
+  cnpj: string;
+
+  establishmentName: string;
+  establishmentPhoneNumber: string;
+  slug: string;
+
+  email: string;
+  password: string;
+};
+
+export class RegisterEstablishmentUseCase implements UseCase<
+  Input,
+  EstablishmentOutput
+> {
+  constructor(
+    private readonly uow: UnitOfWork,
+    private readonly establishmentQuery: EstablishmentQuery,
+    private readonly planQuery: PlanQuery,
+    private readonly cityQuery: CityQuery,
+    private readonly establishmentRepository: EstablishmentRepository,
+    private readonly postalCodeService: PostalCodeService,
+    private readonly establishmentOutputMapper: EstablishmentOutputMapper,
+    private readonly cnpjService: CnpjService,
+    private readonly eventDispatcher: EventDispatcher,
+  ) {}
+
+  async execute(input: Input): Promise<EstablishmentOutput> {
+    await this.validateRepeatedData(input.cnpj, input.slug);
+
+    const establishment = await this.registerEstablishment(input);
+
+    establishment.applyEvent(
+      new EstablishmentRegisteredEvent({
+        aggregateId: establishment.id,
+        email: input.email,
+        password: input.password,
+      }),
+    );
+
+    if (establishment.hasErrors()) {
+      throw new EntityValidationError(establishment.notification.toJSON());
+    }
+
+    await this.uow.do(async () => {
+      await this.establishmentRepository.create(establishment);
+      await this.eventDispatcher.publish(establishment);
+    });
+
+    return this.establishmentOutputMapper.toOutput(establishment);
+  }
+
+  private async validateRepeatedData(cnpj: string, slug: string) {
+    const [cnpjExists, slugExists] = await Promise.all([
+      this.establishmentQuery.cnpjExists(cnpj),
+      this.establishmentQuery.slugExists(slug),
+    ]);
+
+    if (cnpjExists) {
+      throw new ConflictError(EstablishmentErrorCodeApp.CNPJ_ALREADY_EXISTS);
+    }
+
+    if (slugExists) {
+      throw new ConflictError(EstablishmentErrorCodeApp.SLUG_ALREADY_EXISTS);
+    }
+  }
+
+  private async registerEstablishment(input: Input): Promise<Establishment> {
+    const cnpjInfos = await this.cnpjService.findInfosByCnpj(input.cnpj);
+
+    if (!cnpjInfos) {
+      throw new NotFoundError(EstablishmentErrorCodeApp.CNPJ_NOT_FOUND);
+    }
+
+    const [plan, postalCodeInfos] = await Promise.all([
+      this.planQuery.findFirst(),
+      this.postalCodeService.findInfosByPostalCode(input.postalCode),
+    ]);
+
+    const city = await this.findCityByNames(postalCodeInfos.city);
+
+    return Establishment.register({
+      postalCode: input.postalCode,
+      cityId: city.id,
+      neighborhood: input.neighborhood,
+      street: input.street,
+      streetNumber: input.streetNumber,
+      complement: input.complement,
+      cnpj: input.cnpj,
+      longitude: +postalCodeInfos.location.coordinates.longitude,
+      latitude: +postalCodeInfos.location.coordinates.latitude,
+      corporateReason: cnpjInfos.corporateReason,
+      establishmentPhoneNumber: input.establishmentPhoneNumber,
+      establishmentName: input.establishmentName,
+      planId: plan.id,
+      responsibleCpf: input.responsibleCpf,
+      responsibleName: input.responsibleName,
+      responsiblePhoneNumber: input.responsiblePhoneNumber,
+      slug: input.slug,
+    });
+  }
+
+  private async findCityByNames(cityName: string): Promise<City> {
+    const city = await this.cityQuery.findByName(cityName);
+
+    if (!city) {
+      throw new NotFoundError(ErrorCodeApp.CITY_NOT_FOUND);
+    }
+
+    return city;
+  }
+}

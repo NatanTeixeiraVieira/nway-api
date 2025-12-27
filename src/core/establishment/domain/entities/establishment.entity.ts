@@ -43,9 +43,19 @@ export class Establishment extends RootEntity<
   EstablishmentProps,
   EstablishmentAudit
 > {
+  // constructor(props: EstablishmentProps) {
+  //   super(props);
+  //   this.registerHandler(
+  //     EstablishmentRegisteredEvent.name,
+  //     this.onEstablishmentRegistered.bind(this),
+  //   );
+  // }
+
   static register(props: EstablishmentRegisterCommand): Establishment {
     return EstablishmentFactory.registerFromCommand(props);
   }
+
+  // private onEstablishmentRegistered() {}
 
   protected validate(fields?: string[]) {
     const validator = EstablishmentValidatorFactory.create();
