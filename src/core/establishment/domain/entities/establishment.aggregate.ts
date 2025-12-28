@@ -6,6 +6,7 @@ import { EstablishmentValidatorFactory } from '@/core/establishment/domain/valid
 import { Payer } from '@/core/establishment/domain/vos/payer.vo';
 import { Responsible } from '@/core/establishment/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/domain/vos/slug.vo';
+import { Theme } from '@/core/establishment/domain/vos/theme.vo';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Address } from '@/shared/domain/vos/address.vo';
@@ -35,6 +36,7 @@ export type EstablishmentProps = {
   showRelatedProducts: boolean;
   active: boolean;
   planId: Id;
+  theme: Theme;
 };
 
 export interface Establishment extends EstablishmentProps {}
@@ -69,6 +71,7 @@ export class Establishment extends AggregateRoot<
     this.copyErrors('planId');
     this.copyErrors('responsible');
     this.copyErrors('slug');
+    this.copyErrors('theme');
   }
 
   private copyErrors(key: NotifiableKeys<EstablishmentProps>) {

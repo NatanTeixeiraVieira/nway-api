@@ -9,6 +9,7 @@ import {
 import { EstablishmentDataBuilder } from '@/core/establishment/domain/testing/helpers/establishment-data-builder';
 import { Responsible } from '@/core/establishment/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/domain/vos/slug.vo';
+import { Theme } from '@/core/establishment/domain/vos/theme.vo';
 import { Address } from '@/shared/domain/vos/address.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
 import { Coordinates } from '@/shared/domain/vos/coordinates.vo';
@@ -76,6 +77,7 @@ describe('EstablishmentFactory unit tests', () => {
       expect(establishment.nextDueDate).toBeNull();
       expect(establishment.payer).toBeNull();
       expect(establishment.showRelatedProducts).toBeFalsy();
+      expect(establishment.theme).toBeInstanceOf(Theme);
     });
 
     it('should set complement to null when not provided', () => {
@@ -142,6 +144,7 @@ describe('EstablishmentFactory unit tests', () => {
       expect(establishment.phoneNumber).toBeInstanceOf(PhoneNumber);
       expect(establishment.responsible).toBeInstanceOf(Responsible);
       expect(establishment.slug).toBeInstanceOf(Slug);
+      expect(establishment.theme).toBeInstanceOf(Theme);
     });
 
     it('should create a valid Establishment instance', () => {
@@ -205,6 +208,7 @@ describe('EstablishmentFactory unit tests', () => {
       expect(establishment.showRelatedProducts).toBe(props.showRelatedProducts);
       expect(establishment.payer).toBe(props.payer);
       expect(establishment.nextDueDate).toBe(props.nextDueDate);
+      expect(establishment.theme).toBe(props.theme);
     });
 
     it('should preserve audit from props', () => {
@@ -280,6 +284,7 @@ describe('EstablishmentFactory unit tests', () => {
       expect(establishment.phoneNumber).toBeInstanceOf(PhoneNumber);
       expect(establishment.responsible).toBeInstanceOf(Responsible);
       expect(establishment.slug).toBeInstanceOf(Slug);
+      expect(establishment.theme).toBeInstanceOf(Theme);
     });
   });
 });

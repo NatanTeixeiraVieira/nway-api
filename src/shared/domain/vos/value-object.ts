@@ -3,6 +3,7 @@ import {
   Notification,
 } from '@/shared/domain/validators/notification';
 
+// TODO: Add attribute to store the instance field name to use in fields of errors
 export abstract class ValueObject implements Notifiable {
   protected readonly _notification: Notification = new Notification();
 

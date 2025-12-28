@@ -1,6 +1,9 @@
 import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
+import { Color } from '@/core/establishment/domain/vos/color.vo';
+import { Font } from '@/core/establishment/domain/vos/font.vo';
 import { Responsible } from '@/core/establishment/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/domain/vos/slug.vo';
+import { Theme } from '@/core/establishment/domain/vos/theme.vo';
 import { Address } from '@/shared/domain/vos/address.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
 import { Coordinates } from '@/shared/domain/vos/coordinates.vo';
@@ -35,6 +38,19 @@ export function EstablishmentDataBuilder(
   const phoneNumber = new PhoneNumber('5511987654321');
   const slug = new Slug('my-establishment');
   const planId = new Id();
+  const theme = new Theme({
+    primaryColor: new Color('#3B82F6'),
+    secondaryColor: new Color('#F1F5F9'),
+    accentColor: new Color('#E0EAFF'),
+    backgroundColor: new Color('#FAFAFA'),
+    surfaceColor: new Color('#FFFFFF'),
+    textPrimaryColor: new Color('#1E293B'),
+    textSecondaryColor: new Color('#64748B'),
+    font: new Font({
+      name: 'Inter',
+      size: 16,
+    }),
+  });
 
   return new Establishment({
     name: 'My Establishment',
@@ -51,6 +67,7 @@ export function EstablishmentDataBuilder(
     showRelatedProducts: false,
     active: false,
     planId,
+    theme,
     complement: null,
     ...props,
   });

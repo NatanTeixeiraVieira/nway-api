@@ -3,8 +3,11 @@ import {
   EstablishmentAudit,
   EstablishmentProps,
 } from '@/core/establishment/domain/entities/establishment.aggregate';
+import { Color } from '@/core/establishment/domain/vos/color.vo';
+import { Font, FontProps } from '@/core/establishment/domain/vos/font.vo';
 import { Responsible } from '@/core/establishment/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/domain/vos/slug.vo';
+import { Theme, ThemeProps } from '@/core/establishment/domain/vos/theme.vo';
 import { ConstructorProps } from '@/shared/domain/entities/entity';
 import { Address } from '@/shared/domain/vos/address.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
@@ -60,6 +63,19 @@ export class EstablishmentFactory {
       phoneNumber: command.responsiblePhoneNumber,
     });
     const slug = this.createSlug(command.slug);
+    const theme = this.createTheme({
+      primaryColor: new Color('#3B82F6'),
+      secondaryColor: new Color('#F1F5F9'),
+      accentColor: new Color('#E0EAFF'),
+      backgroundColor: new Color('#FAFAFA'),
+      surfaceColor: new Color('#FFFFFF'),
+      textPrimaryColor: new Color('#1E293B'),
+      textSecondaryColor: new Color('#64748B'),
+      font: {
+        name: 'Inter',
+        size: 16,
+      },
+    });
 
     const establishment = new Establishment({
       active: false,
@@ -77,6 +93,7 @@ export class EstablishmentFactory {
       responsible,
       showRelatedProducts: false,
       slug,
+      theme,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -143,5 +160,21 @@ export class EstablishmentFactory {
 
   private static createSlug(value: string): Slug {
     return new Slug(value);
+  }
+
+  private static createTheme(
+    theme: Omit<ThemeProps, 'font'> & { font: FontProps },
+  ): Theme {
+    const font = new Font({ name: theme.font.name, size: theme.font.size });
+    return new Theme({
+      primaryColor: theme.primaryColor,
+      secondaryColor: theme.secondaryColor,
+      accentColor: theme.accentColor,
+      backgroundColor: theme.backgroundColor,
+      surfaceColor: theme.surfaceColor,
+      textPrimaryColor: theme.textPrimaryColor,
+      textSecondaryColor: theme.textSecondaryColor,
+      font,
+    });
   }
 }
