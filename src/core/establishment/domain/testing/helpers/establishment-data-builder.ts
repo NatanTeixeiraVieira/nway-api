@@ -1,4 +1,4 @@
-import { Establishment } from '@/core/establishment/domain/entities/establishment.entity';
+import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
 import { Responsible } from '@/core/establishment/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/domain/vos/slug.vo';
 import { Address } from '@/shared/domain/vos/address.vo';

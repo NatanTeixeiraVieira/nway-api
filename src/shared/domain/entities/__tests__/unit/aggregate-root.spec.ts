@@ -1,5 +1,5 @@
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { Audit } from '@/shared/domain/entities/entity';
-import { RootEntity } from '@/shared/domain/entities/root-entity';
 import { DomainEvent } from '@/shared/domain/events/domain-event';
 import { Id } from '@/shared/domain/vos/id.vo';
 
@@ -27,16 +27,16 @@ class AnotherStubEvent implements DomainEvent {
   }
 }
 
-type StubRootEntityProps = {
+type StubAggregateRootProps = {
   name: string;
   field1?: string;
   field2?: number;
 };
 
-interface StubRootEntity extends StubRootEntityProps {}
+interface StubAggregateRoot extends StubAggregateRootProps {}
 
-class StubRootEntity extends RootEntity<StubRootEntityProps, Audit> {
-  constructor(props: StubRootEntityProps) {
+class StubAggregateRoot extends AggregateRoot<StubAggregateRootProps, Audit> {
+  constructor(props: StubAggregateRootProps) {
     super(props);
     this.registerHandler(StubEvent.name, this.onStubEvent.bind(this));
     this.registerHandler(
@@ -61,15 +61,15 @@ class StubRootEntity extends RootEntity<StubRootEntityProps, Audit> {
   }
 }
 
-describe('RootEntity unit tests', () => {
+describe('AggregateRoot unit tests', () => {
   it('should dispatch events', () => {
-    const entity = new StubRootEntity({ name: 'Test name' });
+    const entity = new StubAggregateRoot({ name: 'Test name' });
     entity.operation();
     expect(entity.field1).toBe('TEST NAME');
   });
 
   it('should add event to uncommitted events when applying', () => {
-    const entity = new StubRootEntity({ name: 'Test' });
+    const entity = new StubAggregateRoot({ name: 'Test' });
     const event = new StubEvent(entity.id, 'Test Event');
 
     entity.applyEvent(event);
@@ -79,7 +79,7 @@ describe('RootEntity unit tests', () => {
   });
 
   it('should mark event as dispatched and remove from uncommitted', () => {
-    const entity = new StubRootEntity({ name: 'Test' });
+    const entity = new StubAggregateRoot({ name: 'Test' });
     const event = new StubEvent(entity.id, 'Test Event');
 
     entity.applyEvent(event);
@@ -90,7 +90,7 @@ describe('RootEntity unit tests', () => {
   });
 
   it('should return only uncommitted events', () => {
-    const entity = new StubRootEntity({ name: 'Test' });
+    const entity = new StubAggregateRoot({ name: 'Test' });
     const event1 = new StubEvent(entity.id, 'Event 1');
     const event2 = new AnotherStubEvent(entity.id, 100);
 
@@ -105,7 +105,7 @@ describe('RootEntity unit tests', () => {
   });
 
   it('should clear all events', () => {
-    const entity = new StubRootEntity({ name: 'Test' });
+    const entity = new StubAggregateRoot({ name: 'Test' });
     const event1 = new StubEvent(entity.id, 'Event 1');
     const event2 = new AnotherStubEvent(entity.id, 100);
 
@@ -119,14 +119,14 @@ describe('RootEntity unit tests', () => {
   });
 
   it('should return true when has errors', () => {
-    const entity = new StubRootEntity({ name: 'Test' });
+    const entity = new StubAggregateRoot({ name: 'Test' });
     entity.notification.addError('Test error', 'name');
 
     expect(entity.hasErrors()).toBeTruthy();
   });
 
   it('should return false when has no errors', () => {
-    const entity = new StubRootEntity({ name: 'Test' });
+    const entity = new StubAggregateRoot({ name: 'Test' });
 
     expect(entity.hasErrors()).toBeFalsy();
   });

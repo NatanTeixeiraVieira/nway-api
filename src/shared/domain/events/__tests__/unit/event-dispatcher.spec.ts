@@ -1,5 +1,5 @@
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { Audit } from '@/shared/domain/entities/entity';
-import { RootEntity } from '@/shared/domain/entities/root-entity';
 import { DomainEvent } from '@/shared/domain/events/domain-event';
 import { EventDispatcher } from '@/shared/domain/events/event-dispatcher';
 import { EventEmitter } from '@/shared/domain/events/event-emitter';
@@ -20,7 +20,7 @@ class StubEvent implements DomainEvent {
   }
 }
 
-class StubAggregate extends RootEntity<StubAggregateProps, Audit> {
+class StubAggregate extends AggregateRoot<StubAggregateProps, Audit> {
   action(name: string) {
     this.applyEvent(new StubEvent(this.id, name));
   }

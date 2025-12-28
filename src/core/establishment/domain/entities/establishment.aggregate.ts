@@ -6,7 +6,7 @@ import { EstablishmentValidatorFactory } from '@/core/establishment/domain/valid
 import { Payer } from '@/core/establishment/domain/vos/payer.vo';
 import { Responsible } from '@/core/establishment/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/domain/vos/slug.vo';
-import { RootEntity } from '@/shared/domain/entities/root-entity';
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Address } from '@/shared/domain/vos/address.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
@@ -39,7 +39,7 @@ export type EstablishmentProps = {
 
 export interface Establishment extends EstablishmentProps {}
 
-export class Establishment extends RootEntity<
+export class Establishment extends AggregateRoot<
   EstablishmentProps,
   EstablishmentAudit
 > {

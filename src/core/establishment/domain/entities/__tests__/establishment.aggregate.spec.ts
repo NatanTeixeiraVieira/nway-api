@@ -1,7 +1,7 @@
 import {
   Establishment,
   EstablishmentAudit,
-} from '@/core/establishment/domain/entities/establishment.entity';
+} from '@/core/establishment/domain/entities/establishment.aggregate';
 import {
   EstablishmentFactory,
   EstablishmentRegisterCommand,

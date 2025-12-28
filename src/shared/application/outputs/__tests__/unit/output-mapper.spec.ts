@@ -1,5 +1,5 @@
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { Audit } from '@/shared/domain/entities/entity';
-import { RootEntity } from '@/shared/domain/entities/root-entity';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { OutputMapper } from '../../output-mapper';
 
@@ -8,7 +8,7 @@ type StubProps = {
   prop2: number;
 };
 
-class StubEntity extends RootEntity<StubProps, Audit> {
+class StubEntity extends AggregateRoot<StubProps, Audit> {
   protected validate(): void {}
 }
 

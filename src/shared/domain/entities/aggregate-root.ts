@@ -7,7 +7,7 @@ import {
 import { DomainEvent } from '@/shared/domain/events/domain-event';
 import { EventEmitter } from '@/shared/domain/events/event-emitter';
 
-export abstract class RootEntity<
+export abstract class AggregateRoot<
   Props extends BaseProps,
   A extends Audit,
 > extends Entity<Props, A> {

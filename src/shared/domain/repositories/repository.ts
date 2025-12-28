@@ -1,25 +1,25 @@
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { Audit, BaseProps } from '@/shared/domain/entities/entity';
-import { RootEntity } from '@/shared/domain/entities/root-entity';
 
-export interface Repository<E extends RootEntity<BaseProps, Audit>>
+export interface Repository<E extends AggregateRoot<BaseProps, Audit>>
   extends
     FindByIdRepository<E>,
     CreateRepository<E>,
     UpdateRepository<E>,
     DeleteRepository<E> {}
 
-export interface FindByIdRepository<E extends RootEntity<BaseProps, Audit>> {
+export interface FindByIdRepository<E extends AggregateRoot<BaseProps, Audit>> {
   findById(id: string): Promise<E | null>;
 }
 
-export interface CreateRepository<E extends RootEntity<BaseProps, Audit>> {
+export interface CreateRepository<E extends AggregateRoot<BaseProps, Audit>> {
   create(aggregate: E): Promise<void>;
 }
 
-export interface UpdateRepository<E extends RootEntity<BaseProps, Audit>> {
+export interface UpdateRepository<E extends AggregateRoot<BaseProps, Audit>> {
   update(aggregate: E): Promise<void>;
 }
 
-export interface DeleteRepository<E extends RootEntity<BaseProps, Audit>> {
+export interface DeleteRepository<E extends AggregateRoot<BaseProps, Audit>> {
   delete(aggregate: E): Promise<void>;
 }

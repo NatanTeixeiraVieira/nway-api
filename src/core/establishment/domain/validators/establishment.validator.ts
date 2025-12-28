@@ -1,4 +1,4 @@
-import { Establishment } from '@/core/establishment/domain/entities/establishment.entity';
+import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
 import { EstablishmentErrorCode } from '@/core/establishment/domain/errors/code/establishment-error-code';
 import { ClassValidatorFields } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';

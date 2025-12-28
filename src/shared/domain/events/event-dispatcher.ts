@@ -1,5 +1,5 @@
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { Audit, BaseProps } from '@/shared/domain/entities/entity';
-import { RootEntity } from '@/shared/domain/entities/root-entity';
 import { EventEmitter } from '@/shared/domain/events/event-emitter';
 
 export class EventDispatcher {
@@ -9,11 +9,11 @@ export class EventDispatcher {
     this.eventEmitter.on(event, handler);
   }
 
-  async publish(rootEntity: RootEntity<BaseProps, Audit>) {
-    for (const event of rootEntity.uncommittedEvents) {
+  async publish(aggregateRoot: AggregateRoot<BaseProps, Audit>) {
+    for (const event of aggregateRoot.uncommittedEvents) {
       const eventClassName = event.constructor.name;
       await this.eventEmitter.emitAsync(eventClassName, event);
-      rootEntity.markEventAsDispatched(event);
+      aggregateRoot.markEventAsDispatched(event);
     }
   }
 }

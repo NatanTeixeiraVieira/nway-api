@@ -2,7 +2,7 @@ import {
   Establishment,
   EstablishmentAudit,
   EstablishmentProps,
-} from '@/core/establishment/domain/entities/establishment.entity';
+} from '@/core/establishment/domain/entities/establishment.aggregate';
 import { Responsible } from '@/core/establishment/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/domain/vos/slug.vo';
 import { ConstructorProps } from '@/shared/domain/entities/entity';

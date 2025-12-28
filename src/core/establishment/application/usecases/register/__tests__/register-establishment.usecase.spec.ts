@@ -1,7 +1,7 @@
 import { EstablishmentErrorCodeApp } from '@/core/establishment/application/errors/code/establishment-error-code-app';
 import { EstablishmentOutputMapper } from '@/core/establishment/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
-import { Establishment } from '@/core/establishment/domain/entities/establishment.entity';
+import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
 import { EstablishmentRegisteredEvent } from '@/core/establishment/domain/events/establishment-registered.event';
 import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
 import { EstablishmentDataBuilder } from '@/core/establishment/domain/testing/helpers/establishment-data-builder';
@@ -57,7 +57,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       rollback: jest.fn(),
       getTransaction: jest.fn(),
       do: jest.fn(async (workFn) => await workFn(uow)),
-      addRootEntity: jest.fn(),
+      addAggregateRoot: jest.fn(),
       addRootEntities: jest.fn().mockReturnValue([]),
     } as any;
 

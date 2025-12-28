@@ -4,7 +4,7 @@ import {
   EstablishmentOutputMapper,
 } from '@/core/establishment/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
-import { Establishment } from '@/core/establishment/domain/entities/establishment.entity';
+import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
 import { EstablishmentRegisteredEvent } from '@/core/establishment/domain/events/establishment-registered.event';
 import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
