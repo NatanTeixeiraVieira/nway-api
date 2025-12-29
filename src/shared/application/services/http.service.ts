@@ -1,12 +1,12 @@
-export type HttpServiceConfig = unknown;
+export type HttpServiceConfig = {};
 
 export type HttpResponse<Res = unknown> = {
-	data: Res;
+  data: Res;
 };
 
 export interface HttpService {
-	get<Res = unknown>(
-		url: string,
-		config?: HttpServiceConfig,
-	): Promise<HttpResponse<Res>>;
+  get<Res = unknown>(
+    url: string,
+    config?: HttpServiceConfig,
+  ): Promise<HttpResponse<Res>>;
 }
