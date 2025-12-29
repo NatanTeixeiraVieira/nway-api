@@ -1,3 +1,4 @@
+import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { EnvConfigModule } from '@/shared/infra/env-config/env-config.module';
 import { CnpjServiceModule } from '@/shared/infra/services/cnpj/cnpj-service.module';
 import { HttpModule } from '@/shared/infra/services/http/http.module';
@@ -12,6 +13,7 @@ import { Module } from '@nestjs/common';
     CnpjServiceModule,
     PostalCodeModule,
     MailServiceModule,
+    DatabaseModule,
   ],
 })
 export class AppModule {}

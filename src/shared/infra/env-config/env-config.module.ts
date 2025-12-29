@@ -1,5 +1,5 @@
 import { Providers } from '@/shared/application/constants/providers';
-import { DynamicModule, Global, Module } from '@nestjs/common';
+import { DynamicModule, Module } from '@nestjs/common';
 import {
   ConfigModule,
   ConfigModuleOptions,
@@ -7,7 +7,6 @@ import {
 } from '@nestjs/config';
 import { EnvConfigNestjsService } from './nestjs/env-config.service';
 
-@Global()
 @Module({
   imports: [ConfigModule, EnvConfigModule],
   providers: [
