@@ -22,4 +22,22 @@ export class EnvConfigNestjsService implements EnvConfigService {
   getPostalCodeApiBaseUrl(): string {
     return this.configService.get<string>('POSTAL_CODE_API_BASE_URL') as string;
   }
+
+  getApplicationMailHost(): string {
+    return this.configService.get<string>('APPLICATION_MAIL_HOST') as string;
+  }
+
+  getApplicationMailUser(): string {
+    return this.configService.get<string>('APPLICATION_MAIL_USER') as string;
+  }
+
+  getApplicationMailPort(): number {
+    return Number(this.configService.get<string>('APPLICATION_MAIL_PORT'));
+  }
+
+  getApplicationMailPassword(): string {
+    return this.configService.get<string>(
+      'APPLICATION_MAIL_PASSWORD',
+    ) as string;
+  }
 }

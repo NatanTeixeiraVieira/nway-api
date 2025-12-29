@@ -3,4 +3,5 @@ export const Providers = {
   ENV_CONFIG_SERVICE: 'EnvConfigService',
   CNPJ_SERVICE: 'CnpjService',
   POSTAL_CODE_SERVICE: 'PostalCodeService',
+  MAIL_SERVICE: 'PostalCodeService',
 } as const;

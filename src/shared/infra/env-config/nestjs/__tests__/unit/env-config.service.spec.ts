@@ -43,4 +43,20 @@ describe('EnvConfigService unit tests', () => {
       'https://postalcode-test.com.br/json',
     );
   });
+
+  it('should return the variable APPLICATION_MAIL_USER', () => {
+    expect(sut.getApplicationMailUser()).toBe('test_mail_user');
+  });
+
+  it('should return the variable APPLICATION_MAIL_PASSWORD', () => {
+    expect(sut.getApplicationMailPassword()).toBe('test_mail_password');
+  });
+
+  it('should return the variable APPLICATION_MAIL_HOST', () => {
+    expect(sut.getApplicationMailHost()).toBe('smtp.gmail.com');
+  });
+
+  it('should return the variable APPLICATION_MAIL_PORT', () => {
+    expect(sut.getApplicationMailPort()).toBe(465);
+  });
 });

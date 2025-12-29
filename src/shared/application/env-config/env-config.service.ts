@@ -5,4 +5,8 @@ export interface EnvConfigService {
   getNodeEnv(): NodeEnv;
   getCnpjApiBaseUrl(): string;
   getPostalCodeApiBaseUrl(): string;
+  getApplicationMailUser(): string;
+  getApplicationMailPassword(): string;
+  getApplicationMailHost(): string;
+  getApplicationMailPort(): number;
 }
