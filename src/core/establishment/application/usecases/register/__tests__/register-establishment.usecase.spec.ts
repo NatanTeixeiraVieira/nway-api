@@ -213,6 +213,21 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       expect(establishmentRepository.create).not.toHaveBeenCalled();
     });
 
+    it('should throw NotFoundError when postal code is not found', async () => {
+      const input = createInput();
+      postalCodeService.findInfosByPostalCode.mockResolvedValue(null);
+
+      await expect(sut.execute(input)).rejects.toThrow(
+        new NotFoundError(EstablishmentErrorCodeApp.POSTAL_CODE_NOT_FOUND),
+      );
+
+      expect(postalCodeService.findInfosByPostalCode).toHaveBeenCalledWith(
+        input.postalCode,
+      );
+      expect(postalCodeService.findInfosByPostalCode).toHaveBeenCalledTimes(1);
+      expect(establishmentRepository.create).not.toHaveBeenCalled();
+    });
+
     it('should throw NotFoundError when city is not found', async () => {
       const input = createInput();
       cityQuery.findByName.mockResolvedValue(null);

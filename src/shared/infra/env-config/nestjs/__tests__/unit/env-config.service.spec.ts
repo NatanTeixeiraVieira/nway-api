@@ -37,4 +37,10 @@ describe('EnvConfigService unit tests', () => {
   it('should return the variable NODE_ENV', () => {
     expect(sut.getNodeEnv()).toBe('test');
   });
+
+  it('should return the variable POSTAL_CODE_API_BASE_URL', () => {
+    expect(sut.getPostalCodeApiBaseUrl()).toBe(
+      'https://postalcode-test.com.br/json',
+    );
+  });
 });

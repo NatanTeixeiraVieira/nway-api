@@ -18,4 +18,8 @@ export class EnvConfigNestjsService implements EnvConfigService {
   getNodeEnv(): NodeEnv {
     return this.configService.get<NodeEnv>('NODE_ENV') as NodeEnv;
   }
+
+  getPostalCodeApiBaseUrl(): string {
+    return this.configService.get<string>('POSTAL_CODE_API_BASE_URL') as string;
+  }
 }

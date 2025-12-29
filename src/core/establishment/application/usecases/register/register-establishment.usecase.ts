@@ -104,10 +104,15 @@ export class RegisterEstablishmentUseCase implements UseCase<
       throw new NotFoundError(EstablishmentErrorCodeApp.CNPJ_NOT_FOUND);
     }
 
-    const [plan, postalCodeInfos] = await Promise.all([
-      this.planQuery.findFirst(),
-      this.postalCodeService.findInfosByPostalCode(input.postalCode),
-    ]);
+    const postalCodeInfos = await this.postalCodeService.findInfosByPostalCode(
+      input.postalCode,
+    );
+
+    if (!postalCodeInfos) {
+      throw new NotFoundError(EstablishmentErrorCodeApp.POSTAL_CODE_NOT_FOUND);
+    }
+
+    const plan = await this.planQuery.findFirst();
 
     const city = await this.findCityByNames(postalCodeInfos.city);
 

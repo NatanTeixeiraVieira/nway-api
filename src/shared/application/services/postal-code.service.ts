@@ -16,5 +16,7 @@ export type PostalCodeServiceResponse = {
 };
 
 export interface PostalCodeService {
-  findInfosByPostalCode(postalCode: string): Promise<PostalCodeServiceResponse>;
+  findInfosByPostalCode(
+    postalCode: string,
+  ): Promise<PostalCodeServiceResponse | null>;
 }
