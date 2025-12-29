@@ -1,7 +1,10 @@
-import { NodeEnv } from '@/shared/application/env-config/env-config.service';
+import {
+  EnvConfigService,
+  NodeEnv,
+} from '@/shared/application/env-config/env-config.service';
 import { ConfigService } from '@nestjs/config';
 
-export class EnvConfigService implements EnvConfigService {
+export class EnvConfigNestjsService implements EnvConfigService {
   constructor(private readonly configService: ConfigService) {}
 
   getCnpjApiBaseUrl(): string {

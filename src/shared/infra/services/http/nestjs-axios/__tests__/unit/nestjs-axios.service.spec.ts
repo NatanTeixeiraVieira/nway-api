@@ -14,10 +14,6 @@ describe('HttpNestjsAxiosService unit tests', () => {
   it('should call httpAxiosService.get and return data', async () => {
     const url = 'https://api.test.com/data';
     const mockData = { foo: 'bar' };
-    const mockObservable = {
-      toPromise: () => Promise.resolve({ data: mockData }),
-      subscribe: jest.fn(),
-    };
     httpAxiosService.get.mockReturnValue({
       toPromise: () => Promise.resolve({ data: mockData }),
       subscribe: jest.fn(),
@@ -29,7 +25,7 @@ describe('HttpNestjsAxiosService unit tests', () => {
     const result = await sut.get(url);
 
     expect(httpAxiosService.get).toHaveBeenCalledTimes(1);
-    expect(httpAxiosService.get).toHaveBeenCalledWith(url);
+    expect(httpAxiosService.get).toHaveBeenCalledWith(url, undefined);
     expect(result).toStrictEqual({ data: mockData });
   });
 

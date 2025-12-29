@@ -5,7 +5,7 @@ import {
   ConfigModuleOptions,
   ConfigService,
 } from '@nestjs/config';
-import { EnvConfigService } from './nestjs/env-config.service';
+import { EnvConfigNestjsService } from './nestjs/env-config.service';
 
 @Global()
 @Module({
@@ -14,7 +14,7 @@ import { EnvConfigService } from './nestjs/env-config.service';
     {
       provide: Providers.ENV_CONFIG_SERVICE,
       useFactory: (configService: ConfigService) => {
-        return new EnvConfigService(configService);
+        return new EnvConfigNestjsService(configService);
       },
       inject: [ConfigService],
     },
