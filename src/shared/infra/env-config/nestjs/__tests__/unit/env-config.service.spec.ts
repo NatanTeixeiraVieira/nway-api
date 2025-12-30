@@ -1,5 +1,5 @@
 import { Providers } from '@/shared/application/constants/providers';
-import { EnvConfigNestjsService } from '@/shared/infra/env-config/nestjs/env-config.service';
+import { EnvConfigNestjsService } from '@/shared/infra/env-config/nestjs/env-config-nestjs.service';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { EnvConfigModule } from '../../../env-config.module';

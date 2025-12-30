@@ -9,4 +9,11 @@ export interface EnvConfigService {
   getApplicationMailPassword(): string;
   getApplicationMailHost(): string;
   getApplicationMailPort(): number;
+  getDbHost(): string;
+  getDbPort(): number;
+  getDbName(): string;
+  getDbUsername(): string;
+  getDbPassword(): string;
+  getDbSchema(): string;
+  getDbLogs(): boolean;
 }

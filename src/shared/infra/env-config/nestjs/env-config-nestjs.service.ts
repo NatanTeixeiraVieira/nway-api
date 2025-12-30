@@ -40,4 +40,32 @@ export class EnvConfigNestjsService implements EnvConfigService {
       'APPLICATION_MAIL_PASSWORD',
     ) as string;
   }
+
+  getDbHost(): string {
+    return this.configService.get<string>('DB_HOST') as string;
+  }
+
+  getDbPort(): number {
+    return Number(this.configService.get<string>('DB_PORT') as string);
+  }
+
+  getDbName(): string {
+    return this.configService.get<string>('DB_NAME') as string;
+  }
+
+  getDbLogs(): boolean {
+    return (this.configService.get<string>('DB_LOGS') as string) === 'true';
+  }
+
+  getDbUsername(): string {
+    return this.configService.get<string>('DB_USERNAME') as string;
+  }
+
+  getDbPassword(): string {
+    return this.configService.get<string>('DB_PASSWORD') as string;
+  }
+
+  getDbSchema(): string {
+    return this.configService.get<string>('DB_SCHEMA') as string;
+  }
 }
