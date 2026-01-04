@@ -93,6 +93,7 @@ export class EstablishmentFactory {
       responsible,
       showRelatedProducts: false,
       slug,
+      logoImagePath: null,
       theme,
       audit: {
         createdAt: new Date(),
@@ -114,11 +115,11 @@ export class EstablishmentFactory {
     return establishment;
   }
 
-  private static createPostalCode(value: string): PostalCode {
+  static createPostalCode(value: string): PostalCode {
     return new PostalCode(value);
   }
 
-  private static createAddress(props: {
+  static createAddress(props: {
     cityId: Id;
     neighborhood: string;
     postalCode: PostalCode;
@@ -128,22 +129,22 @@ export class EstablishmentFactory {
     return new Address(props);
   }
 
-  private static createCnpj(value: string): Cnpj {
+  static createCnpj(value: string): Cnpj {
     return new Cnpj(value);
   }
 
-  private static createCoordinates(props: {
+  static createCoordinates(props: {
     latitude: number;
     longitude: number;
   }): Coordinates {
     return new Coordinates(props);
   }
 
-  private static createPhoneNumber(value: string): PhoneNumber {
+  static createPhoneNumber(value: string): PhoneNumber {
     return new PhoneNumber(value);
   }
 
-  private static createResponsible(props: {
+  static createResponsible(props: {
     cpf: string;
     name: string;
     phoneNumber: string;
@@ -158,22 +159,25 @@ export class EstablishmentFactory {
     });
   }
 
-  private static createSlug(value: string): Slug {
+  static createSlug(value: string): Slug {
     return new Slug(value);
   }
 
-  private static createTheme(
-    theme: Omit<ThemeProps, 'font'> & { font: FontProps },
+  static createTheme(
+    theme?: Omit<ThemeProps, 'font'> & { font?: FontProps },
   ): Theme {
-    const font = new Font({ name: theme.font.name, size: theme.font.size });
+    const font = new Font({
+      name: theme?.font?.name ?? 'Inter',
+      size: theme?.font?.size ?? 16,
+    });
     return new Theme({
-      primaryColor: theme.primaryColor,
-      secondaryColor: theme.secondaryColor,
-      accentColor: theme.accentColor,
-      backgroundColor: theme.backgroundColor,
-      surfaceColor: theme.surfaceColor,
-      textPrimaryColor: theme.textPrimaryColor,
-      textSecondaryColor: theme.textSecondaryColor,
+      primaryColor: theme?.primaryColor ?? new Color('#3B82F6'),
+      secondaryColor: theme?.secondaryColor ?? new Color('#F1F5F9'),
+      accentColor: theme?.accentColor ?? new Color('#E0EAFF'),
+      backgroundColor: theme?.backgroundColor ?? new Color('#FAFAFA'),
+      surfaceColor: theme?.surfaceColor ?? new Color('#FFFFFF'),
+      textPrimaryColor: theme?.textPrimaryColor ?? new Color('#1E293B'),
+      textSecondaryColor: theme?.textSecondaryColor ?? new Color('#64748B'),
       font,
     });
   }

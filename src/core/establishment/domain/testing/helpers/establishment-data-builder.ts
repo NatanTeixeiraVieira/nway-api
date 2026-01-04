@@ -13,7 +13,7 @@ import { PhoneNumber } from '@/shared/domain/vos/phone-number.vo';
 import { PostalCode } from '@/shared/domain/vos/postal-code.vo';
 
 export function EstablishmentDataBuilder(
-  props?: Partial<Establishment & { id: string }>,
+  props?: Partial<Omit<Establishment, 'id'> & { id: string }>,
 ): Establishment {
   const responsible = new Responsible({
     name: 'John Doe',
@@ -38,19 +38,7 @@ export function EstablishmentDataBuilder(
   const phoneNumber = new PhoneNumber('5511987654321');
   const slug = new Slug('my-establishment');
   const planId = new Id();
-  const theme = new Theme({
-    primaryColor: new Color('#3B82F6'),
-    secondaryColor: new Color('#F1F5F9'),
-    accentColor: new Color('#E0EAFF'),
-    backgroundColor: new Color('#FAFAFA'),
-    surfaceColor: new Color('#FFFFFF'),
-    textPrimaryColor: new Color('#1E293B'),
-    textSecondaryColor: new Color('#64748B'),
-    font: new Font({
-      name: 'Inter',
-      size: 16,
-    }),
-  });
+  const theme = ThemeDataBuilder();
 
   return new Establishment({
     name: 'My Establishment',
@@ -68,7 +56,29 @@ export function EstablishmentDataBuilder(
     active: false,
     planId,
     theme,
+    audit: {
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
     complement: null,
+    logoImagePath: null,
+    ...props,
+  });
+}
+
+export function ThemeDataBuilder(props?: Partial<Theme>): Theme {
+  return new Theme({
+    primaryColor: new Color('#3B82F6'),
+    secondaryColor: new Color('#F1F5F9'),
+    accentColor: new Color('#E0EAFF'),
+    backgroundColor: new Color('#FAFAFA'),
+    surfaceColor: new Color('#FFFFFF'),
+    textPrimaryColor: new Color('#1E293B'),
+    textSecondaryColor: new Color('#64748B'),
+    font: new Font({
+      name: 'Inter',
+      size: 16,
+    }),
     ...props,
   });
 }

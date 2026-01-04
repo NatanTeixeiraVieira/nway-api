@@ -11,6 +11,37 @@ type DataSourceOptionsBuilder = (
 
 const moduleName = process.env.npm_config_module || '';
 
+async function createSchema(options: PostgresConnectionOptions) {
+  const appClient = new Client({
+    host: options.host,
+    port: options.port,
+    user: options.username,
+    password: options.password,
+    database: options.database,
+  });
+
+  try {
+    await appClient.connect();
+
+    const schemaExists = await appClient.query(
+      `
+        SELECT 1
+        FROM information_schema.schemata
+        WHERE schema_name = $1
+      `,
+      [options.schema],
+    );
+
+    if (schemaExists.rowCount === 0) {
+      await appClient.query(`CREATE SCHEMA IF NOT EXISTS "${options.schema}"`);
+    }
+  } catch (error) {
+    console.error('Error while creating schema:', error);
+  } finally {
+    await appClient.end();
+  }
+}
+
 export async function setupDatabase(options: PostgresConnectionOptions) {
   const client = new Client({
     host: options.host,
@@ -45,6 +76,10 @@ export async function setupDatabase(options: PostgresConnectionOptions) {
     console.error('Error while create database or schema:', error);
   } finally {
     await client.end();
+  }
+
+  if (options.schema) {
+    await createSchema(options);
   }
 }
 

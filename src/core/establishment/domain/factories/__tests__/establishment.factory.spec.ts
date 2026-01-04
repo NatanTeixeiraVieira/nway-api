@@ -78,6 +78,7 @@ describe('EstablishmentFactory unit tests', () => {
       expect(establishment.payer).toBeNull();
       expect(establishment.showRelatedProducts).toBeFalsy();
       expect(establishment.theme).toBeInstanceOf(Theme);
+      expect(establishment.logoImagePath).toBeNull();
     });
 
     it('should set complement to null when not provided', () => {
@@ -208,6 +209,7 @@ describe('EstablishmentFactory unit tests', () => {
       expect(establishment.showRelatedProducts).toBe(props.showRelatedProducts);
       expect(establishment.payer).toBe(props.payer);
       expect(establishment.nextDueDate).toBe(props.nextDueDate);
+      expect(establishment.logoImagePath).toBe(props.logoImagePath);
       expect(establishment.theme).toBe(props.theme);
     });
 
@@ -285,6 +287,85 @@ describe('EstablishmentFactory unit tests', () => {
       expect(establishment.responsible).toBeInstanceOf(Responsible);
       expect(establishment.slug).toBeInstanceOf(Slug);
       expect(establishment.theme).toBeInstanceOf(Theme);
+    });
+  });
+
+  describe('helpers', () => {
+    it('createPostalCode should return a PostalCode vo', () => {
+      const postalCode = EstablishmentFactory.createPostalCode('01310100');
+
+      expect(postalCode).toBeInstanceOf(PostalCode);
+      expect(postalCode.value).toBe('01310100');
+    });
+
+    it('createAddress should return an Address vo', () => {
+      const cityId = new Id();
+      const postalCode = new PostalCode('01310100');
+
+      const address = EstablishmentFactory.createAddress({
+        cityId,
+        neighborhood: 'Centro',
+        postalCode,
+        street: 'Avenida Paulista',
+        streetNumber: '1000',
+      });
+
+      expect(address).toBeInstanceOf(Address);
+      expect(address.cityId).toBe(cityId);
+      expect(address.postalCode).toBe(postalCode);
+    });
+
+    it('createCnpj should return a Cnpj vo', () => {
+      const cnpj = EstablishmentFactory.createCnpj('11222333000181');
+
+      expect(cnpj).toBeInstanceOf(Cnpj);
+      expect(cnpj.value).toBe('11222333000181');
+    });
+
+    it('createCoordinates should return Coordinates vo', () => {
+      const coords = EstablishmentFactory.createCoordinates({
+        latitude: -23.5505,
+        longitude: -46.6333,
+      });
+
+      expect(coords).toBeInstanceOf(Coordinates);
+      expect(coords.latitude).toBe(-23.5505);
+      expect(coords.longitude).toBe(-46.6333);
+    });
+
+    it('createPhoneNumber should return PhoneNumber vo', () => {
+      const phone = EstablishmentFactory.createPhoneNumber('5511987654321');
+
+      expect(phone).toBeInstanceOf(PhoneNumber);
+      expect(phone.value).toBe('5511987654321');
+    });
+
+    it('createResponsible should return Responsible vo', () => {
+      const responsible = EstablishmentFactory.createResponsible({
+        cpf: '12345678909',
+        name: 'João Silva',
+        phoneNumber: '5511999887766',
+      });
+
+      expect(responsible).toBeInstanceOf(Responsible);
+      expect(responsible.name).toBe('João Silva');
+      expect(responsible.cpf.value).toBe('12345678909');
+      expect(responsible.phoneNumber.value).toBe('5511999887766');
+    });
+
+    it('createSlug should return Slug vo', () => {
+      const slug = EstablishmentFactory.createSlug('meu-estabelecimento');
+
+      expect(slug).toBeInstanceOf(Slug);
+      expect(slug.value).toBe('meu-estabelecimento');
+    });
+
+    it('createTheme should return Theme with default font', () => {
+      const theme = EstablishmentFactory.createTheme();
+
+      expect(theme).toBeInstanceOf(Theme);
+      expect(theme.font.name).toBe('Inter');
+      expect(theme.font.size).toBe(16);
     });
   });
 });

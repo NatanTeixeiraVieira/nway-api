@@ -37,6 +37,7 @@ export type EstablishmentProps = {
   active: boolean;
   planId: Id;
   theme: Theme;
+  logoImagePath: string | null;
 };
 
 export interface Establishment extends EstablishmentProps {}
