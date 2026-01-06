@@ -21,4 +21,4 @@ import { CnpjReceitawsService } from './receitaws/cnpj-receitaws.service';
   ],
   exports: [Providers.CNPJ_SERVICE],
 })
-export class CnpjServiceModule {}
+export class CnpjModule {}

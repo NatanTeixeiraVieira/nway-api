@@ -14,7 +14,7 @@ export type Audit = {
   deletedBy?: Id | null;
 } | null;
 
-type EntityProps<A> = {
+export type EntityProps<A> = {
   id: Id;
   audit?: A;
 };

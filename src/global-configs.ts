@@ -1,0 +1,64 @@
+import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
+import { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+
+export async function applyGlobalConfigs(
+  app: NestFastifyApplication,
+  envConfigService: EnvConfigService,
+) {
+  app.setGlobalPrefix('api');
+
+  app.enableVersioning({
+    type: VersioningType.URI,
+  });
+
+  // Swagger configs
+  if (envConfigService.getNodeEnv() === 'development') {
+    const config = new DocumentBuilder()
+      .setTitle('NWay')
+      .setDescription('NWay')
+      .setVersion('1.0.0')
+      .addCookieAuth('auth')
+      .build();
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('api/docs', app, document);
+  }
+
+  // Cors configs
+  // app.enableCors({
+  // 	origin: envConfigService.getOrigin(),
+  // 	methods: envConfigService.getAllowedMethods(),
+  // 	preflightContinue: false,
+  // 	optionsSuccessStatus: 204,
+  // 	credentials: true,
+  // });
+
+  // Cookies config
+  // await app.register(fastifyCookie, {
+  // 	secret: envConfigService.getCookiesSecret(),
+  // });
+
+  // Global pipes config
+  app.useGlobalPipes(
+    new ValidationPipe({
+      errorHttpStatusCode: 422,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+
+  // Error filters configs
+  // app.useGlobalFilters(
+  // 	new GlobalErrorFilter(),
+  // 	new BadRequestErrorFilter(),
+  // 	new EntityValidationErrorFilter(),
+  // 	new NotFoundErrorFilter(),
+  // 	new InvalidTokenErrorFilter(),
+  // 	new InvalidCredentialsErrorFilter(),
+  // 	new InvalidEmailCodeErrorFilter(),
+  // 	new ConflictErrorFilter(),
+  // 	new UnauthorizedErrorFilter(),
+  // );
+}

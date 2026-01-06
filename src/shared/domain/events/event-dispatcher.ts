@@ -5,6 +5,7 @@ import { EventEmitter } from '@/shared/domain/events/event-emitter';
 export class EventDispatcher {
   constructor(private readonly eventEmitter: EventEmitter) {}
 
+  // TODO Verificar a real necessidade do register
   register(event: string, handler: (...args: any[]) => void) {
     this.eventEmitter.on(event, handler);
   }

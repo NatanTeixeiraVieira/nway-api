@@ -5,4 +5,6 @@ export const Providers = {
   POSTAL_CODE_SERVICE: 'PostalCodeService',
   MAIL_SERVICE: 'PostalCodeService',
   UNIT_OF_WORK: 'UnitOfWork',
+  PLAN_QUERY: 'PlanQuery',
+  CITY_QUERY: 'CityQuery',
 } as const;

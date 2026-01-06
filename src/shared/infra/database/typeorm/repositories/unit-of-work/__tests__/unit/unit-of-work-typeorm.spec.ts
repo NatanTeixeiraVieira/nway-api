@@ -1,5 +1,6 @@
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { Audit, BaseProps } from '@/shared/domain/entities/entity';
+import { EventDispatcher } from '@/shared/domain/events/event-dispatcher';
 import { UnitOfWorkTypeOrm } from '@/shared/infra/database/typeorm/repositories/unit-of-work/unit-of-work-typeorm';
 import { DataSource, EntityManager, QueryRunner } from 'typeorm';
 
@@ -8,8 +9,11 @@ describe('UnitOfWorkTypeOrm unit tests', () => {
   let mockDataSource: jest.Mocked<DataSource>;
   let mockQueryRunner: jest.Mocked<QueryRunner>;
   let mockEntityManager: jest.Mocked<EntityManager>;
+  let mockEventDispatcher: jest.Mocked<EventDispatcher>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
     mockEntityManager = {
       save: jest.fn(),
       find: jest.fn(),
@@ -33,7 +37,11 @@ describe('UnitOfWorkTypeOrm unit tests', () => {
       createQueryRunner: jest.fn().mockReturnValue(mockQueryRunner),
     } as any;
 
-    sut = new UnitOfWorkTypeOrm(mockDataSource);
+    mockEventDispatcher = {
+      publish: jest.fn(),
+    } as any;
+
+    sut = new UnitOfWorkTypeOrm(mockDataSource, mockEventDispatcher);
   });
 
   afterEach(() => {
@@ -459,6 +467,159 @@ describe('UnitOfWorkTypeOrm unit tests', () => {
 
       expect(firstRunner).toBe(secondRunner);
       expect(firstRunner).toBe(mockQueryRunner);
+    });
+  });
+
+  describe('event dispatching', () => {
+    it('should publish events for all aggregate roots after successful transaction', async () => {
+      const mockAggregateRoot1 = { id: '1' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+      const mockAggregateRoot2 = { id: '2' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+
+      const workFn = jest.fn(async (uow) => {
+        uow.addAggregateRoot(mockAggregateRoot1);
+        uow.addAggregateRoot(mockAggregateRoot2);
+        return 'success';
+      });
+
+      await sut.do(workFn);
+
+      expect(mockEventDispatcher.publish).toHaveBeenCalledTimes(2);
+      expect(mockEventDispatcher.publish).toHaveBeenCalledWith(
+        mockAggregateRoot1,
+      );
+      expect(mockEventDispatcher.publish).toHaveBeenCalledWith(
+        mockAggregateRoot2,
+      );
+    });
+
+    it('should publish events before commit', async () => {
+      const mockAggregateRoot = { id: '1' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+      const callOrder: string[] = [];
+
+      mockEventDispatcher.publish.mockImplementation(() => {
+        callOrder.push('publish');
+        return Promise.resolve();
+      });
+
+      mockQueryRunner.commitTransaction.mockImplementation(() => {
+        callOrder.push('commit');
+        return Promise.resolve();
+      });
+
+      const workFn = jest.fn(async (uow) => {
+        uow.addAggregateRoot(mockAggregateRoot);
+        return 'success';
+      });
+
+      await sut.do(workFn);
+
+      expect(callOrder).toEqual(['publish', 'commit']);
+    });
+
+    it('should not publish events when transaction rolls back', async () => {
+      const mockAggregateRoot = { id: '1' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+
+      const workFn = jest.fn(async (uow) => {
+        uow.addAggregateRoot(mockAggregateRoot);
+        throw new Error('Transaction failed');
+      });
+
+      await expect(sut.do(workFn)).rejects.toThrow('Transaction failed');
+
+      expect(mockEventDispatcher.publish).not.toHaveBeenCalled();
+    });
+
+    it('should not publish duplicate events for same aggregate root', async () => {
+      const mockAggregateRoot = { id: '1' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+
+      const workFn = jest.fn(async (uow) => {
+        uow.addAggregateRoot(mockAggregateRoot);
+        uow.addAggregateRoot(mockAggregateRoot);
+        return 'success';
+      });
+
+      await sut.do(workFn);
+
+      expect(mockEventDispatcher.publish).toHaveBeenCalledTimes(1);
+      expect(mockEventDispatcher.publish).toHaveBeenCalledWith(
+        mockAggregateRoot,
+      );
+    });
+
+    it('should only publish events at depth 1 (outermost transaction)', async () => {
+      const mockAggregateRoot1 = { id: '1' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+      const mockAggregateRoot2 = { id: '2' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+
+      const innerWork = jest.fn(async (uow) => {
+        uow.addAggregateRoot(mockAggregateRoot2);
+        return 'inner';
+      });
+
+      const outerWork = jest.fn(async (uow) => {
+        uow.addAggregateRoot(mockAggregateRoot1);
+        await uow.do(innerWork);
+        return 'outer';
+      });
+
+      await sut.do(outerWork);
+
+      // Events should be published only once, at the end of outermost transaction
+      expect(mockEventDispatcher.publish).toHaveBeenCalledTimes(2);
+      expect(mockEventDispatcher.publish).toHaveBeenCalledWith(
+        mockAggregateRoot1,
+      );
+      expect(mockEventDispatcher.publish).toHaveBeenCalledWith(
+        mockAggregateRoot2,
+      );
+    });
+
+    it('should handle event dispatcher errors and rollback transaction', async () => {
+      const mockAggregateRoot = { id: '1' } as unknown as AggregateRoot<
+        BaseProps,
+        Audit
+      >;
+      const publishError = new Error('Event publish failed');
+
+      mockEventDispatcher.publish.mockRejectedValueOnce(publishError);
+
+      const workFn = jest.fn(async (uow) => {
+        uow.addAggregateRoot(mockAggregateRoot);
+        return 'success';
+      });
+
+      await expect(sut.do(workFn)).rejects.toThrow('Event publish failed');
+
+      expect(mockQueryRunner.rollbackTransaction).toHaveBeenCalledTimes(1);
+      expect(mockQueryRunner.commitTransaction).not.toHaveBeenCalled();
+    });
+
+    it('should not publish events when no aggregate roots are added', async () => {
+      const workFn = jest.fn(async () => 'success');
+
+      await sut.do(workFn);
+
+      expect(mockEventDispatcher.publish).not.toHaveBeenCalled();
     });
   });
 });
