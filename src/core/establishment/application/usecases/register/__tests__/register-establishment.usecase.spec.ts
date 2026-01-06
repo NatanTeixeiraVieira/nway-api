@@ -15,7 +15,6 @@ import { CnpjService } from '@/shared/application/services/cnpj.service';
 import { PostalCodeService } from '@/shared/application/services/postal-code.service';
 import { City } from '@/shared/domain/entities/city.entity';
 import { Plan } from '@/shared/domain/entities/plan.entity';
-import { EventDispatcher } from '@/shared/domain/events/event-dispatcher';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { RegisterEstablishmentUseCase } from '../register-establishment.usecase';
@@ -30,7 +29,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
   let postalCodeService: jest.Mocked<PostalCodeService>;
   let establishmentOutputMapper: jest.Mocked<EstablishmentOutputMapper>;
   let cnpjService: jest.Mocked<CnpjService>;
-  let eventDispatcher: jest.Mocked<EventDispatcher>;
 
   const createInput = () => ({
     postalCode: '01310100',
@@ -118,11 +116,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       }),
     } as any;
 
-    eventDispatcher = {
-      register: jest.fn(),
-      publish: jest.fn(),
-    } as any;
-
     sut = new RegisterEstablishmentUseCase(
       uow,
       establishmentQuery,
@@ -132,7 +125,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       postalCodeService,
       establishmentOutputMapper,
       cnpjService,
-      eventDispatcher,
     );
   });
 
@@ -163,8 +155,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       expect(establishmentRepository.create).toHaveBeenCalledWith(
         establishment,
       );
-      expect(eventDispatcher.publish).toHaveBeenCalledWith(establishment);
-      expect(eventDispatcher.publish).toHaveBeenCalledTimes(1);
       expect(establishmentOutputMapper.toOutput).toHaveBeenCalledWith(
         establishment,
       );

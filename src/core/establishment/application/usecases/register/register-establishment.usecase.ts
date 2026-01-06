@@ -17,7 +17,6 @@ import { CnpjService } from '@/shared/application/services/cnpj.service';
 import { PostalCodeService } from '@/shared/application/services/postal-code.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
 import { City } from '@/shared/domain/entities/city.entity';
-import { EventDispatcher } from '@/shared/domain/events/event-dispatcher';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 
 type Input = {
@@ -54,7 +53,6 @@ export class RegisterEstablishmentUseCase implements UseCase<
     private readonly postalCodeService: PostalCodeService,
     private readonly establishmentOutputMapper: EstablishmentOutputMapper,
     private readonly cnpjService: CnpjService,
-    private readonly eventDispatcher: EventDispatcher,
   ) {}
 
   async execute(input: Input): Promise<EstablishmentOutput> {
@@ -75,8 +73,7 @@ export class RegisterEstablishmentUseCase implements UseCase<
     }
 
     await this.uow.do(async () => {
-      await this.establishmentRepository.create(establishment);
-      await this.eventDispatcher.publish(establishment);
+      return await this.establishmentRepository.create(establishment);
     });
 
     return this.establishmentOutputMapper.toOutput(establishment);

@@ -1,0 +1,25 @@
+import { RegisterEstablishmentUseCase } from '@/core/establishment/application/usecases/register/register-establishment.usecase';
+import { EstablishmentRegisterDocResponse } from '@/core/establishment/infra/decorators/establishment-register-doc-response.decorator';
+import { RegisterEstablishmentDto } from '@/core/establishment/infra/dtos/register-establishment.dto';
+import { RegisterEstablishmentPresenter } from '@/core/establishment/infra/presenters/register-establishment.presenter';
+import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
+import { Body, Post } from '@nestjs/common';
+
+@Controller('establishment')
+export class EstablishmentController {
+  constructor(
+    private readonly registerEstablishmentUseCase: RegisterEstablishmentUseCase,
+  ) {}
+
+  @EstablishmentRegisterDocResponse()
+  @Post('/register')
+  async registerEstablishment(
+    @Body() registerEstablishmentDto: RegisterEstablishmentDto,
+  ): Promise<RegisterEstablishmentPresenter> {
+    const output = await this.registerEstablishmentUseCase.execute(
+      registerEstablishmentDto,
+    );
+
+    return new RegisterEstablishmentPresenter(output);
+  }
+}
