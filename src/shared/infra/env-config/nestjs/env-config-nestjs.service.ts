@@ -68,4 +68,8 @@ export class EnvConfigNestjsService implements EnvConfigService {
   getDbSchema(): string {
     return this.configService.get<string>('DB_SCHEMA') as string;
   }
+
+  getRabbitMQUri(): string {
+    return this.configService.get<string>('RABBITMQ_URI') as string;
+  }
 }

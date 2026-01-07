@@ -5,7 +5,6 @@ import {
 } from '@/core/establishment/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
 import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
-import { EstablishmentRegisteredEvent } from '@/core/establishment/domain/events/establishment-registered.event';
 import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
@@ -59,14 +58,6 @@ export class RegisterEstablishmentUseCase implements UseCase<
     await this.validateRepeatedData(input.cnpj, input.slug);
 
     const establishment = await this.registerEstablishment(input);
-
-    establishment.applyEvent(
-      new EstablishmentRegisteredEvent({
-        aggregateId: establishment.id,
-        email: input.email,
-        password: input.password,
-      }),
-    );
 
     if (establishment.hasErrors()) {
       throw new EntityValidationError(establishment.notification.toJSON());

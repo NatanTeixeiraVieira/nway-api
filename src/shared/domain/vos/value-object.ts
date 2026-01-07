@@ -7,6 +7,14 @@ import {
 export abstract class ValueObject implements Notifiable {
   protected readonly _notification: Notification = new Notification();
 
+  constructor() {
+    Object.defineProperty(this, '_notification', {
+      value: new Notification(),
+      enumerable: false,
+      writable: false,
+    });
+  }
+
   equals(vo: this): boolean {
     if (vo === null || vo === undefined) return false;
 

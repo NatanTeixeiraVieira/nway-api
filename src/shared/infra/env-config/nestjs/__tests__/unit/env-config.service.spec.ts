@@ -59,4 +59,8 @@ describe('EnvConfigService unit tests', () => {
   it('should return the variable APPLICATION_MAIL_PORT', () => {
     expect(sut.getApplicationMailPort()).toBe(465);
   });
+
+  it('should return the variable RABBITMQ_URI', () => {
+    expect(sut.getRabbitMQUri()).toBe('amqp://admin:admin@localhost:5672');
+  });
 });

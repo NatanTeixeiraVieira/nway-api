@@ -2,7 +2,6 @@ import { EstablishmentErrorCodeApp } from '@/core/establishment/application/erro
 import { EstablishmentOutputMapper } from '@/core/establishment/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
 import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
-import { EstablishmentRegisteredEvent } from '@/core/establishment/domain/events/establishment-registered.event';
 import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
 import { EstablishmentDataBuilder } from '@/core/establishment/domain/testing/helpers/establishment-data-builder';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
@@ -134,7 +133,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       const establishment = EstablishmentDataBuilder();
 
       jest.spyOn(Establishment, 'register').mockReturnValue(establishment);
-      jest.spyOn(establishment, 'applyEvent').mockImplementation();
       jest.spyOn(establishment, 'hasErrors').mockReturnValue(false);
 
       const result = await sut.execute(input);
@@ -147,10 +145,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       expect(cnpjService.findInfosByCnpj).toHaveBeenCalledTimes(1);
 
       expect(Establishment.register).toHaveBeenCalledTimes(1);
-      expect(establishment.applyEvent).toHaveBeenCalledWith(
-        expect.any(EstablishmentRegisteredEvent),
-      );
-      expect(establishment.applyEvent).toHaveBeenCalledTimes(1);
       expect(uow.do).toHaveBeenCalledTimes(1);
       expect(establishmentRepository.create).toHaveBeenCalledWith(
         establishment,
@@ -235,7 +229,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       const establishment = EstablishmentDataBuilder();
 
       jest.spyOn(Establishment, 'register').mockReturnValue(establishment);
-      jest.spyOn(establishment, 'applyEvent').mockImplementation();
       jest.spyOn(establishment, 'hasErrors').mockReturnValue(true);
       jest
         .spyOn(establishment.notification, 'toJSON')
@@ -243,7 +236,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
 
       await expect(sut.execute(input)).rejects.toThrow(EntityValidationError);
 
-      expect(establishment.applyEvent).toHaveBeenCalledTimes(1);
       expect(establishment.hasErrors).toHaveBeenCalledTimes(1);
       expect(uow.do).not.toHaveBeenCalled();
       expect(establishmentRepository.create).not.toHaveBeenCalled();

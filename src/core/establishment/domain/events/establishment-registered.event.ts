@@ -4,7 +4,6 @@ import { Id } from '@/shared/domain/vos/id.vo';
 type EstablishmentRegisteredEventProps = {
   aggregateId: Id;
   email: string;
-  password: string;
 };
 
 export class EstablishmentRegisteredEvent implements DomainEvent {
@@ -12,7 +11,6 @@ export class EstablishmentRegisteredEvent implements DomainEvent {
   readonly ocurredAt: Date;
   readonly eventVersion: number;
   readonly email: string;
-  readonly password: string;
 
   constructor(props: EstablishmentRegisteredEventProps) {
     Object.assign(this, props);

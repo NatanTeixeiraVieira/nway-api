@@ -16,4 +16,5 @@ export interface EnvConfigService {
   getDbPassword(): string;
   getDbSchema(): string;
   getDbLogs(): boolean;
+  getRabbitMQUri(): string;
 }
