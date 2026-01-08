@@ -1,8 +1,10 @@
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { EntityValidationErrorFilter } from '@/shared/infra/exception-filters/entity-validation-error/entity-validation-error.filter';
-import { partialTestFastifyConfig } from '@/shared/infra/testing/partial-test-fastify-config';
+import {
+  CloseTest,
+  partialTestFastifyConfig,
+} from '@/shared/infra/testing/partial-test-fastify-config';
 import { Controller, Get, INestApplication } from '@nestjs/common';
-import { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 
 @Controller('stub')
@@ -23,10 +25,10 @@ class StubController {
 
 describe('EntityValidationErrorFilter Unit Tests', () => {
   let appTest: INestApplication;
-  let moduleTest: TestingModule;
+  let closeTest: CloseTest;
 
   beforeAll(async () => {
-    const { app, module } = await partialTestFastifyConfig(
+    const { app, close } = await partialTestFastifyConfig(
       {
         controllers: [StubController],
       },
@@ -34,12 +36,11 @@ describe('EntityValidationErrorFilter Unit Tests', () => {
     );
 
     appTest = app;
-    moduleTest = module;
+    closeTest = close;
   });
 
   afterAll(async () => {
-    await moduleTest.close();
-    await appTest.close();
+    await closeTest();
   });
 
   it('should catch a EntityValidationError', () => {

@@ -1,8 +1,10 @@
 import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { ConflictErrorFilter } from '@/shared/infra/exception-filters/conflict-error/conflict-error.filter';
-import { partialTestFastifyConfig } from '@/shared/infra/testing/partial-test-fastify-config';
+import {
+  CloseTest,
+  partialTestFastifyConfig,
+} from '@/shared/infra/testing/partial-test-fastify-config';
 import { Controller, Get, HttpStatus, INestApplication } from '@nestjs/common';
-import { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 
 @Controller('stub')
@@ -15,10 +17,10 @@ class StubController {
 
 describe('ConflictErrorFilter e2e tests', () => {
   let appTest: INestApplication;
-  let moduleTest: TestingModule;
+  let closeTest: CloseTest;
 
   beforeAll(async () => {
-    const { app, module } = await partialTestFastifyConfig(
+    const { app, close } = await partialTestFastifyConfig(
       {
         controllers: [StubController],
       },
@@ -26,12 +28,11 @@ describe('ConflictErrorFilter e2e tests', () => {
     );
 
     appTest = app;
-    moduleTest = module;
+    closeTest = close;
   });
 
   afterAll(async () => {
-    await moduleTest.close();
-    await appTest.close();
+    await closeTest();
   });
 
   it('should catch a ConflictError', async () => {
