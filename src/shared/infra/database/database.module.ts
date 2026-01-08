@@ -19,6 +19,20 @@ import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConne
       useFactory: async (env: EnvConfigService) => {
         const options = buildDataSourceOptions(env);
         await setupDatabase(options as PostgresConnectionOptions);
+
+        if (options.migrationsRun || options.synchronize) {
+          throw new Error(
+            [
+              'Forbidden TypeORM configuration detected.',
+              'Automatic schema changes are not allowed in this project: `synchronize` and `migrationsRun`. Current config: \n',
+              `    synchronize: ${options.synchronize} \n`,
+              `    migrationsRun: ${options.migrationsRun} \n`,
+              'All database changes must be applied explicitly via migrations.',
+              'Please disable `synchronize` and `migrationsRun` options and use the migration CLI instead. \n',
+            ].join(''),
+          );
+        }
+
         return options;
       },
       inject: [Providers.ENV_CONFIG_SERVICE],
