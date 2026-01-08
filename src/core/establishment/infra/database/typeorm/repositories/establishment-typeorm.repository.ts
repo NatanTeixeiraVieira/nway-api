@@ -6,7 +6,7 @@ import { FontSchema } from '@/core/establishment/infra/database/typeorm/schemas/
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-export class FontNotFoundError extends Error {
+class FontNotFoundError extends Error {
   constructor(readonly fontName: string) {
     super(`Font "${fontName}" was not found`);
     this.name = 'ConflictError';

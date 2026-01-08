@@ -2,6 +2,7 @@ import { EstablishmentProviders } from '@/core/establishment/application/constan
 import { PublishEstablishmentRegisteredInQueueHandler } from '@/core/establishment/application/handlers/publish-establishment-registered-in-queue.handler';
 import { EstablishmentOutputMapper } from '@/core/establishment/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
+import { RegisterCredentialsService } from '@/core/establishment/application/services/register-credentials.service';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/application/usecases/register/register-establishment.usecase';
 import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
 import { EstablishmentController } from '@/core/establishment/infra/controllers/establishment.controller';
@@ -9,6 +10,7 @@ import { EstablishmentTypeOrmQuery } from '@/core/establishment/infra/database/t
 import { EstablishmentTypeOrmRepository } from '@/core/establishment/infra/database/typeorm/repositories/establishment-typeorm.repository';
 import { EstablishmentSchema } from '@/core/establishment/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/infra/database/typeorm/schemas/font.schema';
+import { RegisterCredentialsAuthBCService } from '@/core/establishment/infra/services/auth-bc/register-credentials-auth-bc.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { CityQuery } from '@/shared/application/queries/city.query';
 import { PlanQuery } from '@/shared/application/queries/plan.query';
@@ -45,6 +47,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         postalCodeService: PostalCodeService,
         establishmentOutputMapper: EstablishmentOutputMapper,
         cnpjService: CnpjService,
+        registerCredentialsService: RegisterCredentialsService,
       ) => {
         return new RegisterEstablishmentUseCase(
           uow,
@@ -55,6 +58,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
           postalCodeService,
           establishmentOutputMapper,
           cnpjService,
+          registerCredentialsService,
         );
       },
       inject: [
@@ -66,6 +70,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.POSTAL_CODE_SERVICE,
         EstablishmentOutputMapper,
         Providers.CNPJ_SERVICE,
+        EstablishmentProviders.REGISTER_CREDENTIALS_SERVICE,
       ],
     },
     {
@@ -75,6 +80,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     {
       provide: EstablishmentProviders.ESTABLISHMENT_QUERY,
       useClass: EstablishmentTypeOrmQuery,
+    },
+    {
+      provide: EstablishmentProviders.REGISTER_CREDENTIALS_SERVICE,
+      useClass: RegisterCredentialsAuthBCService,
     },
   ],
 })

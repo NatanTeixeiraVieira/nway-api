@@ -1,6 +1,7 @@
 import { EstablishmentErrorCodeApp } from '@/core/establishment/application/errors/code/establishment-error-code-app';
 import { EstablishmentOutputMapper } from '@/core/establishment/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
+import { RegisterCredentialsService } from '@/core/establishment/application/services/register-credentials.service';
 import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
 import { EstablishmentDataBuilder } from '@/core/establishment/domain/testing/helpers/establishment-data-builder';
@@ -28,6 +29,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
   let postalCodeService: jest.Mocked<PostalCodeService>;
   let establishmentOutputMapper: jest.Mocked<EstablishmentOutputMapper>;
   let cnpjService: jest.Mocked<CnpjService>;
+  let registerCredentialsService: jest.Mocked<RegisterCredentialsService>;
 
   const createInput = () => ({
     postalCode: '01310100',
@@ -73,7 +75,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
         }),
       ),
       findPrice: jest.fn(),
-    } as any;
+    };
 
     cityQuery = {
       findByName: jest.fn().mockResolvedValue(
@@ -82,11 +84,11 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
           stateId: new Id(),
         }),
       ),
-    } as any;
+    };
 
     establishmentRepository = {
       create: jest.fn(),
-    } as any;
+    };
 
     postalCodeService = {
       findInfosByPostalCode: jest.fn().mockResolvedValue({
@@ -103,17 +105,21 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
           },
         },
       }),
-    } as any;
+    };
 
     establishmentOutputMapper = {
       toOutput: jest.fn((establishment) => establishment.toJSON()),
-    } as any;
+    };
 
     cnpjService = {
       findInfosByCnpj: jest.fn().mockResolvedValue({
         corporateReason: 'Minha Razão Social LTDA',
       }),
-    } as any;
+    };
+
+    registerCredentialsService = {
+      register: jest.fn(),
+    };
 
     sut = new RegisterEstablishmentUseCase(
       uow,
@@ -124,6 +130,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       postalCodeService,
       establishmentOutputMapper,
       cnpjService,
+      registerCredentialsService,
     );
   });
 
@@ -143,6 +150,11 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       expect(establishmentQuery.slugExists).toHaveBeenCalledTimes(1);
       expect(cnpjService.findInfosByCnpj).toHaveBeenCalledWith(input.cnpj);
       expect(cnpjService.findInfosByCnpj).toHaveBeenCalledTimes(1);
+      expect(registerCredentialsService.register).toHaveBeenCalledTimes(1);
+      expect(registerCredentialsService.register).toHaveBeenCalledWith(
+        input.email,
+        input.password,
+      );
 
       expect(Establishment.register).toHaveBeenCalledTimes(1);
       expect(uow.do).toHaveBeenCalledTimes(1);

@@ -1,4 +1,6 @@
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { BadRequestErrorFilter } from '@/shared/infra/exception-filters/bad-request-error/bad-request-error.filter';
+import { GlobalErrorFilter } from '@/shared/infra/exception-filters/global-error/global-error.filter';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -50,15 +52,15 @@ export async function applyGlobalConfigs(
   );
 
   // Error filters configs
-  // app.useGlobalFilters(
-  // 	new GlobalErrorFilter(),
-  // 	new BadRequestErrorFilter(),
-  // 	new EntityValidationErrorFilter(),
-  // 	new NotFoundErrorFilter(),
-  // 	new InvalidTokenErrorFilter(),
-  // 	new InvalidCredentialsErrorFilter(),
-  // 	new InvalidEmailCodeErrorFilter(),
-  // 	new ConflictErrorFilter(),
-  // 	new UnauthorizedErrorFilter(),
-  // );
+  app.useGlobalFilters(
+    new GlobalErrorFilter(),
+    new BadRequestErrorFilter(),
+    // new EntityValidationErrorFilter(),
+    // new NotFoundErrorFilter(),
+    // new InvalidTokenErrorFilter(),
+    // new InvalidCredentialsErrorFilter(),
+    // new InvalidEmailCodeErrorFilter(),
+    // new ConflictErrorFilter(),
+    // new UnauthorizedErrorFilter(),
+  );
 }

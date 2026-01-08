@@ -4,6 +4,7 @@ import {
   EstablishmentOutputMapper,
 } from '@/core/establishment/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/application/queries/establishment.query';
+import { RegisterCredentialsService } from '@/core/establishment/application/services/register-credentials.service';
 import { Establishment } from '@/core/establishment/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/domain/repositories/establishment.repository';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
@@ -52,6 +53,7 @@ export class RegisterEstablishmentUseCase implements UseCase<
     private readonly postalCodeService: PostalCodeService,
     private readonly establishmentOutputMapper: EstablishmentOutputMapper,
     private readonly cnpjService: CnpjService,
+    private readonly registerCredentialsService: RegisterCredentialsService,
   ) {}
 
   async execute(input: Input): Promise<EstablishmentOutput> {
@@ -64,7 +66,11 @@ export class RegisterEstablishmentUseCase implements UseCase<
     }
 
     await this.uow.do(async () => {
-      return await this.establishmentRepository.create(establishment);
+      await this.establishmentRepository.create(establishment);
+      await this.registerCredentialsService.register(
+        input.email,
+        input.password,
+      );
     });
 
     return this.establishmentOutputMapper.toOutput(establishment);
