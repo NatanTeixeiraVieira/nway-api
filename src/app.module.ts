@@ -9,7 +9,7 @@ import { MailServiceModule } from '@/shared/infra/services/mail/mail-service.mod
 import { PostalCodeModule } from '@/shared/infra/services/postal-code/postal-code.module';
 import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
-import { EstablishmentModule } from './core/establishment/infra/establishment.module';
+import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
 
 @Module({
   imports: [

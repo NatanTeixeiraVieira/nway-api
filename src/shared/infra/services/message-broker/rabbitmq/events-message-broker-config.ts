@@ -1,4 +1,4 @@
-import { EstablishmentRegisteredEvent } from '@/core/establishment/domain/events/establishment-registered.event';
+import { EstablishmentRegisteredEvent } from '@/core/establishment/company/domain/events/establishment-registered.event';
 
 export const EventsMessageBrokerConfig = {
   [EstablishmentRegisteredEvent.name]: {
