@@ -9,8 +9,8 @@ export type Audit = {
   createdAt?: Date;
   updatedAt?: Date;
   deletedAt?: Date | null;
-  createdBy?: Id;
-  updatedBy?: Id;
+  createdBy?: Id | null;
+  updatedBy?: Id | null;
   deletedBy?: Id | null;
 } | null;
 

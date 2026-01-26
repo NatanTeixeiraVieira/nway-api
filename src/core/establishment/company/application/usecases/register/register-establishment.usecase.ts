@@ -1,10 +1,10 @@
+import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import {
   EstablishmentOutput,
   EstablishmentOutputMapper,
 } from '@/core/establishment/company/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
-import { RegisterCredentialsService } from '@/core/establishment/company/application/services/register-credentials.service';
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
@@ -53,7 +53,7 @@ export class RegisterEstablishmentUseCase implements UseCase<
     private readonly postalCodeService: PostalCodeService,
     private readonly establishmentOutputMapper: EstablishmentOutputMapper,
     private readonly cnpjService: CnpjService,
-    private readonly registerCredentialsService: RegisterCredentialsService,
+    private readonly registerCollaboratorService: RegisterCollaboratorService,
   ) {}
 
   async execute(input: Input): Promise<EstablishmentOutput> {
@@ -67,10 +67,12 @@ export class RegisterEstablishmentUseCase implements UseCase<
 
     await this.uow.do(async () => {
       await this.establishmentRepository.create(establishment);
-      await this.registerCredentialsService.register(
-        input.email,
-        input.password,
-      );
+      await this.registerCollaboratorService.register({
+        email: input.email,
+        establishmentId: establishment.id,
+        name: input.responsibleName,
+        password: input.password,
+      });
     });
 
     return this.establishmentOutputMapper.toOutput(establishment);

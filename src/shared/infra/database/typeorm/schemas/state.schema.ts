@@ -15,4 +15,13 @@ export class StateSchema extends Schema<StateSchema> {
 
   @OneToMany(() => CitySchema, (city) => city.state)
   cities: CitySchema[];
+
+  @Column({
+    name: 'uf',
+    type: 'varchar',
+    length: 2,
+    nullable: false,
+    unique: true,
+  })
+  uf: string;
 }

@@ -5,7 +5,7 @@ import { validate as uuidValidate } from 'uuid';
 export class Id extends ValueObject {
   readonly value: string;
 
-  constructor(id?: string) {
+  constructor(id?: string | null) {
     super();
     this.value = id || crypto.randomUUID();
     this.validate();

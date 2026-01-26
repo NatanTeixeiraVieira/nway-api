@@ -27,12 +27,12 @@ export class PlanSchema extends Schema<PlanSchema> {
   })
   price: number;
 
-  @Column({
-    name: 'external_id',
-    type: 'varchar',
-    length: 255,
-    nullable: false,
-    unique: true,
-  })
-  externalId: string;
+  // @Column({
+  //   name: 'external_id',
+  //   type: 'varchar',
+  //   length: 255,
+  //   nullable: false,
+  //   unique: true,
+  // })
+  // externalId: string;
 }

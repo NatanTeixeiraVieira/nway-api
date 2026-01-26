@@ -17,4 +17,17 @@ export interface EnvConfigService {
   getDbSchema(): string;
   getDbLogs(): boolean;
   getRabbitMQUri(): string;
+  getJwtPublicKey(): string;
+  getAuthServiceBaseUrl(): string;
+  getAuthServiceClientId(): string;
+  getPlatformAdminUserLogin(): string;
+  getPlatformAdminUserPassword(): string;
+  getOrigin(): string;
+  getAllowedMethods(): string;
+
+  /**
+   * Only should be used in test environment.
+   * Do not use the true private key in the application.
+   */
+  getJwtPrivateKey(): string;
 }

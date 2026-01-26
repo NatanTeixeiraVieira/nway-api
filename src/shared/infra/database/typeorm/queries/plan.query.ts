@@ -16,7 +16,7 @@ export class PlanTypeOrmQuery implements PlanQuery {
     return new Plan({
       id: plan.id,
       name: plan.name,
-      externalId: plan.externalId,
+      // externalId: plan.externalId,
       price: plan.price,
     });
   }

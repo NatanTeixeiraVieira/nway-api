@@ -94,13 +94,17 @@ export const buildDataSourceOptions: DataSourceOptionsBuilder = (
   database: envConfigService.getDbName(),
   schema: envConfigService.getDbSchema(),
   entities: [
+    // path.resolve(
+    //   __dirname,
+    //   '../../../../shared/infra/database/typeorm/schemas/*.schema.{ts,js}',
+    // ),
+    // path.resolve(
+    //   __dirname,
+    //   `../../../../**/${moduleName}/infra/database/typeorm/schemas/*.schema.{ts,js}`,
+    // ),
     path.resolve(
       __dirname,
-      '../../../../shared/infra/database/typeorm/schemas/*.schema.{ts,js}',
-    ),
-    path.resolve(
-      __dirname,
-      `../../../../**/${moduleName}/infra/database/typeorm/schemas/*.schema.{ts,js}`,
+      '../../../../**/infra/database/typeorm/schemas/*.schema.{ts,js}',
     ),
   ],
   migrations: [

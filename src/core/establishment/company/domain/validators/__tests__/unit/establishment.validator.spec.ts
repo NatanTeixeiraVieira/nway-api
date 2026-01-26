@@ -7,7 +7,7 @@ import { Notification } from '@/shared/domain/validators/notification';
 import { Cpf } from '@/shared/domain/vos/cpf.vo';
 import { Email } from '@/shared/domain/vos/email.vo';
 
-jest.mock('@/shared/domain/validators/class-validator-fields');
+// jest.mock('@/shared/domain/validators/class-validator-fields');
 
 describe('EstablishmentValidator unit tests', () => {
   let validator: ClassValidatorFields;

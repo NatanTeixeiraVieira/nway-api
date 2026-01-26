@@ -23,6 +23,7 @@ export function EstablishmentSchemaDataBuilder(
       name: 'city name',
       state: new StateSchema({
         id: crypto.randomUUID(),
+        uf: 'TS',
         name: 'state',
         cities: [],
       }),
@@ -64,7 +65,7 @@ export function EstablishmentSchemaDataBuilder(
     plan: new PlanSchema({
       id: 'plan-123',
       description: 'description test',
-      externalId: crypto.randomUUID().toString(),
+      // externalId: crypto.randomUUID().toString(),
       name: 'name test',
       price: 123,
     }),

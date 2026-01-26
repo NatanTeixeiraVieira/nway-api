@@ -72,4 +72,40 @@ export class EnvConfigNestjsService implements EnvConfigService {
   getRabbitMQUri(): string {
     return this.configService.get<string>('RABBITMQ_URI') as string;
   }
+
+  getAuthServiceBaseUrl(): string {
+    return this.configService.get<string>('KEYCLOACK_URL') as string;
+  }
+
+  getAuthServiceClientId(): string {
+    return this.configService.get<string>('KEYCLOACK_CLIENT_ID') as string;
+  }
+
+  getJwtPrivateKey(): string {
+    return this.configService.get<string>('JWT_PRIVATE_KEY') as string;
+  }
+
+  getJwtPublicKey(): string {
+    return this.configService.get<string>('JWT_PUBLIC_KEY') as string;
+  }
+
+  getPlatformAdminUserLogin(): string {
+    return this.configService.get<string>(
+      'KEYCLOACK_ADMIN_USER_LOGIN',
+    ) as string;
+  }
+
+  getPlatformAdminUserPassword(): string {
+    return this.configService.get<string>(
+      'KEYCLOACK_ADMIN_USER_PASSWORD',
+    ) as string;
+  }
+
+  getOrigin(): string {
+    return this.configService.get<string>('ORIGIN') as string;
+  }
+
+  getAllowedMethods(): string {
+    return this.configService.get<string>('ALLOWED_METHODS') as string;
+  }
 }

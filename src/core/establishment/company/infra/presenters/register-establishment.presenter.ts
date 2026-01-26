@@ -1,4 +1,4 @@
-import { EstablishmentOutput } from '@/core/establishment/application/outputs/establishment.output';
+import { EstablishmentOutput } from '@/core/establishment/company/application/outputs/establishment.output';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterEstablishmentPresenter {

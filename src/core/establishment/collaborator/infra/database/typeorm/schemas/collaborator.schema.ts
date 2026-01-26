@@ -1,0 +1,78 @@
+import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
+import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
+import { CollaboratorRefSchema } from '@/shared/infra/database/typeorm/schemas/collaborator-ref.schema';
+import {
+  Column,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  UpdateDateColumn,
+} from 'typeorm';
+
+@Entity({ name: 'collaborators' })
+export class CollaboratorSchema extends CollaboratorRefSchema<CollaboratorSchema> {
+  @Column({ name: 'name', type: 'varchar', length: 100, nullable: false })
+  name: string;
+
+  @Column({ name: 'email', type: 'varchar', length: 255, nullable: false })
+  email: string;
+
+  @Column({ name: 'email_verified', type: 'timestamptz', nullable: true })
+  emailVerified: Date | null;
+
+  @Column({
+    name: 'verify_email_code',
+    type: 'varchar',
+    length: 6,
+    nullable: true,
+  })
+  verifyEmailCode: string | null;
+
+  @Column({
+    name: 'verify_email_code_created_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  verifyEmailCodeCreatedAt: Date;
+
+  @Column({
+    name: 'forgot_password_email_verification_token',
+    type: 'uuid',
+    nullable: true,
+  })
+  forgotPasswordEmailVerificationToken: string | null;
+
+  @Column({ name: 'active', type: 'boolean', nullable: true, default: true })
+  active: boolean;
+
+  @JoinColumn({ name: 'role_id' })
+  @ManyToOne(() => RoleSchema)
+  role: RoleSchema;
+
+  @JoinColumn({ name: 'establishment_id' })
+  @ManyToOne(() => EstablishmentSchema)
+  establishment: EstablishmentSchema;
+
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+  deletedAt: Date | null;
+
+  @ManyToOne(() => CollaboratorSchema, { nullable: true })
+  @JoinColumn({ name: 'created_by' })
+  createdBy: CollaboratorSchema | null;
+
+  @ManyToOne(() => CollaboratorSchema, { nullable: true })
+  @JoinColumn({ name: 'updated_by' })
+  updatedBy: CollaboratorSchema | null;
+
+  @ManyToOne(() => CollaboratorSchema, { nullable: true })
+  @JoinColumn({ name: 'deleted_by' })
+  deletedBy: CollaboratorSchema | null;
+}

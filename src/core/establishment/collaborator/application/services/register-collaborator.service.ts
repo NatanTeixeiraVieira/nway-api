@@ -1,0 +1,70 @@
+import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
+import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { AuthService } from '@/shared/application/auth/services/auth.service';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
+import { MailService } from '@/shared/application/services/mail.service';
+import { Id } from '@/shared/domain/vos/id.vo';
+
+type RegisterCollaboratorProps = {
+  establishmentId: Id;
+  name: string;
+  email: string;
+  password: string;
+};
+
+export class RegisterCollaboratorService {
+  constructor(
+    private readonly findRoleService: FindRoleService,
+    private readonly authService: AuthService,
+    private readonly mailService: MailService,
+    private readonly collaboratorRepository: CollaboratorRepository,
+  ) {}
+
+  async register(props: RegisterCollaboratorProps): Promise<void> {
+    const adminRole = await this.findRoleService.findAdminRole();
+    const verifyEmailCode =
+      await this.authService.generateEmailVerificationCode();
+
+    const collaborator = Collaborator.createCollaboratorAdmin({
+      ...props,
+      verifyEmailCode: verifyEmailCode,
+      roleId: adminRole.id,
+    });
+
+    if (collaborator.hasErrors()) {
+      throw new EntityValidationError(collaborator.notification.toJSON());
+    }
+
+    await this.collaboratorRepository.create(collaborator);
+    await this.authService.createAuthUser({
+      emailVerified: !!collaborator.emailVerified,
+      enabled: collaborator.active,
+      email: props.email,
+      password: props.password,
+    });
+
+    try {
+      await this.sendActivateAccountEmailCode(props.email, verifyEmailCode);
+    } catch (error) {
+      console.log(
+        '🚀 ~ RegisterCollaboratorService ~ register ~ error:',
+        error,
+      );
+      // TODO Log error but do not block the flow
+    }
+  }
+
+  // TODO Verify send mail message translation
+  private async sendActivateAccountEmailCode(email: string, code: string) {
+    const content = `Olá! O seu código de ativação da conta é ${code}`;
+
+    const mailOptions = {
+      to: email,
+      subject: 'Ative o cadastro do estabelecimento no Nextway',
+      content,
+    };
+
+    await this.mailService.sendMail(mailOptions);
+  }
+}

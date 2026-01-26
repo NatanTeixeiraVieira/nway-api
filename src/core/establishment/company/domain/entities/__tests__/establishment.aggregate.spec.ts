@@ -13,14 +13,6 @@ import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
 import { Coordinates } from '@/shared/domain/vos/coordinates.vo';
 import { Id } from '@/shared/domain/vos/id.vo';
 
-jest.mock(
-  '@/core/establishment/company/domain/factories/establishment.factory',
-);
-jest.mock(
-  '@/core/establishment/company/domain/validators/establishment.validator',
-);
-jest.mock('@/shared/domain/validators/class-validator-fields');
-
 describe('Establishment unit tests', () => {
   let mockRegisterFromCommand: jest.SpyInstance;
   let mockValidatorFactoryCreate: jest.SpyInstance;

@@ -28,13 +28,13 @@ export async function applyGlobalConfigs(
   }
 
   // Cors configs
-  // app.enableCors({
-  // 	origin: envConfigService.getOrigin(),
-  // 	methods: envConfigService.getAllowedMethods(),
-  // 	preflightContinue: false,
-  // 	optionsSuccessStatus: 204,
-  // 	credentials: true,
-  // });
+  app.enableCors({
+    origin: envConfigService.getOrigin(),
+    methods: envConfigService.getAllowedMethods(),
+    preflightContinue: false,
+    optionsSuccessStatus: 204,
+    credentials: true,
+  });
 
   // Cookies config
   // await app.register(fastifyCookie, {

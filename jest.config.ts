@@ -12,6 +12,8 @@ export default {
     // '^.+\\.(t|j)s$': 'ts-jest',
     '^.+\\.ts$': 'ts-jest',
   },
+  // 👇 ADICIONE ISSO
+  transformIgnorePatterns: ['/node_modules/(?!(\\@faker-js)/)'],
   // If you want to use js, you need to change the regex to include ts files
   // collectCoverageFrom: ['**/*.(t|j)s'],
   collectCoverageFrom: ['**/*.ts'],

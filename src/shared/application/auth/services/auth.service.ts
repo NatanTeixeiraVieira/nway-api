@@ -1,0 +1,28 @@
+export type AuthUser = {
+  email: string;
+  login: string;
+  password: string;
+};
+
+export type CreateAuthUserParams = {
+  email: string;
+  enabled: boolean;
+  emailVerified: boolean;
+  password: string;
+};
+
+export type AuthLoginResponse = {
+  accessToken: string;
+  refreshToken: string;
+};
+
+export type AuthLoginParams = {
+  login: string;
+  password: string;
+};
+
+export interface AuthService {
+  createAuthUser(user: CreateAuthUserParams): Promise<void>;
+  generateEmailVerificationCode(): Promise<string>;
+  login(params: AuthLoginParams): Promise<AuthLoginResponse>;
+}

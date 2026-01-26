@@ -8,7 +8,7 @@ export function StateSchemaDataBuilder(
 ): StateSchema {
   return new StateSchema({
     id: props?.id ?? faker.string.uuid(),
-
+    uf: props?.uf ?? faker.location.state({ abbreviated: true }).slice(0, 2),
     name:
       props?.name ?? faker.location.state({ abbreviated: false }).slice(0, 20),
 
@@ -39,6 +39,6 @@ export function PlanSchemaDataBuilder(props?: Partial<PlanSchema>): PlanSchema {
       props?.price ??
       Number(faker.commerce.price({ min: 10, max: 500, dec: 2 })),
 
-    externalId: props?.externalId ?? faker.string.uuid(),
+    // externalId: props?.externalId ?? faker.string.uuid(),
   });
 }

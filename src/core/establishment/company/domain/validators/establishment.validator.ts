@@ -1,23 +1,38 @@
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentErrorCode } from '@/core/establishment/company/domain/errors/code/establishment-error-code';
-import { ClassValidatorFields } from '@/shared/domain/validators/class-validator-fields';
+import {
+  ClassValidatorFields,
+  MinLength,
+} from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
 
 class EstablishmentRules {
+  @MinLength(3)
   name: string;
-
   corporateReason: string;
-
   description: string | null;
-
   showRelatedProducts: boolean;
-
   active: boolean;
-
   complement: string | null;
 
   constructor(aggregate: Establishment) {
-    Object.assign(this, aggregate);
+    const {
+      name,
+      corporateReason,
+      description,
+      showRelatedProducts,
+      active,
+      complement,
+    } = aggregate;
+
+    Object.assign(this, {
+      name,
+      corporateReason,
+      description,
+      showRelatedProducts,
+      active,
+      complement,
+    });
   }
 }
 

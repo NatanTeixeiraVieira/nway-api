@@ -48,5 +48,5 @@ export abstract class AggregateRoot<
     );
   }
 
-  protected abstract validate(): void;
+  protected abstract validate(fields?: string[]): void;
 }

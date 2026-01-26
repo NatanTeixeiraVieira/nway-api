@@ -1,0 +1,316 @@
+import { AuthKeycloackService } from '../../auth-keycloack.service';
+
+describe('AuthKeycloackService unit tests', () => {
+  let sut: AuthKeycloackService;
+  let httpService: any;
+  let envConfigService: any;
+
+  beforeEach(() => {
+    httpService = {
+      post: jest.fn(),
+    };
+    envConfigService = {
+      getAuthServiceBaseUrl: jest.fn().mockReturnValue('http://keycloak:8080'),
+      getAuthServiceClientId: jest.fn().mockReturnValue('nway-client'),
+      getPlatformAdminUserLogin: jest.fn().mockReturnValue('admin'),
+      getPlatformAdminUserPassword: jest.fn().mockReturnValue('admin-password'),
+    };
+    sut = new AuthKeycloackService(httpService, envConfigService);
+  });
+
+  describe('login', () => {
+    it('should successfully login and return access and refresh tokens', async () => {
+      const params = {
+        login: 'user@example.com',
+        password: 'password123',
+      };
+
+      const mockResponse = {
+        data: {
+          access_token: 'eyJhbGciOiJSUzI1NiIsInR5cC...',
+          refresh_token: 'eyJhbGciOiJSUzI1NiIsInR5cC...',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'session-uuid',
+          scope: 'openid profile email',
+        },
+      };
+
+      httpService.post.mockResolvedValue(mockResponse);
+
+      const result = await sut.login(params);
+
+      expect(envConfigService.getAuthServiceBaseUrl).toHaveBeenCalledTimes(1);
+      expect(envConfigService.getAuthServiceClientId).toHaveBeenCalledTimes(1);
+      expect(httpService.post).toHaveBeenCalledWith(
+        'http://keycloak:8080/realms/nway/protocol/openid-connect/token',
+        expect.any(Object),
+        {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+        },
+      );
+      expect(result).toEqual({
+        accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cC...',
+        refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cC...',
+      });
+    });
+
+    it('should propagate errors from httpService when login fails', async () => {
+      const params = {
+        login: 'user@example.com',
+        password: 'wrongpassword',
+      };
+
+      const error = new Error('Invalid credentials');
+      httpService.post.mockRejectedValue(error);
+
+      await expect(sut.login(params)).rejects.toThrow(error);
+    });
+
+    it('should send URLSearchParams with correct grant_type and credentials', async () => {
+      const params = {
+        login: 'testuser',
+        password: 'testpass',
+      };
+
+      const mockResponse = {
+        data: {
+          access_token: 'token',
+          refresh_token: 'refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      httpService.post.mockResolvedValue(mockResponse);
+
+      await sut.login(params);
+
+      const callArgs = httpService.post.mock.calls[0];
+      const urlSearchParams = callArgs[1];
+
+      expect(urlSearchParams.get('grant_type')).toBe('password');
+      expect(urlSearchParams.get('client_id')).toBe('nway-client');
+      expect(urlSearchParams.get('username')).toBe('testuser');
+      expect(urlSearchParams.get('password')).toBe('testpass');
+    });
+  });
+
+  describe('createAuthUser', () => {
+    it('should successfully create an auth user', async () => {
+      const user = {
+        email: 'newuser@example.com',
+        password: 'securepass123',
+        enabled: true,
+        emailVerified: false,
+      };
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-access-token',
+          refresh_token: 'admin-refresh-token',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      httpService.post
+        .mockResolvedValueOnce(loginResponse)
+        .mockResolvedValueOnce(undefined);
+
+      await sut.createAuthUser(user);
+
+      expect(envConfigService.getPlatformAdminUserLogin).toHaveBeenCalledTimes(
+        1,
+      );
+      expect(
+        envConfigService.getPlatformAdminUserPassword,
+      ).toHaveBeenCalledTimes(1);
+      expect(httpService.post).toHaveBeenCalledTimes(2);
+
+      // First call should be for admin login
+      const firstCall = httpService.post.mock.calls[0];
+      expect(firstCall[0]).toContain('/protocol/openid-connect/token');
+
+      // Second call should be for creating the user
+      const secondCall = httpService.post.mock.calls[1];
+      expect(secondCall[0]).toBe(
+        'http://keycloak:8080/admin/realms/nway/users',
+      );
+      expect(secondCall[1]).toEqual({
+        username: user.email,
+        email: user.email,
+        enabled: user.enabled,
+        emailVerified: user.emailVerified,
+        credentials: [
+          {
+            type: 'password',
+            value: user.password,
+            temporary: false,
+          },
+        ],
+      });
+      expect(secondCall[2]).toEqual({
+        headers: {
+          Authorization: 'Bearer admin-access-token',
+          'Content-Type': 'application/json',
+        },
+      });
+    });
+
+    it('should use admin credentials to login before creating user', async () => {
+      const user = {
+        email: 'newuser@example.com',
+        password: 'securepass123',
+        enabled: true,
+        emailVerified: false,
+      };
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      httpService.post
+        .mockResolvedValueOnce(loginResponse)
+        .mockResolvedValueOnce(undefined);
+
+      await sut.createAuthUser(user);
+
+      const adminLoginCall = httpService.post.mock.calls[0];
+      const urlSearchParams = adminLoginCall[1];
+
+      expect(urlSearchParams.get('username')).toBe('admin');
+      expect(urlSearchParams.get('password')).toBe('admin-password');
+    });
+
+    it('should propagate errors from login', async () => {
+      const user = {
+        email: 'newuser@example.com',
+        password: 'securepass123',
+        enabled: true,
+        emailVerified: false,
+      };
+
+      const error = new Error('Admin login failed');
+      httpService.post.mockRejectedValueOnce(error);
+
+      await expect(sut.createAuthUser(user)).rejects.toThrow(error);
+    });
+
+    it('should propagate errors from user creation', async () => {
+      const user = {
+        email: 'newuser@example.com',
+        password: 'securepass123',
+        enabled: true,
+        emailVerified: false,
+      };
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const createUserError = new Error('User creation failed');
+      httpService.post
+        .mockResolvedValueOnce(loginResponse)
+        .mockRejectedValueOnce(createUserError);
+
+      await expect(sut.createAuthUser(user)).rejects.toThrow(createUserError);
+    });
+
+    it('should pass correct auth headers when creating user', async () => {
+      const user = {
+        email: 'newuser@example.com',
+        password: 'securepass123',
+        enabled: true,
+        emailVerified: false,
+      };
+
+      const accessToken = 'specific-admin-token-123';
+      const loginResponse = {
+        data: {
+          access_token: accessToken,
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      httpService.post
+        .mockResolvedValueOnce(loginResponse)
+        .mockResolvedValueOnce(undefined);
+
+      await sut.createAuthUser(user);
+
+      const createUserCall = httpService.post.mock.calls[1];
+      expect(createUserCall[2].headers.Authorization).toBe(
+        `Bearer ${accessToken}`,
+      );
+    });
+  });
+
+  describe('generateEmailVerificationCode', () => {
+    it('should generate a 6-digit code', async () => {
+      const code = await sut.generateEmailVerificationCode();
+
+      expect(code).toHaveLength(6);
+      expect(/^\d+$/.test(code)).toBe(true);
+    });
+
+    it('should generate different codes on multiple calls', async () => {
+      const code1 = await sut.generateEmailVerificationCode();
+      const code2 = await sut.generateEmailVerificationCode();
+      const code3 = await sut.generateEmailVerificationCode();
+
+      expect(code1).not.toBe(code2);
+      expect(code2).not.toBe(code3);
+      expect(code1).not.toBe(code3);
+    });
+
+    it('should only contain digits', async () => {
+      for (let i = 0; i < 10; i++) {
+        const code = await sut.generateEmailVerificationCode();
+        expect(/^\d{6}$/.test(code)).toBe(true);
+      }
+    });
+
+    it('should return a string', async () => {
+      const code = await sut.generateEmailVerificationCode();
+
+      expect(typeof code).toBe('string');
+    });
+  });
+});

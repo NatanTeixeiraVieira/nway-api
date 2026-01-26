@@ -11,6 +11,8 @@ import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema'
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { addTransactionalDataSource } from 'typeorm-transactional';
 import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 
 @Module({
@@ -35,6 +37,13 @@ import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConne
 
         return options;
       },
+      async dataSourceFactory(options) {
+        if (!options) {
+          throw new Error('Invalid options passed');
+        }
+
+        return addTransactionalDataSource(new DataSource(options));
+      },
       inject: [Providers.ENV_CONFIG_SERVICE],
     }),
     TypeOrmModule.forFeature([PlanSchema, CitySchema]),
@@ -53,11 +62,6 @@ import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConne
       useClass: CityTypeOrmQuery,
     },
   ],
-  exports: [
-    Providers.UNIT_OF_WORK,
-    Providers.UNIT_OF_WORK,
-    Providers.PLAN_QUERY,
-    Providers.CITY_QUERY,
-  ],
+  exports: [Providers.UNIT_OF_WORK, Providers.PLAN_QUERY, Providers.CITY_QUERY],
 })
 export class DatabaseModule {}

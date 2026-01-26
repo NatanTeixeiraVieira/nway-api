@@ -1,0 +1,95 @@
+import {
+  AuthLoginParams,
+  AuthLoginResponse,
+  AuthService,
+  CreateAuthUserParams,
+} from '@/shared/application/auth/services/auth.service';
+import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { HttpService } from '@/shared/application/services/http.service';
+import { randomBytes } from 'node:crypto';
+
+type KeycloackLoginResponse = {
+  access_token: string;
+  expires_in: number;
+  refresh_expires_in: number;
+  refresh_token: string;
+  token_type: string;
+  'not-before-policy': number;
+  session_state: string;
+  scope: string;
+};
+
+export class AuthKeycloackService implements AuthService {
+  constructor(
+    private readonly httpService: HttpService,
+    private readonly envConfigService: EnvConfigService,
+  ) {}
+
+  async createAuthUser(user: CreateAuthUserParams): Promise<void> {
+    const { accessToken } = await this.login({
+      login: this.envConfigService.getPlatformAdminUserLogin(),
+      password: this.envConfigService.getPlatformAdminUserPassword(),
+    });
+
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const url = `${baseUrl}/admin/realms/nway/users`;
+    const body = {
+      username: user.email,
+      email: user.email,
+      enabled: user.enabled,
+      emailVerified: user.emailVerified,
+      credentials: [
+        {
+          type: 'password',
+          value: user.password,
+          temporary: false,
+        },
+      ],
+    };
+    await this.httpService.post(url, body, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+
+  async login(params: AuthLoginParams): Promise<AuthLoginResponse> {
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const clientId = this.envConfigService.getAuthServiceClientId();
+    const url = `${baseUrl}/realms/nway/protocol/openid-connect/token`;
+
+    const body = new URLSearchParams({
+      grant_type: 'password',
+      client_id: clientId,
+      username: params.login,
+      password: params.password,
+    });
+
+    const response = await this.httpService.post<KeycloackLoginResponse>(
+      url,
+      body,
+      {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      },
+    );
+
+    return {
+      accessToken: response.data.access_token,
+      refreshToken: response.data.refresh_token,
+    };
+  }
+
+  async generateEmailVerificationCode(): Promise<string> {
+    const characters = '0123456789';
+    const length = 6;
+    const bytes = randomBytes(length);
+    let result = '';
+    for (const byte of bytes) {
+      result += characters[byte % characters.length];
+    }
+    return result;
+  }
+}

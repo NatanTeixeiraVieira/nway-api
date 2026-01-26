@@ -1,4 +1,4 @@
-import { RegisterEstablishmentUseCase } from '@/core/establishment/application/usecases/register/register-establishment.usecase';
+import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
 import { EstablishmentRegisterDocResponse } from '@/core/establishment/company/infra/decorators/establishment-register-doc-response.decorator';
 import { RegisterEstablishmentDto } from '@/core/establishment/company/infra/dtos/register-establishment.dto';
 import { RegisterEstablishmentPresenter } from '@/core/establishment/company/infra/presenters/register-establishment.presenter';

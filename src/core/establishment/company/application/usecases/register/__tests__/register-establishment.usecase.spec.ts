@@ -1,7 +1,7 @@
+import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { EstablishmentOutputMapper } from '@/core/establishment/company/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
-import { RegisterCredentialsService } from '@/core/establishment/company/application/services/register-credentials.service';
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
@@ -29,7 +29,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
   let postalCodeService: jest.Mocked<PostalCodeService>;
   let establishmentOutputMapper: jest.Mocked<EstablishmentOutputMapper>;
   let cnpjService: jest.Mocked<CnpjService>;
-  let registerCredentialsService: jest.Mocked<RegisterCredentialsService>;
+  let registerCollaboratorService: jest.Mocked<RegisterCollaboratorService>;
 
   const createInput = () => ({
     postalCode: '01310100',
@@ -71,7 +71,6 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
         new Plan({
           name: 'Plano Básico',
           price: 99.9,
-          externalId: 'plan-123',
         }),
       ),
       findPrice: jest.fn(),
@@ -117,9 +116,9 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       }),
     };
 
-    registerCredentialsService = {
+    registerCollaboratorService = {
       register: jest.fn(),
-    };
+    } as unknown as jest.Mocked<RegisterCollaboratorService>;
 
     sut = new RegisterEstablishmentUseCase(
       uow,
@@ -130,7 +129,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       postalCodeService,
       establishmentOutputMapper,
       cnpjService,
-      registerCredentialsService,
+      registerCollaboratorService,
     );
   });
 
@@ -150,11 +149,13 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       expect(establishmentQuery.slugExists).toHaveBeenCalledTimes(1);
       expect(cnpjService.findInfosByCnpj).toHaveBeenCalledWith(input.cnpj);
       expect(cnpjService.findInfosByCnpj).toHaveBeenCalledTimes(1);
-      expect(registerCredentialsService.register).toHaveBeenCalledTimes(1);
-      expect(registerCredentialsService.register).toHaveBeenCalledWith(
-        input.email,
-        input.password,
-      );
+      expect(registerCollaboratorService.register).toHaveBeenCalledTimes(1);
+      expect(registerCollaboratorService.register).toHaveBeenCalledWith({
+        email: input.email,
+        establishmentId: establishment.id,
+        name: input.responsibleName,
+        password: input.password,
+      });
 
       expect(Establishment.register).toHaveBeenCalledTimes(1);
       expect(uow.do).toHaveBeenCalledTimes(1);
