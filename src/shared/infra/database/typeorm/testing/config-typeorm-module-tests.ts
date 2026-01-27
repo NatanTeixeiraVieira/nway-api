@@ -6,10 +6,15 @@ import {
 } from '@/shared/infra/database/typeorm/config';
 import { EnvConfigModule } from '@/shared/infra/env-config/env-config.module';
 import { Test, TestingModule } from '@nestjs/testing';
-import { TypeOrmModule, getRepositoryToken } from '@nestjs/typeorm';
+import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
 import { EntityClassOrSchema } from '@nestjs/typeorm/dist/interfaces/entity-class-or-schema.type';
 import fg from 'fast-glob';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
+import {
+  addTransactionalDataSource,
+  initializeTransactionalContext,
+  StorageDriver,
+} from 'typeorm-transactional';
 import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 
 type OrmSchema<T = any> = EntityClassOrSchema & {
@@ -27,6 +32,8 @@ type RepositoriesFromSchemas<TSchemas extends readonly OrmSchema[]> = {
 export async function setupTestingModule<TSchemas extends readonly OrmSchema[]>(
   options: ModuleOptions<TSchemas>,
 ): Promise<TestingModule> {
+  initializeTransactionalContext({ storageDriver: StorageDriver.AUTO });
+
   const module = await Test.createTestingModule({
     imports: [
       EnvConfigModule,
@@ -36,10 +43,25 @@ export async function setupTestingModule<TSchemas extends readonly OrmSchema[]>(
           const schemas = await loadSchemasByGlob(
             (dataSourceOptions.entities ?? []) as string[],
           );
-          console.log('🚀 ~ setupTestingModule ~ schemas:', schemas);
 
           await setupDatabase(dataSourceOptions as PostgresConnectionOptions);
-          return { ...dataSourceOptions, synchronize: true, entities: schemas };
+          return {
+            ...dataSourceOptions,
+            migrations: undefined,
+            synchronize: true,
+            entities: schemas,
+            extra: {
+              options: '-c search_path=test,public',
+            },
+          };
+        },
+        async dataSourceFactory(options) {
+          console.log('🚀 ~ setupTestingModule ~ options:', options);
+          if (!options) {
+            throw new Error('Invalid options passed');
+          }
+
+          return addTransactionalDataSource(new DataSource(options));
         },
         inject: [Providers.ENV_CONFIG_SERVICE],
       }),

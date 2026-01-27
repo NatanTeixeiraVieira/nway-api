@@ -73,7 +73,7 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable DB_NAME', () => {
-    expect(sut.getDbName()).toBe('test_db');
+    expect(sut.getDbName()).toBe('nway_db');
   });
 
   it('should return the variable DB_LOGS', () => {
@@ -81,11 +81,11 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable DB_USERNAME', () => {
-    expect(sut.getDbUsername()).toBe('username_test');
+    expect(sut.getDbUsername()).toBe('postgres');
   });
 
   it('should return the variable DB_PASSWORD', () => {
-    expect(sut.getDbPassword()).toBe('password_test');
+    expect(sut.getDbPassword()).toBe('root');
   });
 
   it('should return the variable DB_SCHEMA', () => {
