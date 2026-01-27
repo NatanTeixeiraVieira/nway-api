@@ -9,7 +9,6 @@ import { RoleModule } from '@/core/establishment/role/infra/role.module';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { MailService } from '@/shared/application/services/mail.service';
-import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { AuthModule } from '@/shared/infra/auth/auth.module';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { MailServiceModule } from '@/shared/infra/services/mail/mail.module';
@@ -28,14 +27,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     {
       provide: CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
       useFactory: (
-        uow: UnitOfWork,
         findRoleService: FindRoleService,
         authService: AuthService,
         mailService: MailService,
         collaboratorRepository: CollaboratorRepository,
       ) => {
         return new RegisterCollaboratorService(
-          uow,
           findRoleService,
           authService,
           mailService,
@@ -43,7 +40,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         );
       },
       inject: [
-        Providers.UNIT_OF_WORK,
         RoleProviders.FIND_ROLE_SERVICE,
         Providers.AUTH_SERVICE,
         Providers.MAIL_SERVICE,
