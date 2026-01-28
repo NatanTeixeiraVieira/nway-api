@@ -6,16 +6,19 @@ import {
 } from '@/shared/application/services/postal-code.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
 
-export type Input = {
+type Input = {
   postalCode: string;
 };
 
-type Output = PostalCodeServiceResponse;
+export type FindInfosByPostalCodeOutput = PostalCodeServiceResponse;
 
-export class FindInfosByPostalCodeUseCase implements UseCase<Input, Output> {
+export class FindInfosByPostalCodeUseCase implements UseCase<
+  Input,
+  FindInfosByPostalCodeOutput
+> {
   constructor(private readonly postalCodeService: PostalCodeService) {}
 
-  async execute(input: Input): Promise<Output> {
+  async execute(input: Input): Promise<FindInfosByPostalCodeOutput> {
     const postalCodeInfos = await this.postalCodeService.findInfosByPostalCode(
       input.postalCode,
     );

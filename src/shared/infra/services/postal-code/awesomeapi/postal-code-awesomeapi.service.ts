@@ -30,28 +30,40 @@ export class PostalCodeAwesomeApiService implements PostalCodeService {
     postalCode: string,
   ): Promise<PostalCodeServiceResponse | null> {
     const apiUrl = this.envCofigService.getPostalCodeApiBaseUrl();
-    const response = await this.httpService.get<PostalCodeResponse>(
-      `${apiUrl}/${postalCode}`,
-    );
+    try {
+      const response = await this.httpService.get<PostalCodeResponse>(
+        `${apiUrl}/${postalCode}`,
+      );
 
-    const { cep, state: uf, district, lat, address, lng, city } = response.data;
+      const {
+        cep,
+        state: uf,
+        district,
+        lat,
+        address,
+        lng,
+        city,
+      } = response.data;
 
-    if (!cep) return null;
+      if (!cep) return null;
 
-    const state = StateMapper.ufToStateName(uf);
-    return {
-      city,
-      uf,
-      postalCode: cep,
-      state,
-      neighborhood: district,
-      street: address,
-      location: {
-        coordinates: {
-          latitude: lat,
-          longitude: lng,
+      const state = StateMapper.ufToStateName(uf);
+      return {
+        city,
+        uf,
+        postalCode: cep,
+        state,
+        neighborhood: district,
+        street: address,
+        location: {
+          coordinates: {
+            latitude: lat,
+            longitude: lng,
+          },
         },
-      },
-    };
+      };
+    } catch (error) {
+      return null;
+    }
   }
 }

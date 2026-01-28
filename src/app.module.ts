@@ -12,10 +12,12 @@ import { Module } from '@nestjs/common';
 import { CollaboratorModule } from './core/establishment/collaborator/infra/collaborator.module';
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
 import { RoleModule } from './core/establishment/role/infra/role.module';
+import { ReferenceModule } from './core/reference/infra/reference.module';
 import { AuthModule } from './shared/infra/auth/auth.module';
 
 @Module({
   imports: [
+    ReferenceModule,
     RoleModule,
     HttpModule,
     EnvConfigModule,
