@@ -6,9 +6,11 @@ import {
 } from '@/shared/infra/database/typeorm/config';
 import { CityTypeOrmQuery } from '@/shared/infra/database/typeorm/queries/city.query';
 import { PlanTypeOrmQuery } from '@/shared/infra/database/typeorm/queries/plan.query';
+import { StateTypeOrmQuery } from '@/shared/infra/database/typeorm/queries/state.query';
 import { UnitOfWorkTypeOrm } from '@/shared/infra/database/typeorm/repositories/unit-of-work/unit-of-work-typeorm';
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
+import { StateSchema } from '@/shared/infra/database/typeorm/schemas/state.schema';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -46,7 +48,7 @@ import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConne
       },
       inject: [Providers.ENV_CONFIG_SERVICE],
     }),
-    TypeOrmModule.forFeature([PlanSchema, CitySchema]),
+    TypeOrmModule.forFeature([PlanSchema, CitySchema, StateSchema]),
   ],
   providers: [
     {
@@ -61,7 +63,16 @@ import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConne
       provide: Providers.CITY_QUERY,
       useClass: CityTypeOrmQuery,
     },
+    {
+      provide: Providers.STATE_QUERY,
+      useClass: StateTypeOrmQuery,
+    },
   ],
-  exports: [Providers.UNIT_OF_WORK, Providers.PLAN_QUERY, Providers.CITY_QUERY],
+  exports: [
+    Providers.UNIT_OF_WORK,
+    Providers.PLAN_QUERY,
+    Providers.CITY_QUERY,
+    Providers.STATE_QUERY,
+  ],
 })
 export class DatabaseModule {}

@@ -70,7 +70,8 @@ describe('PostalCodeAwesomeApiService unit tests', () => {
     const postalCode = '12345678';
     const error = new Error('Request failed');
     httpService.get.mockRejectedValue(error);
+    const result = await sut.findInfosByPostalCode(postalCode);
 
-    await expect(sut.findInfosByPostalCode(postalCode)).rejects.toThrow(error);
+    expect(result).toBeNull();
   });
 });

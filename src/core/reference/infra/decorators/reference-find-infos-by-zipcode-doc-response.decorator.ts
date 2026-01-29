@@ -9,7 +9,7 @@ export function ReferenceFindInfosByPostalCodeDocResponse() {
         summary: 'It finds information by postal code',
       },
       success: {
-        status: 201,
+        status: 200,
         type: FindInfosByPostalCodePresenter,
       },
       responses: [

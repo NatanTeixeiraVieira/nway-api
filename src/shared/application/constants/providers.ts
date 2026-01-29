@@ -7,5 +7,6 @@ export const Providers = {
   UNIT_OF_WORK: 'UnitOfWork',
   PLAN_QUERY: 'PlanQuery',
   CITY_QUERY: 'CityQuery',
+  STATE_QUERY: 'StateQuery',
   AUTH_SERVICE: 'AuthService',
 } as const;
