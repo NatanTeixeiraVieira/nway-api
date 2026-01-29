@@ -1,4 +1,7 @@
-import { CityQuery } from '@/shared/application/queries/city.query';
+import {
+  CityQuery,
+  FindAllCitiesByState,
+} from '@/shared/application/queries/city.query';
 import { City } from '@/shared/domain/entities/city.entity';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
@@ -25,5 +28,18 @@ export class CityTypeOrmQuery implements CityQuery {
       name: schema.name,
       stateId: new Id(schema.state.id),
     });
+  }
+
+  async findAllByStateId(
+    stateId: string,
+  ): Promise<[FindAllCitiesByState[], number]> {
+    const [cities, total] = await this.cityQuery.findAndCount({
+      select: ['id', 'name'],
+      where: {
+        state: { id: stateId },
+      },
+    });
+
+    return [cities, total];
   }
 }
