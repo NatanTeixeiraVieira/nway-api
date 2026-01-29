@@ -58,13 +58,13 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       do: jest.fn(async (workFn) => await workFn(uow)),
       addAggregateRoot: jest.fn(),
       addRootEntities: jest.fn().mockReturnValue([]),
-    } as any;
+    } as unknown as jest.Mocked<UnitOfWork>;
 
     establishmentQuery = {
       isEmailVerified: jest.fn(),
       cnpjExists: jest.fn().mockResolvedValue(false),
       slugExists: jest.fn().mockResolvedValue(false),
-    } as any;
+    } as unknown as jest.Mocked<EstablishmentQuery>;
 
     planQuery = {
       findFirst: jest.fn().mockResolvedValue(
@@ -74,7 +74,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
         }),
       ),
       findPrice: jest.fn(),
-    };
+    } as unknown as jest.Mocked<PlanQuery>;
 
     cityQuery = {
       findByName: jest.fn().mockResolvedValue(
@@ -83,7 +83,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
           stateId: new Id(),
         }),
       ),
-    };
+    } as unknown as jest.Mocked<CityQuery>;
 
     establishmentRepository = {
       create: jest.fn(),

@@ -8,7 +8,7 @@ import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { Repository } from 'typeorm';
 
-describe('ReferenceController findInfosByPostalCode e2e tests', () => {
+describe('ReferenceController findAllStates e2e tests', () => {
   let app: NestFastifyApplication;
   let stateRepository: Repository<StateSchema>;
 
@@ -19,7 +19,7 @@ describe('ReferenceController findInfosByPostalCode e2e tests', () => {
     [stateRepository] = getRepositories(module, [StateSchema]);
   });
 
-  beforeEach(() => {
+  afterEach(() => {
     stateRepository.deleteAll();
   });
 

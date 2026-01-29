@@ -6,7 +6,7 @@ export function ReferenceFindAllStatesDocResponse() {
   return applyDecorators(
     DocResponse({
       operation: {
-        summary: 'It all states',
+        summary: 'It finds all states',
       },
       success: {
         status: 200,
