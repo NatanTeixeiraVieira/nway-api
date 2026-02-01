@@ -25,7 +25,7 @@ describe('ReferenceController findInfosByCnpj e2e tests', () => {
       .expect(200);
 
     expect(response.body).toStrictEqual({
-      corporateReason: 'VALDECI BATISTA LEAO 65476751572',
+      legalName: 'VALDECI BATISTA LEAO 65476751572',
     });
   });
 

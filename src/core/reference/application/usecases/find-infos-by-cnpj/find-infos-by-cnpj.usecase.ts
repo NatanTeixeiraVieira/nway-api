@@ -10,10 +10,7 @@ type Input = {
   cnpj: string;
 };
 
-export type FindInfosByCnpjOutput = Pick<
-  FindInfosByCnpjResponse,
-  'corporateReason'
->;
+export type FindInfosByCnpjOutput = Pick<FindInfosByCnpjResponse, 'legalName'>;
 
 export class FindInfosByCnpjUseCase implements UseCase<
   Input,
@@ -29,7 +26,7 @@ export class FindInfosByCnpjUseCase implements UseCase<
     }
 
     return {
-      corporateReason: cnpjInfos.corporateReason,
+      legalName: cnpjInfos.legalName,
     };
   }
 }

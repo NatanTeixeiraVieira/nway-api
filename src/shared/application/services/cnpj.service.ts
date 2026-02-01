@@ -1,5 +1,5 @@
 export type FindInfosByCnpjResponse = {
-  corporateReason: string;
+  legalName: string;
 };
 
 export interface CnpjService {

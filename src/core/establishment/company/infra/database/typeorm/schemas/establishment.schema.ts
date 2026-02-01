@@ -119,7 +119,7 @@ export class EstablishmentSchema extends Schema<EstablishmentSchema> {
     length: 150,
     nullable: false,
   })
-  corporateReason: string;
+  legalName: string;
 
   @Column({
     name: 'establishment_phone_number',

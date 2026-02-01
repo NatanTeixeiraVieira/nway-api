@@ -29,7 +29,7 @@ describe('EstablishmentFactory unit tests', () => {
       cnpj: '11222333000181',
       longitude: -46.6333,
       latitude: -23.5505,
-      corporateReason: 'Minha Razão Social LTDA',
+      legalName: 'Minha Razão Social LTDA',
       establishmentPhoneNumber: '5511987654321',
       establishmentName: 'Meu Estabelecimento',
       planId: new Id(),
@@ -46,7 +46,7 @@ describe('EstablishmentFactory unit tests', () => {
 
       expect(establishment).toBeInstanceOf(Establishment);
       expect(establishment.name).toBe(command.establishmentName);
-      expect(establishment.corporateReason).toBe(command.corporateReason);
+      expect(establishment.legalName).toBe(command.legalName);
       expect(establishment.cnpj.value).toBe(command.cnpj);
       expect(establishment.slug.value).toBe(command.slug);
       expect(establishment.phoneNumber.value).toBe(
@@ -175,7 +175,7 @@ describe('EstablishmentFactory unit tests', () => {
 
       expect(establishment).toBeInstanceOf(Establishment);
       expect(establishment.name).toBe(props.name);
-      expect(establishment.corporateReason).toBe(props.corporateReason);
+      expect(establishment.legalName).toBe(props.legalName);
       expect(establishment.cnpj.value).toBe(props.cnpj.value);
       expect(establishment.slug.value).toBe(props.slug.value);
       expect(establishment.phoneNumber.value).toBe(props.phoneNumber.value);

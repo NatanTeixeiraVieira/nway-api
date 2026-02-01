@@ -97,7 +97,7 @@ export class CnpjReceitawsService implements CnpjService {
     if (response.data.status === 'ERROR' || !nome) return null;
 
     return {
-      corporateReason: nome,
+      legalName: nome,
     };
   }
 }

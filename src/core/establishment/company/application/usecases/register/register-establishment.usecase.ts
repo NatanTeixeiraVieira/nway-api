@@ -122,7 +122,7 @@ export class RegisterEstablishmentUseCase implements UseCase<
       cnpj: input.cnpj,
       longitude: +postalCodeInfos.location.coordinates.longitude,
       latitude: +postalCodeInfos.location.coordinates.latitude,
-      corporateReason: cnpjInfos.corporateReason,
+      legalName: cnpjInfos.legalName,
       establishmentPhoneNumber: input.establishmentPhoneNumber,
       establishmentName: input.establishmentName,
       planId: plan.id,

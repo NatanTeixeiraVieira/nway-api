@@ -46,7 +46,7 @@ describe('EstablishmentValidator unit tests', () => {
         notification,
         expect.objectContaining({
           name: establishment.name,
-          corporateReason: establishment.corporateReason,
+          legalName: establishment.legalName,
           description: establishment.description,
           showRelatedProducts: establishment.showRelatedProducts,
           active: establishment.active,
@@ -59,7 +59,7 @@ describe('EstablishmentValidator unit tests', () => {
     it('should call super.validate with filtered fields when fields parameter is provided', () => {
       const establishment = EstablishmentDataBuilder();
       mockSuperValidate.mockClear(); // Clear calls from constructor
-      const fields = ['name', 'corporateReason'];
+      const fields = ['name', 'legalName'];
 
       validator.validate(notification, establishment, fields);
 

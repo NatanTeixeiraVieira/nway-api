@@ -7,7 +7,7 @@ describe('FindInfosByCnpjUseCase unit tests', () => {
   let sut: FindInfosByCnpjUseCase;
   let cnpjServiceMock: jest.Mocked<CnpjService>;
   const zipcodeInfosMock = {
-    corporateReason: 'TEST CORPORATE REASON',
+    legalName: 'TEST CORPORATE REASON',
   };
 
   beforeEach(() => {

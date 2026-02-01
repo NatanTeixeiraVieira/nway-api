@@ -3,9 +3,9 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class FindInfosByCnpjPresenter {
   @ApiProperty({ description: 'Social reason of CNPJ' })
-  readonly corporateReason: string;
+  readonly legalName: string;
 
   constructor(output: FindInfosByCnpjOutput) {
-    this.corporateReason = output.corporateReason;
+    this.legalName = output.legalName;
   }
 }

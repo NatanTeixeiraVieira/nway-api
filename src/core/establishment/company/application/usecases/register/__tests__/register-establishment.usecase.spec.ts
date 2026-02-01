@@ -112,7 +112,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
 
     cnpjService = {
       findInfosByCnpj: jest.fn().mockResolvedValue({
-        corporateReason: 'Minha Razão Social LTDA',
+        legalName: 'Minha Razão Social LTDA',
       }),
     };
 

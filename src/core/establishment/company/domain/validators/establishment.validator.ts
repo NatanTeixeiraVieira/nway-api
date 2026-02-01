@@ -9,7 +9,7 @@ import { Notification } from '@/shared/domain/validators/notification';
 class EstablishmentRules {
   @MinLength(3)
   name: string;
-  corporateReason: string;
+  legalName: string;
   description: string | null;
   showRelatedProducts: boolean;
   active: boolean;
@@ -18,7 +18,7 @@ class EstablishmentRules {
   constructor(aggregate: Establishment) {
     const {
       name,
-      corporateReason,
+      legalName,
       description,
       showRelatedProducts,
       active,
@@ -27,7 +27,7 @@ class EstablishmentRules {
 
     Object.assign(this, {
       name,
-      corporateReason,
+      legalName,
       description,
       showRelatedProducts,
       active,

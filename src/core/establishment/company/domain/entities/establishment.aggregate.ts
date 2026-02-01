@@ -27,7 +27,7 @@ export type EstablishmentProps = {
   complement: string | null;
   coordinates: Coordinates;
   cnpj: Cnpj;
-  corporateReason: string;
+  legalName: string;
   phoneNumber: PhoneNumber;
   slug: Slug;
   payer: Payer | null;

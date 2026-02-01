@@ -55,7 +55,7 @@ describe('Establishment unit tests', () => {
         cnpj: '11222333000181',
         longitude: -46.6333,
         latitude: -23.5505,
-        corporateReason: 'Minha Razão Social LTDA',
+        legalName: 'Minha Razão Social LTDA',
         establishmentPhoneNumber: '5511987654321',
         establishmentName: 'Meu Estabelecimento',
         planId: new Id(),

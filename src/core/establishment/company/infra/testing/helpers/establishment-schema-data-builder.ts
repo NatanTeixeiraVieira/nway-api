@@ -32,7 +32,7 @@ export function EstablishmentSchemaDataBuilder(
     longitude: -46.633308,
     latitude: -23.55052,
     cnpj: '12345678000190',
-    corporateReason: 'Test Corp Reason',
+    legalName: 'Test Corp Reason',
     establishmentPhoneNumber: '1133334444',
     slug: 'test-establishment',
     description: 'Test description',

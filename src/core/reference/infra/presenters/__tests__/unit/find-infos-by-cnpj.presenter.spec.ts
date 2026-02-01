@@ -2,14 +2,14 @@ import { FindInfosByCnpjPresenter } from '@/core/reference/infra/presenters/find
 
 describe('FindInfosByCnpjPresenter unit tests', () => {
   const output = {
-    corporateReason: 'TEST corporate reason',
+    legalName: 'TEST corporate reason',
   };
 
   it('should create a presenter with all properties from output', () => {
     const presenter = new FindInfosByCnpjPresenter(output);
 
     expect(presenter).toEqual({
-      corporateReason: 'TEST corporate reason',
+      legalName: 'TEST corporate reason',
     });
   });
 
@@ -20,7 +20,7 @@ describe('FindInfosByCnpjPresenter unit tests', () => {
     } as any);
 
     expect(presenter).toEqual({
-      corporateReason: 'TEST corporate reason',
+      legalName: 'TEST corporate reason',
     });
   });
 });

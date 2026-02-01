@@ -15,7 +15,7 @@ describe('CnpjReceitawsService unit tests', () => {
     sut = new CnpjReceitawsService(httpService, envConfigService);
   });
 
-  it('should call httpService.get with formatted cnpj and return corporateReason', async () => {
+  it('should call httpService.get with formatted cnpj and return legalName', async () => {
     const cnpj = '12.345.678/0001-90';
     const formattedCnpj = '12345678000190';
     const mockResponse = {
@@ -32,6 +32,6 @@ describe('CnpjReceitawsService unit tests', () => {
     expect(httpService.get).toHaveBeenCalledWith(
       `https://api.cnpj.com/${formattedCnpj}`,
     );
-    expect(result).toStrictEqual({ corporateReason: 'Empresa Teste' });
+    expect(result).toStrictEqual({ legalName: 'Empresa Teste' });
   });
 });

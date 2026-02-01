@@ -33,7 +33,7 @@ export type EstablishmentRegisterCommand = {
   cnpj: string;
   longitude: number;
   latitude: number;
-  corporateReason: string;
+  legalName: string;
   establishmentPhoneNumber: string;
   establishmentName: string;
   planId: Id;
@@ -89,7 +89,7 @@ export class EstablishmentFactory {
       complement: command.complement ?? null,
       cnpj,
       coordinates,
-      corporateReason: command.corporateReason,
+      legalName: command.legalName,
       description: null,
       phoneNumber,
       name: command.establishmentName,
