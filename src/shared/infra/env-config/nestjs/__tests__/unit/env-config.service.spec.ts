@@ -29,9 +29,7 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable CNPJ_API_BASE_URL', () => {
-    expect(sut.getCnpjApiBaseUrl()).toBe(
-      'https://cnpj-api-test.com.br/v1/cnpj',
-    );
+    expect(sut.getCnpjApiBaseUrl()).toBe('https://receitaws.com.br/v1/cnpj');
   });
 
   it('should return the variable NODE_ENV', () => {

@@ -1,7 +1,7 @@
 import { FindInfosByPostalCodePresenter } from '@/core/reference/infra/presenters/find-infos-by-postal-code.presenter';
 import { Ufs } from '@/shared/application/mappers/state.mapper';
 
-describe('FindInfosByPostalCodePresenter', () => {
+describe('FindInfosByPostalCodePresenter unit tests', () => {
   const output = {
     postalCode: '01310100',
     uf: 'SP' as Ufs,
