@@ -79,6 +79,37 @@ describe('Collaborator unit tests', () => {
     });
   });
 
+  describe('checkEmail', () => {
+    it('should check a collaborator email', () => {
+      const establishmentId = new Id();
+      const roleId = new Id();
+      const command = {
+        establishmentId,
+        roleId,
+        name: 'Admin User',
+        email: 'admin@example.com',
+        verifyEmailCode: '123456',
+      };
+
+      const collaborator = Collaborator.createCollaboratorAdmin(command);
+      collaborator.checkEmail('123456');
+
+      expect(collaborator.emailVerified).toBeInstanceOf(Date);
+      expect(collaborator.verifyEmailCode).toBeNull();
+      expect(collaborator.verifyEmailCodeCreatedAt).toBeNull();
+    });
+    it('should add error in notification when verifyEmailCode is invalid', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCodeCreatedAt: null,
+      });
+      collaborator.checkEmail('123456');
+      expect(collaborator.notification.toJSON()).toStrictEqual([
+        { verifyEmailCodeCreatedAt: ['INVALID_VERIFY_EMAIL_CODE'] },
+        { verifyEmailCode: ['INVALID_VERIFY_EMAIL_CODE'] },
+      ]);
+    });
+  });
+
   describe('constructor and validate', () => {
     it('should create a Collaborator instance and call validate', () => {
       const props = CollaboratorDataBuilder();

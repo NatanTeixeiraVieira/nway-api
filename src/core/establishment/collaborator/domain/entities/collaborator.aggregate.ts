@@ -1,3 +1,4 @@
+import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorValidatorFactory } from '@/core/establishment/collaborator/domain/validators/collaborator.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
@@ -19,7 +20,7 @@ export type CollaboratorProps = {
   email: Email;
   emailVerified: Date | null;
   verifyEmailCode: string | null;
-  verifyEmailCodeCreatedAt: Date;
+  verifyEmailCodeCreatedAt: Date | null;
   forgotPasswordEmailVerificationToken: string | null;
   roleId: Id;
   active: boolean;
@@ -34,6 +35,8 @@ type CollaboratorCreateAdminCommand = {
 };
 
 export interface Collaborator extends CollaboratorProps {}
+
+const VerifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
 
 export class Collaborator extends AggregateRoot<
   CollaboratorProps,
@@ -59,6 +62,33 @@ export class Collaborator extends AggregateRoot<
         deletedBy: null,
       },
     });
+  }
+
+  checkEmail(code: string) {
+    if (!this.verifyEmailCodeCreatedAt) {
+      this.notification.addError(
+        CollaboratorErrorCode.INVALID_VERIFY_EMAIL_CODE,
+        'verifyEmailCodeCreatedAt',
+      );
+    }
+
+    const isCodeInvalid =
+      !this.verifyEmailCodeCreatedAt ||
+      Date.now() - this.verifyEmailCodeCreatedAt.getTime() >
+        VerifyEmailCodeExpiresTimeInMs;
+
+    if (!isCodeInvalid && code === this.verifyEmailCode) {
+      this.props.emailVerified = new Date();
+      this.props.verifyEmailCode = null;
+      this.props.verifyEmailCodeCreatedAt = null;
+      this.validate();
+      return;
+    }
+
+    this.notification.addError(
+      CollaboratorErrorCode.INVALID_VERIFY_EMAIL_CODE,
+      'verifyEmailCode',
+    );
   }
 
   protected validate(fields?: string[]): void {

@@ -35,7 +35,7 @@ export class CollaboratorSchema extends CollaboratorRefSchema<CollaboratorSchema
     type: 'timestamptz',
     nullable: true,
   })
-  verifyEmailCodeCreatedAt: Date;
+  verifyEmailCodeCreatedAt: Date | null;
 
   @Column({
     name: 'forgot_password_email_verification_token',
