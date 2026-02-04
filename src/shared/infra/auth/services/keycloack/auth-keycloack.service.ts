@@ -5,6 +5,7 @@ import {
   CreateAuthUserParams,
 } from '@/shared/application/auth/services/auth.service';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { HttpService } from '@/shared/application/services/http.service';
 import { randomBytes } from 'node:crypto';
 
@@ -62,10 +63,27 @@ export class AuthKeycloackService implements AuthService {
 
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
     const url = `${baseUrl}/admin/realms/nway/users?email=${encodeURIComponent(email)}&exact=true`;
+
+    const user = await this.httpService.get<{ id: string }[]>(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundError('USER_NOT_FOUND');
+    }
+
+    const userId = user.data[0].id;
+
+    const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+
     const body = {
       emailVerified: true,
     };
-    await this.httpService.put(url, body, {
+
+    await this.httpService.put(updateUrl, body, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',

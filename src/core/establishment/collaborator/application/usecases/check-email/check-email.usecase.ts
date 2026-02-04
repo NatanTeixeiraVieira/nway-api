@@ -32,7 +32,7 @@ export class CheckEmailUseCase implements UseCase<Input, CollaboratorOutput> {
       throw new NotFoundError(CollaboratorErrorCode.COLLABORATOR_NOT_FOUND);
     }
 
-    collaborator.checkEmail(input.email);
+    collaborator.checkEmail(input.checkEmailCode);
 
     if (collaborator.hasErrors()) {
       throw new EntityValidationError(collaborator.notification.toJSON());

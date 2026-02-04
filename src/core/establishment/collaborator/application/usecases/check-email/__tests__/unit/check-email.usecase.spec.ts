@@ -69,7 +69,9 @@ describe('CheckEmailUseCase unit tests', () => {
     );
 
     expect(collaboratorMock.checkEmail).toHaveBeenCalledTimes(1);
-    expect(collaboratorMock.checkEmail).toHaveBeenCalledWith(input.email);
+    expect(collaboratorMock.checkEmail).toHaveBeenCalledWith(
+      input.checkEmailCode,
+    );
 
     expect(collaboratorMock.hasErrors).toHaveBeenCalledTimes(1);
 

@@ -1,6 +1,7 @@
 import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
 import {
   ClassValidatorFields,
+  IsDate,
   IsOptional,
   IsUUID,
   Length,
@@ -11,11 +12,16 @@ class CollaboratorRules {
   name: string;
 
   @Length(6)
-  verifyEmailCode: string;
+  @IsOptional()
+  verifyEmailCode: string | null;
 
   @IsOptional()
   @IsUUID()
   forgotPasswordEmailVerificationToken: string | null;
+
+  @IsDate()
+  @IsOptional()
+  verifyEmailCodeCreatedAt: Date | null;
 
   active: boolean;
 

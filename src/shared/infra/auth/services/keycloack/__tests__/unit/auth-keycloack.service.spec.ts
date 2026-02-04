@@ -1,3 +1,4 @@
+import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { AuthKeycloackService } from '../../auth-keycloack.service';
 
 describe('AuthKeycloackService unit tests', () => {
@@ -311,6 +312,341 @@ describe('AuthKeycloackService unit tests', () => {
       const code = await sut.generateEmailVerificationCode();
 
       expect(typeof code).toBe('string');
+    });
+  });
+
+  describe('checkEmail', () => {
+    beforeEach(() => {
+      httpService = {
+        post: jest.fn(),
+        get: jest.fn(),
+        put: jest.fn(),
+      };
+      envConfigService = {
+        getAuthServiceBaseUrl: jest
+          .fn()
+          .mockReturnValue('http://keycloak:8080'),
+        getAuthServiceClientId: jest.fn().mockReturnValue('nway-client'),
+        getPlatformAdminUserLogin: jest.fn().mockReturnValue('admin'),
+        getPlatformAdminUserPassword: jest
+          .fn()
+          .mockReturnValue('admin-password'),
+      };
+      sut = new AuthKeycloackService(httpService, envConfigService);
+    });
+
+    it('should successfully verify email', async () => {
+      const email = 'user@example.com';
+      const userId = 'user-uuid-123';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-access-token',
+          refresh_token: 'admin-refresh-token',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: userId }],
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.put.mockResolvedValueOnce(undefined);
+
+      await sut.checkEmail(email);
+
+      expect(envConfigService.getPlatformAdminUserLogin).toHaveBeenCalledTimes(
+        1,
+      );
+      expect(
+        envConfigService.getPlatformAdminUserPassword,
+      ).toHaveBeenCalledTimes(1);
+      expect(httpService.post).toHaveBeenCalledTimes(1);
+      expect(httpService.get).toHaveBeenCalledTimes(1);
+      expect(httpService.put).toHaveBeenCalledTimes(1);
+
+      // Verify admin login call
+      const loginCall = httpService.post.mock.calls[0];
+      expect(loginCall[0]).toContain('/protocol/openid-connect/token');
+
+      // Verify get user call
+      const getUserCall = httpService.get.mock.calls[0];
+      expect(getUserCall[0]).toBe(
+        `http://keycloak:8080/admin/realms/nway/users?email=${encodeURIComponent(email)}&exact=true`,
+      );
+      expect(getUserCall[1]).toEqual({
+        headers: {
+          Authorization: 'Bearer admin-access-token',
+          'Content-Type': 'application/json',
+        },
+      });
+
+      // Verify email verification call
+      const updateCall = httpService.put.mock.calls[0];
+      expect(updateCall[0]).toBe(
+        `http://keycloak:8080/admin/realms/nway/users/${userId}`,
+      );
+      expect(updateCall[1]).toEqual({
+        emailVerified: true,
+      });
+      expect(updateCall[2]).toEqual({
+        headers: {
+          Authorization: 'Bearer admin-access-token',
+          'Content-Type': 'application/json',
+        },
+      });
+    });
+
+    it('should use admin credentials to login before checking email', async () => {
+      const email = 'test@example.com';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: 'user-id' }],
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.put.mockResolvedValueOnce(undefined);
+
+      await sut.checkEmail(email);
+
+      const adminLoginCall = httpService.post.mock.calls[0];
+      const urlSearchParams = adminLoginCall[1];
+
+      expect(urlSearchParams.get('username')).toBe('admin');
+      expect(urlSearchParams.get('password')).toBe('admin-password');
+    });
+
+    it('should properly encode email in URL', async () => {
+      const email = 'user+test@example.com';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: 'user-id' }],
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.put.mockResolvedValueOnce(undefined);
+
+      await sut.checkEmail(email);
+
+      const getUserCall = httpService.get.mock.calls[0];
+      expect(getUserCall[0]).toContain(encodeURIComponent(email));
+      expect(getUserCall[0]).toContain('exact=true');
+    });
+
+    it('should throw NotFoundError when user is not found', async () => {
+      const email = 'nonexistent@example.com';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(null);
+
+      await expect(sut.checkEmail(email)).rejects.toThrow(
+        new NotFoundError('USER_NOT_FOUND'),
+      );
+    });
+
+    it('should propagate errors from login', async () => {
+      const email = 'user@example.com';
+      const error = new Error('Admin login failed');
+
+      httpService.post.mockRejectedValueOnce(error);
+
+      await expect(sut.checkEmail(email)).rejects.toThrow(error);
+    });
+
+    it('should propagate errors from get user request', async () => {
+      const email = 'user@example.com';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserError = new Error('Failed to get user');
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockRejectedValueOnce(getUserError);
+
+      await expect(sut.checkEmail(email)).rejects.toThrow(getUserError);
+    });
+
+    it('should propagate errors from email verification', async () => {
+      const email = 'user@example.com';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: 'user-id' }],
+      };
+
+      const verificationError = new Error('Email verification failed');
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.put.mockRejectedValueOnce(verificationError);
+
+      await expect(sut.checkEmail(email)).rejects.toThrow(verificationError);
+    });
+
+    it('should pass correct auth headers when getting user', async () => {
+      const email = 'user@example.com';
+      const accessToken = 'specific-admin-token-456';
+
+      const loginResponse = {
+        data: {
+          access_token: accessToken,
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: 'user-id' }],
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.put.mockResolvedValueOnce(undefined);
+
+      await sut.checkEmail(email);
+
+      const getUserCall = httpService.get.mock.calls[0];
+      expect(getUserCall[1].headers.Authorization).toBe(
+        `Bearer ${accessToken}`,
+      );
+    });
+
+    it('should pass correct auth headers when updating user', async () => {
+      const email = 'user@example.com';
+      const accessToken = 'specific-admin-token-789';
+
+      const loginResponse = {
+        data: {
+          access_token: accessToken,
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: 'user-id' }],
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.put.mockResolvedValueOnce(undefined);
+
+      await sut.checkEmail(email);
+
+      const updateCall = httpService.put.mock.calls[0];
+      expect(updateCall[2].headers.Authorization).toBe(`Bearer ${accessToken}`);
+    });
+
+    it('should use correct userId in update URL', async () => {
+      const email = 'user@example.com';
+      const userId = 'specific-user-uuid-999';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: userId }],
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.put.mockResolvedValueOnce(undefined);
+
+      await sut.checkEmail(email);
+
+      const updateCall = httpService.put.mock.calls[0];
+      expect(updateCall[0]).toBe(
+        `http://keycloak:8080/admin/realms/nway/users/${userId}`,
+      );
     });
   });
 });
