@@ -54,6 +54,25 @@ export class AuthKeycloackService implements AuthService {
     });
   }
 
+  async checkEmail(email: string): Promise<void> {
+    const { accessToken } = await this.login({
+      login: this.envConfigService.getPlatformAdminUserLogin(),
+      password: this.envConfigService.getPlatformAdminUserPassword(),
+    });
+
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const url = `${baseUrl}/admin/realms/nway/users?email=${encodeURIComponent(email)}&exact=true`;
+    const body = {
+      emailVerified: true,
+    };
+    await this.httpService.put(url, body, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+
   async login(params: AuthLoginParams): Promise<AuthLoginResponse> {
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
     const clientId = this.envConfigService.getAuthServiceClientId();

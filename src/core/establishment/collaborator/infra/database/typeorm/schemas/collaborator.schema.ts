@@ -55,6 +55,18 @@ export class CollaboratorSchema extends CollaboratorRefSchema<CollaboratorSchema
   @ManyToOne(() => EstablishmentSchema)
   establishment: EstablishmentSchema;
 
+  @JoinColumn({ name: 'created_by' })
+  @ManyToOne(() => CollaboratorSchema, { nullable: true })
+  createdBy: CollaboratorSchema | null;
+
+  @JoinColumn({ name: 'updated_by' })
+  @ManyToOne(() => CollaboratorSchema, { nullable: true })
+  updatedBy: CollaboratorSchema | null;
+
+  @JoinColumn({ name: 'deleted_by' })
+  @ManyToOne(() => CollaboratorSchema, { nullable: true })
+  deletedBy: CollaboratorSchema | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
@@ -63,16 +75,4 @@ export class CollaboratorSchema extends CollaboratorRefSchema<CollaboratorSchema
 
   @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
   deletedAt: Date | null;
-
-  @ManyToOne(() => CollaboratorSchema, { nullable: true })
-  @JoinColumn({ name: 'created_by' })
-  createdBy: CollaboratorSchema | null;
-
-  @ManyToOne(() => CollaboratorSchema, { nullable: true })
-  @JoinColumn({ name: 'updated_by' })
-  updatedBy: CollaboratorSchema | null;
-
-  @ManyToOne(() => CollaboratorSchema, { nullable: true })
-  @JoinColumn({ name: 'deleted_by' })
-  deletedBy: CollaboratorSchema | null;
 }
