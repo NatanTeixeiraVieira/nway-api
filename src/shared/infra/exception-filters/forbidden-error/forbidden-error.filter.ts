@@ -15,7 +15,7 @@ export class ForbiddenErrorFilter implements ExceptionFilter {
 
     response.status(HttpStatus.FORBIDDEN).send({
       statusCode: HttpStatus.FORBIDDEN,
-      error: 'Forbidden',
+      error: 'Forbidden Error',
       message: exception.message,
     });
   }

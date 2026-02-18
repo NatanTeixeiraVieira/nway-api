@@ -20,6 +20,7 @@ export class InitEstablishmentRegisterCheckoutUseCase implements UseCase<
     private readonly envConfigService: EnvConfigService,
   ) {}
 
+  // TODO Validate if establishment is active
   async execute({
     establishmentId,
   }: Input): Promise<InitEstablishmentRegisterCheckoutOutput> {
@@ -28,7 +29,7 @@ export class InitEstablishmentRegisterCheckoutUseCase implements UseCase<
     const response = await this.paymentService.createSubscription({
       id: establishmentId,
       planId,
-      successUrl: 'http://localhost:3000/br/establishment/login',
+      successUrl: `${this.envConfigService.getOrigin()}/br/establishment/login`,
     });
 
     if (!response.url) {

@@ -3,7 +3,10 @@ import {
   CnpjService,
   FindInfosByCnpjResponse,
 } from '@/shared/application/services/cnpj.service';
-import { HttpService } from '@/shared/application/services/http.service';
+import {
+  HttpResponse,
+  HttpService,
+} from '@/shared/application/services/http.service';
 import { Regex } from '@/shared/domain/utils/regex';
 
 type CnpjResponse = {
@@ -88,9 +91,15 @@ export class CnpjReceitawsService implements CnpjService {
   async findInfosByCnpj(cnpj: string): Promise<FindInfosByCnpjResponse | null> {
     const apiUrl = this.envCofigService.getCnpjApiBaseUrl();
     const formattedCnpj = cnpj.replace(Regex.REMOVE_NON_DIGITS, '');
-    const response = await this.httpService.get<CnpjResponse>(
-      `${apiUrl}/${formattedCnpj}`,
-    );
+    let response: HttpResponse<CnpjResponse> | null = null;
+
+    try {
+      response = await this.httpService.get<CnpjResponse>(
+        `${apiUrl}/${formattedCnpj}`,
+      );
+    } catch (error) {
+      return null;
+    }
 
     const { nome } = response.data;
 

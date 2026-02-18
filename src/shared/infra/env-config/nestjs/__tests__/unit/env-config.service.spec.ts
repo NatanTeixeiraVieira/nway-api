@@ -22,6 +22,10 @@ describe('EnvConfigService unit tests', () => {
     }).compile();
 
     sut = module.get<EnvConfigNestjsService>(Providers.ENV_CONFIG_SERVICE);
+
+    process.env.STRIPE_PLAN_PRICE_ID = 'price_123asdf';
+    process.env.STRIPE_SECRET_KEY = 'sk_test_123asdf';
+    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_123asdf';
   });
 
   it('should return the variable PORT', () => {
@@ -56,6 +60,14 @@ describe('EnvConfigService unit tests', () => {
 
   it('should return the variable APPLICATION_MAIL_PORT', () => {
     expect(sut.getApplicationMailPort()).toBe(465);
+  });
+
+  it('should return the variable RABBITMQ_USER', () => {
+    expect(sut.getRabbitMQUser()).toBe('admin');
+  });
+
+  it('should return the variable RABBITMQ_PASSWORD', () => {
+    expect(sut.getRabbitMQPassword()).toBe('admin');
   });
 
   it('should return the variable RABBITMQ_URI', () => {
@@ -103,7 +115,9 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable JWT_PUBLIC_KEY', () => {
-    expect(sut.getJwtPublicKey()).toBe('test-jwt-public-key');
+    const key = sut.getJwtPublicKey();
+    expect(key.startsWith('-----BEGIN PUBLIC KEY-----')).toBeTruthy();
+    expect(key.endsWith('-----END PUBLIC KEY-----')).toBeTruthy();
   });
 
   it('should return the variable KEYCLOACK_ADMIN_USER_LOGIN', () => {
@@ -120,5 +134,21 @@ describe('EnvConfigService unit tests', () => {
 
   it('should return the variable ALLOWED_METHODS', () => {
     expect(sut.getAllowedMethods()).toBe('GET,POST,PUT,DELETE');
+  });
+
+  it('should return the variable COOKIES_SECRET', () => {
+    expect(sut.getCookiesSecret()).toBe('test_cookies_secret');
+  });
+
+  it('should return the variable STRIPE_PLAN_PRICE_ID', () => {
+    expect(sut.getPlanId()).toBe('price_123asdf');
+  });
+
+  it('should return the variable STRIPE_SECRET_KEY', () => {
+    expect(sut.getPaymentGatewaySecret()).toBe('sk_test_123asdf');
+  });
+
+  it('should return the variable STRIPE_WEBHOOK_SECRET', () => {
+    expect(sut.getPaymentGatewayWebhookSecret()).toBe('whsec_123asdf');
   });
 });

@@ -73,6 +73,14 @@ export class EnvConfigNestjsService implements EnvConfigService {
     return this.configService.get<string>('RABBITMQ_URI') as string;
   }
 
+  getRabbitMQUser(): string {
+    return this.configService.get<string>('RABBITMQ_USER') as string;
+  }
+
+  getRabbitMQPassword(): string {
+    return this.configService.get<string>('RABBITMQ_PASSWORD') as string;
+  }
+
   getAuthServiceBaseUrl(): string {
     return this.configService.get<string>('KEYCLOACK_URL') as string;
   }

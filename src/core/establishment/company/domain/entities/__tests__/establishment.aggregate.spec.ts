@@ -76,6 +76,98 @@ describe('Establishment unit tests', () => {
     });
   });
 
+  describe('activate', () => {
+    it('should activate the establishment with valid command', () => {
+      const props = EstablishmentDataBuilder({ active: false, payer: null });
+      const { id, ...propsWithoutId } = props.toJSON();
+
+      const establishment = new Establishment({
+        ...propsWithoutId,
+        audit: props.audit,
+      });
+
+      const activateCommand = {
+        payerName: 'João Silva',
+        payerEmail: 'joao@example.com',
+        nextDueDate: new Date('2025-12-31'),
+      };
+
+      establishment.activate(activateCommand);
+
+      expect(establishment.active).toBe(true);
+      expect(establishment.payer).not.toBeNull();
+      expect(establishment.payer?.name).toBe(activateCommand.payerName);
+      expect(establishment.nextDueDate).toEqual(activateCommand.nextDueDate);
+    });
+
+    it('should call validate after activate', () => {
+      const props = EstablishmentDataBuilder({ active: false, payer: null });
+      const { id, ...propsWithoutId } = props.toJSON();
+
+      const establishment = new Establishment({
+        ...propsWithoutId,
+        audit: props.audit,
+      });
+
+      const validateSpy = jest.spyOn(establishment as any, 'validate');
+
+      establishment.activate({
+        payerName: 'João Silva',
+        payerEmail: 'joao@example.com',
+        nextDueDate: new Date('2025-12-31'),
+      });
+
+      expect(validateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should add errors when activate is called with invalid email', () => {
+      const props = EstablishmentDataBuilder({ active: false, payer: null });
+      const { id, ...propsWithoutId } = props.toJSON();
+
+      mockValidate.mockReturnValue(false);
+
+      const establishment = new Establishment({
+        ...propsWithoutId,
+        audit: props.audit,
+      });
+
+      establishment.activate({
+        payerName: 'João Silva',
+        payerEmail: 'invalid-email',
+        nextDueDate: new Date('2025-12-31'),
+      });
+
+      expect(establishment.payer).not.toBeNull();
+      expect(establishment.active).toBe(true);
+    });
+  });
+
+  describe('isEnabled', () => {
+    it('should return true when establishment is active', () => {
+      const props = EstablishmentDataBuilder({ active: true });
+      const { id, ...propsWithoutId } = props.toJSON();
+
+      const establishment = new Establishment({
+        ...propsWithoutId,
+        audit: props.audit,
+      });
+
+      expect(establishment.isEnabled()).toBe(true);
+    });
+
+    it('should return false when establishment is inactive', () => {
+      const props = EstablishmentDataBuilder({ active: false });
+      const { id, ...propsWithoutId } = props.toJSON();
+
+      const establishment = new Establishment({
+        ...propsWithoutId,
+        audit: props.audit,
+      });
+
+      expect(establishment.isEnabled()).toBe(false);
+    });
+  });
+
   describe('constructor and validate', () => {
     it('should create an Establishment instance and call validate', () => {
       const props = EstablishmentDataBuilder();

@@ -4,7 +4,6 @@ import { EstablishmentValidatorFactory } from '@/core/establishment/company/doma
 import { Payer } from '@/core/establishment/company/domain/vos/payer.vo';
 import { ClassValidatorFields } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
-import { Cpf } from '@/shared/domain/vos/cpf.vo';
 import { Email } from '@/shared/domain/vos/email.vo';
 
 // jest.mock('@/shared/domain/validators/class-validator-fields');
@@ -111,7 +110,6 @@ describe('EstablishmentValidator unit tests', () => {
     it('should not add errors when establishment is active and has payer and nextDueDate', () => {
       const payer = new Payer({
         name: 'Payer Name',
-        document: new Cpf('12345678909'),
         email: new Email('payer@example.com'),
       });
       const nextDueDate = new Date();
@@ -146,7 +144,6 @@ describe('EstablishmentValidator unit tests', () => {
     it('should add error when establishment is active but nextDueDate is null', () => {
       const payer = new Payer({
         name: 'Payer Name',
-        document: new Cpf('12345678909'),
         email: new Email('payer@example.com'),
       });
       const establishment = EstablishmentDataBuilder({
@@ -202,7 +199,6 @@ describe('EstablishmentValidator unit tests', () => {
     it('should not add errors when establishment is active and nextDueDate is a valid date', () => {
       const payer = new Payer({
         name: 'Payer Name',
-        document: new Cpf('12345678909'),
         email: new Email('payer@example.com'),
       });
       const nextDueDate = new Date('2024-12-31');

@@ -153,6 +153,8 @@ describe('AuthKeycloackService unit tests', () => {
       expect(secondCall[1]).toEqual({
         username: user.email,
         email: user.email,
+        firstName: user.email,
+        lastName: user.email,
         enabled: user.enabled,
         emailVerified: user.emailVerified,
         credentials: [

@@ -15,7 +15,7 @@ export class UnauthorizedErrorFilter implements ExceptionFilter {
 
     response.status(HttpStatus.UNAUTHORIZED).send({
       statusCode: HttpStatus.UNAUTHORIZED,
-      error: 'Unauthorized',
+      error: 'Unauthorized Error',
       message: exception.message,
     });
   }

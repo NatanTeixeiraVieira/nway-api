@@ -1,3 +1,4 @@
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { GlobalErrorFilter } from '@/shared/infra/exception-filters/global-error/global-error.filter';
 import {
   CloseTest,
@@ -10,7 +11,6 @@ import {
   INestApplication,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 
 @Controller('stub-global')
@@ -23,7 +23,6 @@ class StubController {
 
 describe('GlobalErrorFilter e2e tests', () => {
   let appTest: INestApplication;
-  let moduleTest: TestingModule;
   let closeTest: CloseTest;
 
   beforeAll(async () => {
@@ -49,7 +48,7 @@ describe('GlobalErrorFilter e2e tests', () => {
       .expect({
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         error: 'Internal Server Error',
-        message: 'Some error occurred',
+        message: ErrorCodeApp.INTERNAL_SERVER_ERROR,
       });
   });
 });

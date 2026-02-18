@@ -14,24 +14,12 @@ export type DefinePermissions = (
   builder: AbilityBuilder<AppAbility>,
 ) => void;
 
-// const rolePermissionsMap: Record<Roles, DefinePermissions> = {
-//   [Roles.ADMIN]: (user, { can }) => {
-//     can('manage', 'all');
-//   },
-//   [Roles.USER]: (user, { can }) => {
-//     can('create', 'Post');
-//     can('read', 'Post');
-//     can('update', 'Post');
-//   },
-// };
-
 @Injectable({ scope: Scope.REQUEST })
 export class CaslAbilityService implements AbilityService {
   ability: AppAbility;
 
   createForUser(userContext: UserContext) {
     const { can, build } = new AbilityBuilder<AppAbility>(PureAbility);
-    // rolePermissionsMap[user.role](user, builder);
 
     userContext.permissions.forEach((permission) => {
       const [action, resource] = permission.split(':') as [

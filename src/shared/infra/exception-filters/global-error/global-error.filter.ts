@@ -1,8 +1,8 @@
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import {
   ArgumentsHost,
   Catch,
   ExceptionFilter,
-  HttpException,
   HttpStatus,
   Logger,
 } from '@nestjs/common';
@@ -14,11 +14,6 @@ export class GlobalErrorFilter implements ExceptionFilter {
     console.log('GlobalErrorFilter');
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
-
-    if (exception instanceof HttpException) {
-      const responseBody = exception.getResponse();
-      return response.status(exception.getStatus()).send(responseBody);
-    }
 
     let exceptionDetails: string;
 
@@ -37,10 +32,7 @@ export class GlobalErrorFilter implements ExceptionFilter {
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).send({
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       error: 'Internal Server Error',
-      message:
-        exception instanceof Error
-          ? exception.message
-          : JSON.stringify(exception),
+      message: ErrorCodeApp.INTERNAL_SERVER_ERROR,
     });
   }
 }

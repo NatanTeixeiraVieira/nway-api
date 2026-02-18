@@ -87,7 +87,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
 
     establishmentRepository = {
       create: jest.fn(),
-    };
+    } as unknown as jest.Mocked<EstablishmentRepository>;
 
     postalCodeService = {
       findInfosByPostalCode: jest.fn().mockResolvedValue({

@@ -82,14 +82,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         authService: AuthService,
         mailService: MailService,
         collaboratorRepository: CollaboratorRepository,
-        authTokenService: AuthTokenService,
       ) => {
         return new RegisterCollaboratorService(
           findRoleService,
           authService,
           mailService,
           collaboratorRepository,
-          authTokenService,
         );
       },
       inject: [

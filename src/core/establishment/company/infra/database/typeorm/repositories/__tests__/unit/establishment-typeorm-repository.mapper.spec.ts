@@ -1,13 +1,9 @@
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
-import { Payer } from '@/core/establishment/company/domain/vos/payer.vo';
 import { EstablishmentTypeOrmRepositoryMapper } from '@/core/establishment/company/infra/database/typeorm/repositories/establishment-typeorm-repository.mapper';
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { EstablishmentSchemaDataBuilder } from '@/core/establishment/company/infra/testing/helpers/establishment-schema-data-builder';
-import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
-import { Cpf } from '@/shared/domain/vos/cpf.vo';
-import { Email } from '@/shared/domain/vos/email.vo';
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
 
 describe('EstablishmentTypeOrmRepositoryMapper unit tests', () => {
@@ -100,8 +96,6 @@ describe('EstablishmentTypeOrmRepositoryMapper unit tests', () => {
     it('should map payer when all payer fields are present', () => {
       const mockSchema = EstablishmentSchemaDataBuilder({
         payerName: 'John Doe',
-        payerDocument: '12345678900',
-        payerDocumentType: 'CPF',
         payerEmail: 'john@example.com',
       });
 
@@ -109,32 +103,18 @@ describe('EstablishmentTypeOrmRepositoryMapper unit tests', () => {
 
       expect(result.payer).toBeDefined();
       expect(result.payer?.name).toBe('John Doe');
-      expect(result.payer?.document).toBeInstanceOf(Cpf);
       expect(result.payer?.email.value).toBe('john@example.com');
     });
 
     it('should return null payer when payer fields are missing', () => {
       const mockSchema = EstablishmentSchemaDataBuilder({
         payerName: null,
-        payerDocument: null,
-        payerDocumentType: null,
         payerEmail: null,
       });
 
       const result = EstablishmentTypeOrmRepositoryMapper.toEntity(mockSchema);
 
       expect(result.payer).toBeNull();
-    });
-
-    it('should create CNPJ document when payerDocumentType is CNPJ', () => {
-      const mockSchema = EstablishmentSchemaDataBuilder({
-        payerDocumentType: 'CNPJ',
-        payerDocument: '12345678000190',
-      });
-
-      const result = EstablishmentTypeOrmRepositoryMapper.toEntity(mockSchema);
-
-      expect(result.payer?.document).toBeInstanceOf(Cnpj);
     });
 
     it('should map audit fields correctly', () => {
@@ -235,48 +215,6 @@ describe('EstablishmentTypeOrmRepositoryMapper unit tests', () => {
       expect(result.theme.font.name).toBe(mockEstablishment.theme.font.name);
     });
 
-    it('should map payer with CPF document type', () => {
-      const mockEstablishment = EstablishmentDataBuilder({
-        payer: new Payer({
-          name: 'Jane Doe',
-          document: new Cpf('12345678900'),
-          email: new Email('jane@example.com'),
-        }),
-      });
-      const fontId = 'font-123';
-
-      const result = EstablishmentTypeOrmRepositoryMapper.toSchema(
-        mockEstablishment,
-        fontId,
-      );
-
-      expect(result.payerName).toBe('Jane Doe');
-      expect(result.payerDocument).toBe('12345678900');
-      expect(result.payerDocumentType).toBe('CPF');
-      expect(result.payerEmail).toBe('jane@example.com');
-    });
-
-    it('should map payer with CNPJ document type', () => {
-      const mockEstablishment = EstablishmentDataBuilder({
-        payer: new Payer({
-          name: 'Company Inc',
-          document: new Cnpj('12345678000190'),
-          email: new Email('company@example.com'),
-        }),
-      });
-      const fontId = 'font-123';
-
-      const result = EstablishmentTypeOrmRepositoryMapper.toSchema(
-        mockEstablishment,
-        fontId,
-      );
-
-      expect(result.payerName).toBe('Company Inc');
-      expect(result.payerDocument).toBe('12345678000190');
-      expect(result.payerDocumentType).toBe('CNPJ');
-      expect(result.payerEmail).toBe('company@example.com');
-    });
-
     it('should set payer fields as null when payer is not present', () => {
       const mockEstablishment = EstablishmentDataBuilder({ payer: null });
       const fontId = 'font-123';
@@ -287,7 +225,6 @@ describe('EstablishmentTypeOrmRepositoryMapper unit tests', () => {
       );
 
       expect(result.payerName).toBeNull();
-      expect(result.payerDocument).toBeNull();
       expect(result.payerEmail).toBeNull();
     });
 

@@ -17,6 +17,8 @@ export interface EnvConfigService {
   getDbSchema(): string;
   getDbLogs(): boolean;
   getRabbitMQUri(): string;
+  getRabbitMQUser(): string;
+  getRabbitMQPassword(): string;
   getJwtPublicKey(): string;
   getAuthServiceBaseUrl(): string;
   getAuthServiceClientId(): string;

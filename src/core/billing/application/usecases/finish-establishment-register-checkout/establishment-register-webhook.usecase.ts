@@ -22,7 +22,7 @@ export class EstablishmentRegisterWebhookUseCase implements UseCase<
 > {
   constructor(
     private readonly paymentService: PaymentService,
-    private establishmentPaymentCompletedService: EstablishmentPaymentCompletedService,
+    private readonly establishmentPaymentCompletedService: EstablishmentPaymentCompletedService,
   ) {}
 
   async execute({ body, signature }: Input): Promise<void> {

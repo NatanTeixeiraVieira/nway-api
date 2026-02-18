@@ -1,4 +1,3 @@
-import { AuthTokenService } from '@/core/establishment/collaborator/application/services/auth-tokens.service';
 import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
@@ -20,7 +19,6 @@ export class RegisterCollaboratorService {
     private readonly authService: AuthService,
     private readonly mailService: MailService,
     private readonly collaboratorRepository: CollaboratorRepository,
-    private readonly authTokenService: AuthTokenService,
   ) {}
 
   async register(props: RegisterCollaboratorProps): Promise<void> {
