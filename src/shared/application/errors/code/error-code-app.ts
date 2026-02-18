@@ -3,4 +3,5 @@ export class ErrorCodeApp {
   static CITY_NOT_FOUND = 'CITY_NOT_FOUND';
   static INVALID_ACCESS_TOKEN = 'INVALID_ACCESS_TOKEN';
   static ACCESS_NOT_ALLOWED = 'ACCESS_NOT_ALLOWED';
+  static FORBIDDEN = 'FORBIDDEN';
 }

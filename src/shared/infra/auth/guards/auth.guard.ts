@@ -1,17 +1,46 @@
+import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
+import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
+import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
+import { Providers } from '@/shared/application/constants/providers';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ForbiddenError } from '@/shared/application/errors/forbidden-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
+import { PermissionsType } from '@/shared/domain/auth/permissions';
+import { IS_PUBLIC_KEY } from '@/shared/infra/auth/decorators/authentication.decorator';
+import { PERMISSIONS_KEY } from '@/shared/infra/auth/decorators/permission.decorator';
+import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
 import { TokenPayload } from '@/shared/infra/auth/types/token-payload';
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Inject,
+  Injectable,
+  Scope,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { FastifyRequest } from 'fastify';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class AuthGuard implements CanActivate {
-  constructor(private jwtService: JwtService) {}
+  constructor(
+    @Inject(Providers.ABILITY_SERVICE)
+    private readonly abilityService: CaslAbilityService,
+    @Inject(CollaboratorProviders.FIND_COLLABORATOR_USER_BY_ID_SERVICE)
+    private readonly findCollaboratorById: FindCollaboratorUserByIdService,
+    private readonly jwtService: JwtService,
+    private readonly reflector: Reflector,
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<FastifyRequest>();
+
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (isPublic) return true;
 
     const token = this.extractToken(request);
 
@@ -19,31 +48,46 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
     }
 
-    try {
-      const payload = this.jwtService.verify<TokenPayload>(token);
+    const payload = this.jwtService.verify<TokenPayload>(token);
 
-      this.validatePermissions(payload);
+    const userContext = await this.findCollaboratorById.findByEmail(
+      payload.email,
+    );
 
-      return true;
-    } catch (e) {
+    if (!userContext) {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
     }
-  }
 
-  private extractToken(request: FastifyRequest) {
-    const token = '';
+    if (!userContext.isEnabled) {
+      throw new UnauthorizedError(ErrorCodeApp.FORBIDDEN);
+    }
 
-    return token;
-  }
+    const permissions = this.reflector.getAllAndOverride<
+      PermissionsType[] | undefined
+    >(PERMISSIONS_KEY, [context.getHandler(), context.getClass()]);
 
-  private validatePermissions(payload: TokenPayload) {
-    const roles = payload?.realm_access?.roles ?? [];
+    if (permissions && permissions.length > 0) {
+      const ability = this.abilityService.createForUser({
+        id: userContext.id,
+        isEnabled: userContext.isEnabled,
+        permissions: userContext.permissions,
+      });
 
-    // TODO Improve permissions verification
-    if (!roles.includes('superadmin')) {
-      throw new ForbiddenError(ErrorCodeApp.ACCESS_NOT_ALLOWED);
+      const hasPermission = permissions.every((permission) =>
+        ability.can(permission.action, permission.resource),
+      );
+
+      if (!hasPermission) {
+        throw new ForbiddenError(ErrorCodeApp.FORBIDDEN);
+      }
     }
 
     return true;
+  }
+
+  private extractToken(request: FastifyRequest) {
+    const token = request.cookies[CookiesConstants.ESTABLISHMENT_ACCESS_TOKEN];
+
+    return token;
   }
 }

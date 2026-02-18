@@ -18,6 +18,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter(),
+    { rawBody: true },
   );
 
   const envConfigService = app.get(Providers.ENV_CONFIG_SERVICE);
@@ -26,4 +27,5 @@ async function bootstrap() {
 
   await app.listen(envConfigService.getPort());
 }
+
 bootstrap();

@@ -1,5 +1,6 @@
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { Audit, BaseProps } from '@/shared/domain/entities/entity';
+import { Id } from '@/shared/domain/vos/id.vo';
 
 export interface Repository<E extends AggregateRoot<BaseProps, Audit>>
   extends
@@ -9,7 +10,7 @@ export interface Repository<E extends AggregateRoot<BaseProps, Audit>>
     DeleteRepository<E> {}
 
 export interface FindByIdRepository<E extends AggregateRoot<BaseProps, Audit>> {
-  findById(id: string): Promise<E | null>;
+  findById(id: Id): Promise<E | null>;
 }
 
 export interface CreateRepository<E extends AggregateRoot<BaseProps, Audit>> {

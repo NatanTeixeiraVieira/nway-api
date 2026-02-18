@@ -37,6 +37,8 @@ export class AuthKeycloackService implements AuthService {
     const body = {
       username: user.email,
       email: user.email,
+      firstName: user.email,
+      lastName: user.email,
       enabled: user.enabled,
       emailVerified: user.emailVerified,
       credentials: [
@@ -56,31 +58,43 @@ export class AuthKeycloackService implements AuthService {
   }
 
   async checkEmail(email: string): Promise<void> {
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+
     const { accessToken } = await this.login({
       login: this.envConfigService.getPlatformAdminUserLogin(),
       password: this.envConfigService.getPlatformAdminUserPassword(),
     });
 
-    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const url = `${baseUrl}/admin/realms/nway/users?email=${encodeURIComponent(email)}&exact=true`;
-
-    const user = await this.httpService.get<{ id: string }[]>(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!user) {
-      throw new NotFoundError('USER_NOT_FOUND');
-    }
-
-    const userId = user.data[0].id;
+    const { userId } = await this.findUserByEmail(email, accessToken);
 
     const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
 
     const body = {
       emailVerified: true,
+    };
+
+    await this.httpService.put(updateUrl, body, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+
+  async activateAuthUser(email: string): Promise<void> {
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+
+    const { accessToken } = await this.login({
+      login: this.envConfigService.getPlatformAdminUserLogin(),
+      password: this.envConfigService.getPlatformAdminUserPassword(),
+    });
+
+    const { userId } = await this.findUserByEmail(email, accessToken);
+
+    const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+
+    const body = {
+      enabled: true,
     };
 
     await this.httpService.put(updateUrl, body, {
@@ -128,5 +142,30 @@ export class AuthKeycloackService implements AuthService {
       result += characters[byte % characters.length];
     }
     return result;
+  }
+
+  private async findUserByEmail(
+    email: string,
+    accessToken: string,
+  ): Promise<{ userId: string }> {
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const url = `${baseUrl}/admin/realms/nway/users?email=${encodeURIComponent(email)}&exact=true`;
+
+    const user = await this.httpService.get<{ id: string }[]>(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundError('USER_NOT_FOUND');
+    }
+
+    const userId = user.data[0].id;
+
+    return {
+      userId,
+    };
   }
 }

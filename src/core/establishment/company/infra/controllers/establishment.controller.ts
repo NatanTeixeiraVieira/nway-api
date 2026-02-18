@@ -2,6 +2,7 @@ import { RegisterEstablishmentUseCase } from '@/core/establishment/company/appli
 import { EstablishmentRegisterDocResponse } from '@/core/establishment/company/infra/decorators/establishment-register-doc-response.decorator';
 import { RegisterEstablishmentDto } from '@/core/establishment/company/infra/dtos/register-establishment.dto';
 import { RegisterEstablishmentPresenter } from '@/core/establishment/company/infra/presenters/register-establishment.presenter';
+import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
 import { Body, Post } from '@nestjs/common';
 
@@ -13,6 +14,7 @@ export class EstablishmentController {
 
   @EstablishmentRegisterDocResponse()
   @Post('/register')
+  @Public()
   async registerEstablishment(
     @Body() registerEstablishmentDto: RegisterEstablishmentDto,
   ): Promise<RegisterEstablishmentPresenter> {

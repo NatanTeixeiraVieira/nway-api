@@ -108,4 +108,32 @@ export class EnvConfigNestjsService implements EnvConfigService {
   getAllowedMethods(): string {
     return this.configService.get<string>('ALLOWED_METHODS') as string;
   }
+
+  getPaymentGatewaySecret(): string {
+    return this.configService.get<string>('STRIPE_SECRET_KEY') as string;
+  }
+
+  getPlanId(): string {
+    return this.configService.get<string>('STRIPE_PLAN_PRICE_ID') as string;
+  }
+
+  getPaymentGatewayWebhookSecret(): string {
+    return this.configService.get<string>('STRIPE_WEBHOOK_SECRET') as string;
+  }
+
+  getCookiesSecret(): string {
+    return this.configService.get<string>('COOKIES_SECRET') as string;
+  }
+
+  getEstablishmentAccessTokenExpiresIn(): number {
+    return Number(
+      this.configService.get<string>('ACCESS_TOKEN_EXPIRES_IN') as string,
+    );
+  }
+
+  getEstablishmentRefreshTokenExpiresIn(): number {
+    return Number(
+      this.configService.get<string>('REFRESH_TOKEN_EXPIRES_IN') as string,
+    );
+  }
 }

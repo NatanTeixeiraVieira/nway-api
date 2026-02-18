@@ -12,6 +12,7 @@ import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Address } from '@/shared/domain/vos/address.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
 import { Coordinates } from '@/shared/domain/vos/coordinates.vo';
+import { Email } from '@/shared/domain/vos/email.vo';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { PhoneNumber } from '@/shared/domain/vos/phone-number.vo';
 
@@ -42,6 +43,12 @@ export type EstablishmentProps = {
 
 export interface Establishment extends EstablishmentProps {}
 
+type ActivateCommand = {
+  payerName: string;
+  payerEmail: string;
+  nextDueDate: Date;
+};
+
 export class Establishment extends AggregateRoot<
   EstablishmentProps,
   EstablishmentAudit
@@ -56,6 +63,20 @@ export class Establishment extends AggregateRoot<
 
   static register(props: EstablishmentRegisterCommand): Establishment {
     return EstablishmentFactory.registerFromCommand(props);
+  }
+
+  activate(command: ActivateCommand): void {
+    this.props.active = true;
+    this.props.payer = new Payer({
+      name: command.payerName,
+      email: new Email(command.payerEmail),
+    });
+    this.props.nextDueDate = command.nextDueDate;
+    this.validate();
+  }
+
+  isEnabled(): boolean {
+    return !!this.active;
   }
 
   // private onEstablishmentRegistered() {}

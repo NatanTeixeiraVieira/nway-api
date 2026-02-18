@@ -2,8 +2,9 @@ import { Collaborator } from '@/core/establishment/collaborator/domain/entities/
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { CollaboratorTypeOrmRepositoryMapper } from '@/core/establishment/collaborator/infra/database/typeorm/repositories/collaborator-typeorm-repository.mapper';
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
+import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsRelations, Repository } from 'typeorm';
 
 export class CollaboratorTypeOrmRepository implements CollaboratorRepository {
   constructor(
@@ -11,15 +12,37 @@ export class CollaboratorTypeOrmRepository implements CollaboratorRepository {
     private readonly collaboratorRepository: Repository<CollaboratorSchema>,
   ) {}
 
+  async findByEstablishmentIdAndRoleId(
+    establishmentId: Id,
+    roleId: Id,
+  ): Promise<Collaborator | null> {
+    const schema = await this.collaboratorRepository.findOne({
+      relations: this.getRelations(),
+      where: {
+        establishment: { id: establishmentId.value },
+        role: { id: roleId.value },
+      },
+    });
+
+    if (!schema) return null;
+
+    return CollaboratorTypeOrmRepositoryMapper.toEntity(schema);
+  }
+
+  async findById(id: Id): Promise<Collaborator | null> {
+    const schema = await this.collaboratorRepository.findOne({
+      relations: this.getRelations(),
+      where: { id: id.value },
+    });
+
+    if (!schema) return null;
+
+    return CollaboratorTypeOrmRepositoryMapper.toEntity(schema);
+  }
+
   async findByEmail(email: string): Promise<Collaborator | null> {
     const schema = await this.collaboratorRepository.findOne({
-      relations: [
-        'role',
-        'establishment',
-        'createdBy',
-        'updatedBy',
-        'deletedBy',
-      ],
+      relations: this.getRelations(),
       where: { email },
     });
 
@@ -36,5 +59,15 @@ export class CollaboratorTypeOrmRepository implements CollaboratorRepository {
   async update(aggregate: Collaborator): Promise<void> {
     const schema = CollaboratorTypeOrmRepositoryMapper.toSchema(aggregate);
     await this.collaboratorRepository.save(schema);
+  }
+
+  private getRelations(): FindOptionsRelations<CollaboratorSchema> {
+    return {
+      role: true,
+      establishment: true,
+      createdBy: true,
+      updatedBy: true,
+      deletedBy: true,
+    };
   }
 }

@@ -24,10 +24,17 @@ export interface EnvConfigService {
   getPlatformAdminUserPassword(): string;
   getOrigin(): string;
   getAllowedMethods(): string;
+  getCookiesSecret(): string;
+  getEstablishmentAccessTokenExpiresIn(): number;
+  getEstablishmentRefreshTokenExpiresIn(): number;
 
   /**
    * Only should be used in test environment.
    * Do not use the true private key in the application.
    */
   getJwtPrivateKey(): string;
+
+  getPlanId(): string;
+  getPaymentGatewaySecret(): string;
+  getPaymentGatewayWebhookSecret(): string;
 }

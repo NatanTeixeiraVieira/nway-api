@@ -1,14 +1,23 @@
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentTypeOrmRepositoryMapper } from '@/core/establishment/company/infra/database/typeorm/repositories/establishment-typeorm-repository.mapper';
+import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
+import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsRelations, Repository } from 'typeorm';
 
 class FontNotFoundError extends Error {
   constructor(readonly fontName: string) {
     super(`Font "${fontName}" was not found`);
+    this.name = 'ConflictError';
+  }
+}
+
+class ThemeNotFoundError extends Error {
+  constructor(readonly fontName: string) {
+    super(`Theme was not found`);
     this.name = 'ConflictError';
   }
 }
@@ -19,7 +28,22 @@ export class EstablishmentTypeOrmRepository implements EstablishmentRepository {
     private readonly establishmentRepository: Repository<EstablishmentSchema>,
     @InjectRepository(FontSchema)
     private readonly fontRepository: Repository<FontSchema>,
+    @InjectRepository(EstablishmentThemeSchema)
+    private readonly themeRepository: Repository<EstablishmentThemeSchema>,
   ) {}
+
+  async findById(id: Id): Promise<Establishment | null> {
+    const establishmentSchema = await this.establishmentRepository.findOne({
+      relations: this.getRelations(),
+      where: {
+        id: id.value,
+      },
+    });
+
+    if (!establishmentSchema) return null;
+
+    return EstablishmentTypeOrmRepositoryMapper.toEntity(establishmentSchema);
+  }
 
   async create(aggregate: Establishment): Promise<void> {
     const font = await this.fontRepository.findOne({
@@ -37,5 +61,44 @@ export class EstablishmentTypeOrmRepository implements EstablishmentRepository {
     );
 
     await this.establishmentRepository.save(establishmentSchema);
+  }
+
+  async update(aggregate: Establishment): Promise<void> {
+    const font = await this.fontRepository.findOne({
+      select: ['id'],
+      where: { name: aggregate.theme.font.name },
+    });
+
+    if (!font) {
+      throw new FontNotFoundError(aggregate.theme.font.name);
+    }
+    const theme = await this.themeRepository.findOne({
+      select: ['id'],
+      where: { establishment: { id: aggregate.id.value } },
+    });
+
+    if (!theme) {
+      throw new ThemeNotFoundError(aggregate.theme.font.name);
+    }
+
+    const establishmentSchema = EstablishmentTypeOrmRepositoryMapper.toSchema(
+      aggregate,
+      font.id,
+      theme.id,
+    );
+
+    await this.establishmentRepository.save(establishmentSchema);
+  }
+
+  private getRelations(): FindOptionsRelations<EstablishmentSchema> {
+    return {
+      city: {
+        state: true,
+      },
+      plan: true,
+      theme: {
+        font: true,
+      },
+    };
   }
 }

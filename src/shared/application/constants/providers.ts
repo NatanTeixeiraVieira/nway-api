@@ -1,5 +1,6 @@
 export const Providers = {
   HTTP_SERVICE: 'HttpService',
+  ABILITY_SERVICE: 'AbilityService',
   ENV_CONFIG_SERVICE: 'EnvConfigService',
   CNPJ_SERVICE: 'CnpjService',
   POSTAL_CODE_SERVICE: 'PostalCodeService',
@@ -9,4 +10,6 @@ export const Providers = {
   CITY_QUERY: 'CityQuery',
   STATE_QUERY: 'StateQuery',
   AUTH_SERVICE: 'AuthService',
+  PAYMENT_SERVICE: 'PaymentService',
+  COOKIES_SERVICE: 'CookiesService',
 } as const;

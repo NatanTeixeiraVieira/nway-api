@@ -1,34 +1,79 @@
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { CollaboratorOutputMapper } from '@/core/establishment/collaborator/application/outputs/collaborator.output';
+import { ActivateCollaboratorAdminService } from '@/core/establishment/collaborator/application/services/activate-collaborator.service';
+import { AuthTokenService } from '@/core/establishment/collaborator/application/services/auth-tokens.service';
+import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
+import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { CollaboratorController } from '@/core/establishment/collaborator/infra/controllers/collaborator.controller';
 import { CollaboratorTypeOrmRepository } from '@/core/establishment/collaborator/infra/database/typeorm/repositories/collaborator-typeorm.repository';
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
+import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
+import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
+import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
 import { RoleProviders } from '@/core/establishment/role/application/constants/providers';
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
 import { RoleModule } from '@/core/establishment/role/infra/role.module';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { Providers } from '@/shared/application/constants/providers';
+import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { CookiesService } from '@/shared/application/services/cookies.service';
 import { MailService } from '@/shared/application/services/mail.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
-import { AuthModule } from '@/shared/infra/auth/auth.module';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
+import { CookiesModule } from '@/shared/infra/services/cookies/cookies.module';
 import { MailServiceModule } from '@/shared/infra/services/mail/mail.module';
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
     RoleModule,
     DatabaseModule,
-    AuthModule,
+    CookiesModule,
+    forwardRef(() => EstablishmentModule),
     MailServiceModule,
     TypeOrmModule.forFeature([CollaboratorSchema]),
   ],
   controllers: [CollaboratorController],
   providers: [
+    {
+      provide: CollaboratorProviders.ACTIVATE_COLLABORATOR_ADMIN_SERVICE,
+      useFactory: (
+        collaboratorRepository: CollaboratorRepository,
+        findRoleService: FindRoleService,
+        authService: AuthService,
+      ) => {
+        return new ActivateCollaboratorAdminService(
+          collaboratorRepository,
+          findRoleService,
+          authService,
+        );
+      },
+      inject: [
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        RoleProviders.FIND_ROLE_SERVICE,
+        Providers.AUTH_SERVICE,
+      ],
+    },
+    {
+      provide: CollaboratorProviders.FIND_COLLABORATOR_USER_BY_ID_SERVICE,
+      useFactory: (
+        collaboratorRepository: CollaboratorRepository,
+        establishmentRepository: EstablishmentRepository,
+      ) => {
+        return new FindCollaboratorUserByIdService(
+          collaboratorRepository,
+          establishmentRepository,
+        );
+      },
+      inject: [
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+      ],
+    },
     CollaboratorOutputMapper,
     {
       provide: CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
@@ -37,12 +82,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         authService: AuthService,
         mailService: MailService,
         collaboratorRepository: CollaboratorRepository,
+        authTokenService: AuthTokenService,
       ) => {
         return new RegisterCollaboratorService(
           findRoleService,
           authService,
           mailService,
           collaboratorRepository,
+          authTokenService,
         );
       },
       inject: [
@@ -51,6 +98,16 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.MAIL_SERVICE,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
       ],
+    },
+    {
+      provide: CollaboratorProviders.AUTH_TOKEN_SERVICE,
+      useFactory: (
+        envConfigService: EnvConfigService,
+        cookiesService: CookiesService,
+      ) => {
+        return new AuthTokenService(envConfigService, cookiesService);
+      },
+      inject: [Providers.ENV_CONFIG_SERVICE, Providers.COOKIES_SERVICE],
     },
     {
       provide: CollaboratorProviders.COLLABORATOR_REPOSITORY,
@@ -78,7 +135,30 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.AUTH_SERVICE,
       ],
     },
+    {
+      provide: CollaboratorLoginUseCase,
+      useFactory: (
+        authService: AuthService,
+        collaboratorRepository: CollaboratorRepository,
+        authTokenService: AuthTokenService,
+      ) => {
+        return new CollaboratorLoginUseCase(
+          authService,
+          collaboratorRepository,
+          authTokenService,
+        );
+      },
+      inject: [
+        Providers.AUTH_SERVICE,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        CollaboratorProviders.AUTH_TOKEN_SERVICE,
+      ],
+    },
   ],
-  exports: [CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE],
+  exports: [
+    CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
+    CollaboratorProviders.ACTIVATE_COLLABORATOR_ADMIN_SERVICE,
+    CollaboratorProviders.FIND_COLLABORATOR_USER_BY_ID_SERVICE,
+  ],
 })
 export class CollaboratorModule {}

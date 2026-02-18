@@ -5,3 +5,10 @@ export interface DomainEvent {
   ocurredAt: Date;
   eventVersion: number;
 }
+
+export interface IntegrationEvent<T = unknown> {
+  eventVersion: number;
+  occurredAt: Date;
+  payload: T;
+  eventName: string;
+}

@@ -1,22 +1,31 @@
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { AuthGuard } from '@/shared/infra/auth/guards/auth.guard';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { EnvConfigModule } from '@/shared/infra/env-config/env-config.module';
 import { EventsModule } from '@/shared/infra/events/events.module';
+import { HttpContextInterceptor } from '@/shared/infra/interceptors/http-context.interceptor';
 import { CnpjModule } from '@/shared/infra/services/cnpj/cnpj-service.module';
 import { HttpModule } from '@/shared/infra/services/http/http.module';
 import { MailServiceModule } from '@/shared/infra/services/mail/mail.module';
 import { PostalCodeModule } from '@/shared/infra/services/postal-code/postal-code.module';
 import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { BillingModule } from './core/billing/infra/billing.module';
 import { CollaboratorModule } from './core/establishment/collaborator/infra/collaborator.module';
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
 import { RoleModule } from './core/establishment/role/infra/role.module';
 import { ReferenceModule } from './core/reference/infra/reference.module';
 import { AuthModule } from './shared/infra/auth/auth.module';
+import { CookiesModule } from './shared/infra/services/cookies/cookies.module';
+import { PaymentModule } from './shared/infra/services/payment/payment.module';
 
 @Module({
   imports: [
+    CookiesModule,
+    BillingModule,
+    PaymentModule,
     ReferenceModule,
     RoleModule,
     HttpModule,
@@ -35,6 +44,13 @@ import { AuthModule } from './shared/infra/auth/auth.module';
     }),
     CollaboratorModule,
     AuthModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: AuthGuard },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: HttpContextInterceptor,
+    },
   ],
 })
 export class AppModule {}

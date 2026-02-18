@@ -10,10 +10,12 @@ import { FindAllStatesPresenter } from '@/core/reference/infra/presenters/find-a
 import { FindAllCitiesByStatePresenter } from '@/core/reference/infra/presenters/find-cities-by-state.presenter';
 import { FindInfosByCnpjPresenter } from '@/core/reference/infra/presenters/find-infos-by-cnpj.presenter';
 import { FindInfosByPostalCodePresenter } from '@/core/reference/infra/presenters/find-infos-by-postal-code.presenter';
+import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
 import { Get, Param } from '@nestjs/common';
 
 @Controller('reference')
+@Public()
 export class ReferenceController {
   constructor(
     private readonly findInfosByPostalCodeUseCase: FindInfosByPostalCodeUseCase,

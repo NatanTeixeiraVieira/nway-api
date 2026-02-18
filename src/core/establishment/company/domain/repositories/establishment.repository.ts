@@ -1,4 +1,12 @@
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
-import { CreateRepository } from '@/shared/domain/repositories/repository';
+import {
+  CreateRepository,
+  FindByIdRepository,
+  UpdateRepository,
+} from '@/shared/domain/repositories/repository';
 
-export interface EstablishmentRepository extends CreateRepository<Establishment> {}
+export interface EstablishmentRepository
+  extends
+    FindByIdRepository<Establishment>,
+    CreateRepository<Establishment>,
+    UpdateRepository<Establishment> {}

@@ -147,22 +147,6 @@ export class EstablishmentSchema extends Schema<EstablishmentSchema> {
   payerName: string | null;
 
   @Column({
-    name: 'payer_document',
-    type: 'varchar',
-    length: 14,
-    nullable: true,
-  })
-  payerDocument: string | null;
-
-  @Column({
-    name: 'payer_document_type',
-    type: 'varchar',
-    length: 4,
-    nullable: true,
-  })
-  payerDocumentType: string | null;
-
-  @Column({
     name: 'payer_email',
     type: 'varchar',
     length: 254,

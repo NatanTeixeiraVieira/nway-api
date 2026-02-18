@@ -6,8 +6,6 @@ import { Theme } from '@/core/establishment/company/domain/vos/theme.vo';
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
-import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
-import { Cpf } from '@/shared/domain/vos/cpf.vo';
 import { Email } from '@/shared/domain/vos/email.vo';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
@@ -82,10 +80,12 @@ export class EstablishmentTypeOrmRepositoryMapper {
   static toSchema(
     aggregate: Establishment,
     fontId: string,
+    themeId?: string,
   ): EstablishmentSchema {
     const themeSchema = EstablishmentTypeOrmRepositoryMapper.createThemeSchema(
       aggregate.theme,
       fontId,
+      themeId,
     );
 
     const schema = new EstablishmentSchema({
@@ -113,9 +113,6 @@ export class EstablishmentTypeOrmRepositoryMapper {
       createdAt: aggregate.audit!.createdAt,
       updatedAt: aggregate.audit!.updatedAt,
       payerName: aggregate.payer?.name ?? null,
-      payerDocument: aggregate.payer?.document.value ?? null,
-      payerDocumentType:
-        aggregate.payer?.document instanceof Cpf ? 'CPF' : 'CNPJ',
       payerEmail: aggregate.payer?.email.value ?? null,
       theme: themeSchema,
       logoImagePath: aggregate.logoImagePath,
@@ -148,8 +145,10 @@ export class EstablishmentTypeOrmRepositoryMapper {
   private static createThemeSchema(
     theme: Theme,
     fontId: string,
+    themeId?: string,
   ): EstablishmentThemeSchema {
     return EstablishmentThemeSchema.from({
+      id: themeId,
       primaryColor: theme.primaryColor.value,
       secondaryColor: theme.secondaryColor.value,
       accentColor: theme.accentColor.value,
@@ -168,28 +167,13 @@ export class EstablishmentTypeOrmRepositoryMapper {
   private static createPayerFromSchema(
     schema: EstablishmentSchema,
   ): Payer | null {
-    if (
-      !schema.payerName ||
-      !schema.payerDocument ||
-      !schema.payerDocumentType ||
-      !schema.payerEmail
-    ) {
+    if (!schema.payerName || !schema.payerEmail) {
       return null;
     }
 
-    const document = this.createPayerDocument(
-      schema.payerDocument,
-      schema.payerDocumentType,
-    );
-
     return new Payer({
       name: schema.payerName,
-      document,
       email: new Email(schema.payerEmail),
     });
-  }
-
-  private static createPayerDocument(value: string, type: string): Cpf | Cnpj {
-    return type === 'CPF' ? new Cpf(value) : new Cnpj(value);
   }
 }

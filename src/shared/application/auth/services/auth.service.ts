@@ -23,6 +23,7 @@ export type AuthLoginParams = {
 
 export interface AuthService {
   createAuthUser(user: CreateAuthUserParams): Promise<void>;
+  activateAuthUser(email: string): Promise<void>;
   generateEmailVerificationCode(): Promise<string>;
   checkEmail(email: string): Promise<void>;
   login(params: AuthLoginParams): Promise<AuthLoginResponse>;

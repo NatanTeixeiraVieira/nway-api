@@ -36,7 +36,7 @@ type CollaboratorCreateAdminCommand = {
 
 export interface Collaborator extends CollaboratorProps {}
 
-const VerifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
+const verifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
 
 export class Collaborator extends AggregateRoot<
   CollaboratorProps,
@@ -75,7 +75,7 @@ export class Collaborator extends AggregateRoot<
     const isCodeInvalid =
       !this.verifyEmailCodeCreatedAt ||
       Date.now() - this.verifyEmailCodeCreatedAt.getTime() >
-        VerifyEmailCodeExpiresTimeInMs;
+        verifyEmailCodeExpiresTimeInMs;
 
     if (!isCodeInvalid && code === this.verifyEmailCode) {
       this.props.emailVerified = new Date();
@@ -89,6 +89,15 @@ export class Collaborator extends AggregateRoot<
       CollaboratorErrorCode.INVALID_VERIFY_EMAIL_CODE,
       'verifyEmailCode',
     );
+  }
+
+  activate(): void {
+    this.props.active = true;
+    this.validate();
+  }
+
+  isEnabled(): boolean {
+    return !!this.active && !!this.emailVerified;
   }
 
   protected validate(fields?: string[]): void {
