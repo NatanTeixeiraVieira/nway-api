@@ -1,3 +1,4 @@
+import { CategoryValidatorFactory } from '@/core/product/category/domain/validators/category.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -44,6 +45,9 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
   }
 
   protected validate(fields?: string[]): void {
+    const validator = CategoryValidatorFactory.create();
+    validator.validate(this.notification, this, fields);
+
     this.copyErrors('establishmentId');
   }
 
