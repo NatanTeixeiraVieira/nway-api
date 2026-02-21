@@ -1,0 +1,55 @@
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
+import { NotifiableKeys } from '@/shared/domain/validators/notification';
+import { Id } from '@/shared/domain/vos/id.vo';
+
+export type CategoryAudit = {
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date | null;
+  createdBy: Id | null;
+  updatedBy: Id | null;
+  deletedBy: Id | null;
+};
+
+export type CategoryProps = {
+  establishmentId: Id;
+  name: string;
+  position: number;
+};
+
+export interface Category extends CategoryProps {}
+
+type CategoryCreateCommand = {
+  establishmentId: Id;
+  lastPosition: number;
+  name: string;
+  createdBy: Id;
+};
+
+export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
+  static createCategory(props: CategoryCreateCommand) {
+    return new Category({
+      establishmentId: props.establishmentId,
+      name: props.name,
+      position: props.lastPosition + 1,
+      audit: {
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        createdBy: props.createdBy,
+        updatedBy: props.createdBy,
+        deletedBy: null,
+      },
+    });
+  }
+
+  protected validate(fields?: string[]): void {
+    this.copyErrors('establishmentId');
+  }
+
+  private copyErrors(key: NotifiableKeys<CategoryProps>) {
+    if (this[key]) {
+      this.notification.copyErrors(this[key].notification);
+    }
+  }
+}
