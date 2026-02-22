@@ -12,6 +12,17 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
     private readonly categoryRepository: Repository<CategorySchema>,
   ) {}
 
+  async findById(id: Id): Promise<Category | null> {
+    const categorySchema = await this.categoryRepository.findOne({
+      where: { id: id.value },
+      relations: this.getRelations(),
+    });
+
+    if (!categorySchema) return null;
+
+    return CategoryTypeOrmRepositoryMapper.toEntity(categorySchema);
+  }
+
   async existsByNameAndEstablishmentId(
     name: string,
     establishmentId: Id,
@@ -37,6 +48,12 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
   }
 
   async create(aggregate: Category): Promise<void> {
+    const categorySchema = CategoryTypeOrmRepositoryMapper.toSchema(aggregate);
+
+    await this.categoryRepository.save(categorySchema);
+  }
+
+  async update(aggregate: Category): Promise<void> {
     const categorySchema = CategoryTypeOrmRepositoryMapper.toSchema(aggregate);
 
     await this.categoryRepository.save(categorySchema);

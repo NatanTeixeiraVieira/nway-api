@@ -1,3 +1,5 @@
 export class CategoryErrorCodeApp {
   static readonly CATEGORY_ALREADY_EXISTS = 'CATEGORY_ALREADY_EXISTS';
+  static readonly CATEGORY_NOT_FOUND = 'CATEGORY_NOT_FOUND';
+  static readonly CATEGORY_NAME_ALREADY_EXISTS = 'CATEGORY_NAME_ALREADY_EXISTS';
 }

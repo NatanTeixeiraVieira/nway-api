@@ -5,7 +5,10 @@ import {
 } from '@/core/product/category/application/outputs/category.output';
 import { Category } from '@/core/product/category/domain/entities/category.aggregate';
 import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
-import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
+import {
+  Contexts,
+  LoggedUserService,
+} from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
@@ -26,7 +29,9 @@ export class CreateCategoryUseCase implements UseCase<Input, CategoryOutput> {
   ) {}
 
   async execute(input: Input): Promise<CategoryOutput> {
-    const loggedUser = this.loggedUserService.getLoggedUser('collaborator');
+    const loggedUser = this.loggedUserService.getLoggedUser(
+      Contexts.COLLABORATOR,
+    );
 
     if (!loggedUser) {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);

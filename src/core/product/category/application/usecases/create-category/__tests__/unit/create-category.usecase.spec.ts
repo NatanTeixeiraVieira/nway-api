@@ -78,7 +78,7 @@ describe('CreateCategoryUseCase unit tests', () => {
       loggedUserService.getLoggedUser.mockReturnValue(collaborator);
 
       categoryRepository.existsByNameAndEstablishmentId.mockResolvedValueOnce(
-        null,
+        false,
       );
       categoryRepository.findLastPositionByEstablishment.mockResolvedValueOnce(
         null,
@@ -126,7 +126,7 @@ describe('CreateCategoryUseCase unit tests', () => {
       });
 
       categoryRepository.existsByNameAndEstablishmentId.mockResolvedValueOnce(
-        null,
+        false,
       );
       categoryRepository.findLastPositionByEstablishment.mockResolvedValueOnce(
         last,
@@ -159,12 +159,8 @@ describe('CreateCategoryUseCase unit tests', () => {
       const collaborator = makeCollaborator();
       loggedUserService.getLoggedUser.mockReturnValue(collaborator);
 
-      const existing = CategoryDataBuilder({
-        name: input.name,
-        establishmentId: collaborator.establishmentId,
-      });
       categoryRepository.existsByNameAndEstablishmentId.mockResolvedValueOnce(
-        existing,
+        true,
       );
 
       await expect(sut.execute(input)).rejects.toThrow(
@@ -192,7 +188,7 @@ describe('CreateCategoryUseCase unit tests', () => {
       loggedUserService.getLoggedUser.mockReturnValue(collaborator);
 
       categoryRepository.existsByNameAndEstablishmentId.mockResolvedValueOnce(
-        null,
+        false,
       );
       categoryRepository.findLastPositionByEstablishment.mockResolvedValueOnce(
         null,

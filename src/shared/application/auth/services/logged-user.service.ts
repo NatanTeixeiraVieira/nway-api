@@ -17,6 +17,11 @@ export type CustomerContext = BaseUserContext & {
 
 export type UserContext = CollaboratorContext | CustomerContext;
 
+export const Contexts = {
+  COLLABORATOR: 'collaborator',
+  CUSTOMER: 'customer',
+} as const;
+
 export interface LoggedUserService {
   getLoggedUser<T extends UserContext['context']>(
     context: T,

@@ -15,6 +15,7 @@ describe('AuthGuard unit tests', () => {
   let mockFindCollaboratorById: jest.Mocked<FindCollaboratorUserByIdService>;
   let mockJwtService: any;
   let mockReflector: any;
+  let mockLoggedUserService: any;
 
   const createMockExecutionContext = (
     cookies: Record<string, string> = {},
@@ -33,9 +34,11 @@ describe('AuthGuard unit tests', () => {
     mockFindCollaboratorById = { findByEmail: jest.fn() } as any;
     mockJwtService = { verify: jest.fn() };
     mockReflector = { getAllAndOverride: jest.fn() };
+    mockLoggedUserService = { setLoggedUser: jest.fn() };
 
     guard = new AuthGuard(
       mockAbilityService,
+      mockLoggedUserService,
       mockFindCollaboratorById,
       mockJwtService,
       mockReflector,
@@ -193,6 +196,10 @@ describe('AuthGuard unit tests', () => {
         permissions: mockUser.permissions,
       });
       expect(mockAbility.can).toHaveBeenCalledTimes(2);
+      expect(mockLoggedUserService.setLoggedUser).toHaveBeenCalledTimes(1);
+      expect(mockLoggedUserService.setLoggedUser).toHaveBeenCalledWith(
+        mockUser,
+      );
     });
 
     it('should throw ForbiddenError when user lacks required permissions', async () => {
