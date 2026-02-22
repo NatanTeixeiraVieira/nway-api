@@ -6,7 +6,9 @@ import {
 import { Category } from '@/core/product/category/domain/entities/category.aggregate';
 import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
+import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -25,6 +27,10 @@ export class CreateCategoryUseCase implements UseCase<Input, CategoryOutput> {
 
   async execute(input: Input): Promise<CategoryOutput> {
     const loggedUser = this.loggedUserService.getLoggedUser('collaborator');
+
+    if (!loggedUser) {
+      throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
+    }
 
     const categoryExists =
       await this.categoryRepository.existsByNameAndEstablishmentId(

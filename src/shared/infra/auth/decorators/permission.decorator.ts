@@ -1,4 +1,4 @@
-import { PermissionsType } from '@/shared/domain/auth/permissions';
+import { PermissionsType } from '@/shared/domain/auth/permissions/permissions';
 import { SetMetadata } from '@nestjs/common';
 
 export const PERMISSIONS_KEY = 'PERMISSIONS';

@@ -2,7 +2,7 @@ import { UserContext } from '@/shared/application/auth/services/logged-user.serv
 import {
   PermissionActions,
   PermissionResources,
-} from '@/shared/domain/auth/permissions';
+} from '@/shared/domain/auth/permissions/permissions';
 
 export type AppAbility = {
   can: (

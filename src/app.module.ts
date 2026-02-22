@@ -16,13 +16,17 @@ import { BillingModule } from './core/billing/infra/billing.module';
 import { CollaboratorModule } from './core/establishment/collaborator/infra/collaborator.module';
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
 import { RoleModule } from './core/establishment/role/infra/role.module';
+import { CategoryModule } from './core/product/category/infra/category.module';
 import { ReferenceModule } from './core/reference/infra/reference.module';
 import { AuthModule } from './shared/infra/auth/auth.module';
+import { LoggedUserModule } from './shared/infra/auth/services/logged-user/logged-user.module';
 import { CookiesModule } from './shared/infra/services/cookies/cookies.module';
 import { PaymentModule } from './shared/infra/services/payment/payment.module';
 
 @Module({
   imports: [
+    LoggedUserModule,
+    CategoryModule,
     CookiesModule,
     BillingModule,
     PaymentModule,

@@ -2,9 +2,9 @@ import { CollaboratorRepository } from '@/core/establishment/collaborator/domain
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { CollaboratorContext } from '@/shared/application/auth/services/logged-user.service';
 import {
-  EstablishmentPermissions,
   extractPermissions,
-} from '@/shared/domain/auth/permissions';
+  Permissions,
+} from '@/shared/domain/auth/permissions/permissions';
 
 export class FindCollaboratorUserByIdService {
   constructor(
@@ -28,11 +28,7 @@ export class FindCollaboratorUserByIdService {
       context: 'collaborator',
       establishmentId: collaborator.establishmentId,
       isEnabled: collaborator.isEnabled() && establishment.isEnabled(),
-      permissions: extractPermissions([
-        EstablishmentPermissions.CREATE_PRODUCT,
-        EstablishmentPermissions.UPDATE_PRODUCT,
-        EstablishmentPermissions.DELETE_PRODUCT,
-      ]),
+      permissions: extractPermissions([Permissions.CREATE_CATEGORY]),
     };
   }
 }

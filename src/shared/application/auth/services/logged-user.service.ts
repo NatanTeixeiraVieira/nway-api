@@ -20,6 +20,6 @@ export type UserContext = CollaboratorContext | CustomerContext;
 export interface LoggedUserService {
   getLoggedUser<T extends UserContext['context']>(
     context: T,
-  ): Extract<UserContext, { context: T }>;
-  setLoggedUser(user: UserContext): UserContext;
+  ): Extract<UserContext, { context: T }> | null;
+  setLoggedUser(user: UserContext): void;
 }

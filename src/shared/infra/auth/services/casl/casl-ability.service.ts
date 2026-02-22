@@ -3,7 +3,7 @@ import { UserContext } from '@/shared/application/auth/services/logged-user.serv
 import {
   PermissionActions,
   PermissionResources,
-} from '@/shared/domain/auth/permissions';
+} from '@/shared/domain/auth/permissions/permissions';
 import { AbilityBuilder, PureAbility } from '@casl/ability';
 import { Injectable, Scope } from '@nestjs/common';
 

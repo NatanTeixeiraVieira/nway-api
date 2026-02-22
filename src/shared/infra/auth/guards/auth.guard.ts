@@ -1,11 +1,12 @@
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ForbiddenError } from '@/shared/application/errors/forbidden-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
-import { PermissionsType } from '@/shared/domain/auth/permissions';
+import { PermissionsType } from '@/shared/domain/auth/permissions/permissions';
 import { IS_PUBLIC_KEY } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { PERMISSIONS_KEY } from '@/shared/infra/auth/decorators/permission.decorator';
 import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
@@ -26,6 +27,8 @@ export class AuthGuard implements CanActivate {
   constructor(
     @Inject(Providers.ABILITY_SERVICE)
     private readonly abilityService: CaslAbilityService,
+    @Inject(Providers.LOGGED_USER_SERVICE)
+    private readonly loggedUserService: LoggedUserService,
     @Inject(CollaboratorProviders.FIND_COLLABORATOR_USER_BY_ID_SERVICE)
     private readonly findCollaboratorById: FindCollaboratorUserByIdService,
     private readonly jwtService: JwtService,
@@ -83,6 +86,8 @@ export class AuthGuard implements CanActivate {
         throw new ForbiddenError(ErrorCodeApp.FORBIDDEN);
       }
     }
+
+    this.loggedUserService.setLoggedUser(userContext);
 
     return true;
   }

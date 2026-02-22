@@ -12,4 +12,5 @@ export const Providers = {
   AUTH_SERVICE: 'AuthService',
   PAYMENT_SERVICE: 'PaymentService',
   COOKIES_SERVICE: 'CookiesService',
+  LOGGED_USER_SERVICE: 'LoggedUserService',
 } as const;
