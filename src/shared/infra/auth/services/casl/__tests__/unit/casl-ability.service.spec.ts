@@ -1,4 +1,5 @@
 import { UserContext } from '@/shared/application/auth/services/logged-user.service';
+import { Id } from '@/shared/domain/vos/id.vo';
 import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
 
 const mockCan = jest.fn();
@@ -14,8 +15,16 @@ jest.mock('@casl/ability', () => ({
 
 describe('CaslAbilityService unit tests', () => {
   let service: CaslAbilityService;
+  let userContext: UserContext;
 
   beforeEach(() => {
+    userContext = {
+      id: 'user-123',
+      isEnabled: true,
+      context: 'collaborator',
+      establishmentId: new Id(),
+      permissions: [],
+    };
     service = new CaslAbilityService();
   });
 
@@ -28,9 +37,8 @@ describe('CaslAbilityService unit tests', () => {
       const mockAbility = { can: jest.fn() };
       mockBuild.mockReturnValue(mockAbility);
 
-      const userContext: UserContext = {
-        id: 'user-123',
-        isEnabled: true,
+      userContext = {
+        ...userContext,
         permissions: ['read:users', 'write:posts'],
       };
 
@@ -48,12 +56,6 @@ describe('CaslAbilityService unit tests', () => {
       const mockAbility = { can: jest.fn() };
       mockBuild.mockReturnValue(mockAbility);
 
-      const userContext: UserContext = {
-        id: 'user-123',
-        isEnabled: true,
-        permissions: [],
-      };
-
       const result = service.createForUser(userContext);
 
       expect(mockCan).not.toHaveBeenCalled();
@@ -65,9 +67,8 @@ describe('CaslAbilityService unit tests', () => {
       const mockAbility = { can: jest.fn() };
       mockBuild.mockReturnValue(mockAbility);
 
-      const userContext: UserContext = {
-        id: 'user-123',
-        isEnabled: true,
+      userContext = {
+        ...userContext,
         permissions: ['admin:system'],
       };
 
@@ -82,9 +83,8 @@ describe('CaslAbilityService unit tests', () => {
       const mockAbility = { can: jest.fn() };
       mockBuild.mockReturnValue(mockAbility);
 
-      const userContext: UserContext = {
-        id: 'user-123',
-        isEnabled: true,
+      userContext = {
+        ...userContext,
         permissions: [
           'read:users',
           'write:users',
@@ -109,9 +109,8 @@ describe('CaslAbilityService unit tests', () => {
       const mockAbility = { can: jest.fn() };
       mockBuild.mockReturnValue(mockAbility);
 
-      const userContext: UserContext = {
-        id: 'user-123',
-        isEnabled: true,
+      userContext = {
+        ...userContext,
         permissions: ['manage:organizations'],
       };
 
@@ -124,9 +123,8 @@ describe('CaslAbilityService unit tests', () => {
       const mockAbility = { can: jest.fn() };
       mockBuild.mockReturnValue(mockAbility);
 
-      const userContext: UserContext = {
-        id: 'user-123',
-        isEnabled: true,
+      userContext = {
+        ...userContext,
         permissions: ['read:users'],
       };
 
@@ -144,17 +142,15 @@ describe('CaslAbilityService unit tests', () => {
         .mockReturnValueOnce(mockAbility2);
 
       const userContext1: UserContext = {
-        id: 'user-123',
-        isEnabled: true,
+        ...userContext,
         permissions: ['read:users'],
       };
 
       service.createForUser(userContext1);
       expect(service.ability).toBe(mockAbility1);
 
-      const userContext2: UserContext = {
-        id: 'user-456',
-        isEnabled: true,
+      const userContext2 = {
+        ...userContext,
         permissions: ['write:posts'],
       };
 

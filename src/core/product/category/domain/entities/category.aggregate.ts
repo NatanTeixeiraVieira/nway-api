@@ -22,17 +22,17 @@ export interface Category extends CategoryProps {}
 
 type CategoryCreateCommand = {
   establishmentId: Id;
-  lastPosition: number;
+  lastPosition: number | null;
   name: string;
   createdBy: Id;
 };
 
 export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
-  static createCategory(props: CategoryCreateCommand) {
+  static create(props: CategoryCreateCommand) {
     return new Category({
       establishmentId: props.establishmentId,
       name: props.name,
-      position: props.lastPosition + 1,
+      position: (props.lastPosition ?? 0) + 1,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),

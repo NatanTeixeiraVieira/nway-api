@@ -1,8 +1,10 @@
 import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
+import { UserContext } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ForbiddenError } from '@/shared/application/errors/forbidden-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
+import { Id } from '@/shared/domain/vos/id.vo';
 import { IS_PUBLIC_KEY } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { AuthGuard } from '@/shared/infra/auth/guards/auth.guard';
 import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
@@ -116,6 +118,8 @@ describe('AuthGuard unit tests', () => {
       mockFindCollaboratorById.findByEmail.mockResolvedValue({
         id: 'user-123',
         isEnabled: false,
+        context: 'collaborator',
+        establishmentId: new Id(),
         permissions: [],
       });
 
@@ -135,6 +139,8 @@ describe('AuthGuard unit tests', () => {
 
       mockFindCollaboratorById.findByEmail.mockResolvedValue({
         id: 'user-123',
+        context: 'collaborator',
+        establishmentId: new Id(),
         isEnabled: true,
         permissions: [],
       });
@@ -147,9 +153,11 @@ describe('AuthGuard unit tests', () => {
 
   describe('Permission Validation', () => {
     const validToken = 'valid-jwt-token';
-    const mockUser = {
+    const mockUser: UserContext = {
       id: 'user-123',
       isEnabled: true,
+      context: 'collaborator',
+      establishmentId: new Id(),
       permissions: ['read:users', 'write:users'],
     };
 
@@ -179,6 +187,8 @@ describe('AuthGuard unit tests', () => {
       expect(result).toBe(true);
       expect(mockAbilityService.createForUser).toHaveBeenCalledWith({
         id: mockUser.id,
+        context: mockUser.context,
+        establishmentId: mockUser.establishmentId,
         isEnabled: mockUser.isEnabled,
         permissions: mockUser.permissions,
       });

@@ -1,6 +1,6 @@
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
-import { UserContext } from '@/shared/application/auth/services/logged-user.service';
+import { CollaboratorContext } from '@/shared/application/auth/services/logged-user.service';
 import {
   EstablishmentPermissions,
   extractPermissions,
@@ -12,7 +12,7 @@ export class FindCollaboratorUserByIdService {
     private readonly establishmentRepository: EstablishmentRepository,
   ) {}
 
-  async findByEmail(email: string): Promise<UserContext | null> {
+  async findByEmail(email: string): Promise<CollaboratorContext | null> {
     const collaborator = await this.collaboratorRepository.findByEmail(email);
 
     if (!collaborator) return null;
@@ -25,6 +25,8 @@ export class FindCollaboratorUserByIdService {
 
     return {
       id: collaborator.id.value,
+      context: 'collaborator',
+      establishmentId: collaborator.establishmentId,
       isEnabled: collaborator.isEnabled() && establishment.isEnabled(),
       permissions: extractPermissions([
         EstablishmentPermissions.CREATE_PRODUCT,

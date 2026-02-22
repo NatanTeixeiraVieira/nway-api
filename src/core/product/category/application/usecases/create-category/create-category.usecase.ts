@@ -1,0 +1,57 @@
+import { CategoryErrorCodeApp } from '@/core/product/category/application/error/code/category-error-code-app';
+import {
+  CategoryOutput,
+  CategoryOutputMapper,
+} from '@/core/product/category/application/outputs/category.output';
+import { Category } from '@/core/product/category/domain/entities/category.aggregate';
+import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
+import { UseCase } from '@/shared/application/usecases/use-case';
+import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
+import { Id } from '@/shared/domain/vos/id.vo';
+
+type Input = {
+  name: string;
+};
+
+export class CreateCategoryUseCase implements UseCase<Input, CategoryOutput> {
+  constructor(
+    private readonly uow: UnitOfWork,
+    private readonly categoryRepository: CategoryRepository,
+    private readonly loggedUserService: LoggedUserService,
+    private readonly categoryOutputMapper: CategoryOutputMapper,
+  ) {}
+
+  async execute(input: Input): Promise<CategoryOutput> {
+    const loggedUser = this.loggedUserService.getLoggedUser('collaborator');
+
+    const categoryExists =
+      await this.categoryRepository.existsByNameAndEstablishmentId(
+        input.name,
+        loggedUser.establishmentId,
+      );
+
+    if (categoryExists) {
+      throw new ConflictError(CategoryErrorCodeApp.CATEGORY_ALREADY_EXISTS);
+    }
+
+    const lastCategory =
+      await this.categoryRepository.findLastPositionByEstablishment(
+        loggedUser.establishmentId,
+      );
+
+    const category = Category.create({
+      name: input.name,
+      establishmentId: loggedUser.establishmentId,
+      createdBy: new Id(loggedUser.id),
+      lastPosition: lastCategory?.position ?? null,
+    });
+
+    await this.uow.do(async () => {
+      await this.categoryRepository.create(category);
+    });
+
+    return this.categoryOutputMapper.toOutput(category);
+  }
+}

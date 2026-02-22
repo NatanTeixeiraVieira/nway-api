@@ -37,7 +37,7 @@ describe('Category unit tests', () => {
         createdBy,
       };
 
-      const category = Category.createCategory(command);
+      const category = Category.create(command);
 
       expect(category).toBeInstanceOf(Category);
       expect(category.establishmentId).toBe(establishmentId);

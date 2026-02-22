@@ -71,6 +71,8 @@ export class AuthGuard implements CanActivate {
         id: userContext.id,
         isEnabled: userContext.isEnabled,
         permissions: userContext.permissions,
+        context: 'collaborator',
+        establishmentId: userContext.establishmentId,
       });
 
       const hasPermission = permissions.every((permission) =>
