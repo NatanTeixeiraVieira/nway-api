@@ -3,6 +3,7 @@ import {
   ArgumentsHost,
   Catch,
   ExceptionFilter,
+  HttpException,
   HttpStatus,
   Logger,
 } from '@nestjs/common';
@@ -14,6 +15,11 @@ export class GlobalErrorFilter implements ExceptionFilter {
     console.log('GlobalErrorFilter');
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
+
+    if (exception instanceof HttpException) {
+      const responseBody = exception.getResponse();
+      return response.status(exception.getStatus()).send(responseBody);
+    }
 
     let exceptionDetails: string;
 

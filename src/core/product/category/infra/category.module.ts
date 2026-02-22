@@ -1,6 +1,7 @@
 import { CategoryProviders } from '@/core/product/category/application/constants/providers';
 import { CategoryOutputMapper } from '@/core/product/category/application/outputs/category.output';
 import { CreateCategoryUseCase } from '@/core/product/category/application/usecases/create-category/create-category.usecase';
+import { UpdateCategoryUseCase } from '@/core/product/category/application/usecases/update-category/update-category.usecase';
 import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
 import { CategoryTypeOrmRepository } from '@/core/product/category/infra/database/typeorm/repositories/category-typeorm.repository';
 import { CategorySchema } from '@/core/product/category/infra/database/typeorm/schemas/category.schema';
@@ -30,6 +31,28 @@ import { CategoryController } from './controllers/category.controller';
         categoryOutputMapper: CategoryOutputMapper,
       ) => {
         return new CreateCategoryUseCase(
+          uow,
+          categoryRepository,
+          loggedUserService,
+          categoryOutputMapper,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CategoryProviders.CATEGORY_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        CategoryOutputMapper,
+      ],
+    },
+    {
+      provide: UpdateCategoryUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        categoryRepository: CategoryRepository,
+        loggedUserService: LoggedUserService,
+        categoryOutputMapper: CategoryOutputMapper,
+      ) => {
+        return new UpdateCategoryUseCase(
           uow,
           categoryRepository,
           loggedUserService,

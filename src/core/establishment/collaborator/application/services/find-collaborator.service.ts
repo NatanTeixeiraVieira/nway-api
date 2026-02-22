@@ -28,7 +28,10 @@ export class FindCollaboratorUserByIdService {
       context: 'collaborator',
       establishmentId: collaborator.establishmentId,
       isEnabled: collaborator.isEnabled() && establishment.isEnabled(),
-      permissions: extractPermissions([Permissions.CREATE_CATEGORY]),
+      permissions: extractPermissions([
+        Permissions.CREATE_CATEGORY,
+        Permissions.UPDATE_CATEGORY,
+      ]),
     };
   }
 }
