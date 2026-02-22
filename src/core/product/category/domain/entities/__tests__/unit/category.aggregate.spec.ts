@@ -1,4 +1,5 @@
 import { Category } from '@/core/product/category/domain/entities/category.aggregate';
+import { CategoryDataBuilder } from '@/core/product/category/domain/testing/helpers/category-data-builder';
 import { CategoryValidatorFactory } from '@/core/product/category/domain/validators/category.validator';
 import { Id } from '@/shared/domain/vos/id.vo';
 
@@ -20,10 +21,6 @@ describe('Category unit tests', () => {
     mockValidatorFactoryCreate = jest
       .spyOn(CategoryValidatorFactory, 'create')
       .mockReturnValue(mockValidator as any);
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
   });
 
   describe('createCategory', () => {
@@ -56,6 +53,29 @@ describe('Category unit tests', () => {
         category,
         undefined,
       );
+      expect(mockValidate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('updateCategory', () => {
+    it('should update the category with the provided command', () => {
+      const category = CategoryDataBuilder();
+
+      const updatedBy = new Id();
+
+      category.update({ name: 'New Name', updatedBy });
+
+      expect(category.name).toBe('New Name');
+      expect(category.audit?.updatedBy).toBe(updatedBy);
+      expect(category.audit?.updatedAt).toBeInstanceOf(Date);
+
+      expect(mockValidatorFactoryCreate).toHaveBeenCalled();
+      expect(mockValidate).toHaveBeenCalledWith(
+        category.notification,
+        category,
+        undefined,
+      );
+      expect(mockValidate).toHaveBeenCalled();
     });
   });
 });

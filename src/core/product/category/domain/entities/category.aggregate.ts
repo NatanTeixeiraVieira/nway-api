@@ -27,6 +27,11 @@ type CategoryCreateCommand = {
   createdBy: Id;
 };
 
+type CategoryUpdateCommand = {
+  name: string;
+  updatedBy: Id;
+};
+
 export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
   static create(props: CategoryCreateCommand) {
     return new Category({
@@ -42,6 +47,13 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
         deletedBy: null,
       },
     });
+  }
+
+  update(props: CategoryUpdateCommand): void {
+    this.props.name = props.name;
+    this.props.audit!.updatedAt = new Date();
+    this.props.audit!.updatedBy = props.updatedBy;
+    this.validate();
   }
 
   protected validate(fields?: string[]): void {
