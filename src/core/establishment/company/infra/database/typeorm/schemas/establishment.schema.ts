@@ -1,7 +1,7 @@
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
+import { EstablishmentRefSchema } from '@/shared/infra/database/typeorm/schemas/establishment-ref.schema';
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
-import { Schema } from '@/shared/infra/database/typeorm/schemas/schema';
 import {
   Column,
   Entity,
@@ -13,7 +13,7 @@ import {
 
 @Entity('establishments')
 @Index('idx_establishments__city_id_plan_id', ['city', 'plan'])
-export class EstablishmentSchema extends Schema<EstablishmentSchema> {
+export class EstablishmentSchema extends EstablishmentRefSchema<EstablishmentSchema> {
   @Column({
     name: 'name',
     type: 'varchar',

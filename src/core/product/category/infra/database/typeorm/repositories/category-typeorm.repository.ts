@@ -1,0 +1,52 @@
+import { Category } from '@/core/product/category/domain/entities/category.aggregate';
+import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
+import { CategoryTypeOrmRepositoryMapper } from '@/core/product/category/infra/database/typeorm/repositories/category-typeorm-repository.mapper';
+import { CategorySchema } from '@/core/product/category/infra/database/typeorm/schemas/category.schema';
+import { Id } from '@/shared/domain/vos/id.vo';
+import { InjectRepository } from '@nestjs/typeorm';
+import { FindOptionsRelations, Repository } from 'typeorm';
+
+export class CategoryTypeOrmRepository implements CategoryRepository {
+  constructor(
+    @InjectRepository(CategorySchema)
+    private readonly categoryRepository: Repository<CategorySchema>,
+  ) {}
+
+  async existsByNameAndEstablishmentId(
+    name: string,
+    establishmentId: Id,
+  ): Promise<boolean> {
+    return await this.categoryRepository.existsBy({
+      name,
+      establishmentId: establishmentId.value,
+    });
+  }
+
+  async findLastPositionByEstablishment(
+    establishmentId: Id,
+  ): Promise<Category | null> {
+    const categorySchema = await this.categoryRepository.findOne({
+      relations: this.getRelations(),
+      where: { establishmentId: establishmentId.value },
+      order: { position: 'DESC' },
+    });
+
+    if (!categorySchema) return null;
+
+    return CategoryTypeOrmRepositoryMapper.toEntity(categorySchema);
+  }
+
+  async create(aggregate: Category): Promise<void> {
+    const categorySchema = CategoryTypeOrmRepositoryMapper.toSchema(aggregate);
+
+    await this.categoryRepository.save(categorySchema);
+  }
+
+  private getRelations(): FindOptionsRelations<CategorySchema> {
+    return {
+      createdBy: true,
+      updatedBy: true,
+      deletedBy: true,
+    };
+  }
+}

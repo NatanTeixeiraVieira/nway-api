@@ -1,0 +1,44 @@
+import { Category } from '@/core/product/category/domain/entities/category.aggregate';
+import { CategorySchema } from '@/core/product/category/infra/database/typeorm/schemas/category.schema';
+import { Id } from '@/shared/domain/vos/id.vo';
+import { CollaboratorRefSchema } from '@/shared/infra/database/typeorm/schemas/collaborator-ref.schema';
+
+export class CategoryTypeOrmRepositoryMapper {
+  static toEntity(schema: CategorySchema): Category {
+    return new Category({
+      id: schema.id,
+      name: schema.name,
+      position: schema.position,
+      establishmentId: new Id(schema.establishmentId),
+      audit: {
+        createdAt: schema.createdAt,
+        updatedAt: schema.updatedAt,
+        deletedAt: schema.deletedAt,
+        createdBy: schema.createdBy?.id ? new Id(schema.createdBy.id) : null,
+        updatedBy: schema.updatedBy?.id ? new Id(schema.updatedBy.id) : null,
+        deletedBy: schema.deletedBy?.id ? new Id(schema.deletedBy.id) : null,
+      },
+    });
+  }
+
+  static toSchema(aggregate: Category): CategorySchema {
+    return new CategorySchema({
+      id: aggregate.id.value,
+      name: aggregate.name,
+      position: aggregate.position,
+      establishmentId: aggregate.establishmentId.value,
+      createdAt: aggregate.audit!.createdAt,
+      updatedAt: aggregate.audit!.updatedAt,
+      deletedAt: aggregate.audit!.deletedAt,
+      createdBy: aggregate.audit?.createdBy?.value
+        ? CollaboratorRefSchema.from({ id: aggregate.audit.createdBy.value })
+        : null,
+      updatedBy: aggregate.audit?.updatedBy?.value
+        ? CollaboratorRefSchema.from({ id: aggregate.audit.updatedBy.value })
+        : null,
+      deletedBy: aggregate.audit?.deletedBy?.value
+        ? CollaboratorRefSchema.from({ id: aggregate.audit.deletedBy.value })
+        : null,
+    });
+  }
+}

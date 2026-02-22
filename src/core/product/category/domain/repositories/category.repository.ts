@@ -6,7 +6,7 @@ export interface CategoryRepository extends CreateRepository<Category> {
   existsByNameAndEstablishmentId(
     name: string,
     establishmentId: Id,
-  ): Promise<Category | null>;
+  ): Promise<boolean>;
 
   findLastPositionByEstablishment(
     establishmentId: Id,
