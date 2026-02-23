@@ -1,18 +1,16 @@
 import { Category } from '@/core/product/category/domain/entities/category.aggregate';
 import {
-  CreateRepository,
-  DeleteRepository,
-  FindByIdRepository,
-  UpdateRepository,
+  BulkUpdateRepository,
+  FindByIdsRepository,
+  Repository,
 } from '@/shared/domain/repositories/repository';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 export interface CategoryRepository
   extends
-    FindByIdRepository<Category>,
-    CreateRepository<Category>,
-    UpdateRepository<Category>,
-    DeleteRepository<Category> {
+    Repository<Category>,
+    FindByIdsRepository<Category>,
+    BulkUpdateRepository<Category> {
   existsByNameAndEstablishmentId(
     name: string,
     establishmentId: Id,

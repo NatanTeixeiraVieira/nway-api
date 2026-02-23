@@ -24,3 +24,15 @@ export interface UpdateRepository<E extends AggregateRoot<BaseProps, Audit>> {
 export interface DeleteRepository<E extends AggregateRoot<BaseProps, Audit>> {
   delete(aggregate: E): Promise<void>;
 }
+
+export interface FindByIdsRepository<
+  E extends AggregateRoot<BaseProps, Audit>,
+> {
+  findByIds(ids: Id[]): Promise<E[]>;
+}
+
+export interface BulkUpdateRepository<
+  E extends AggregateRoot<BaseProps, Audit>,
+> {
+  bulkUpdate(aggregates: E[]): Promise<void>;
+}

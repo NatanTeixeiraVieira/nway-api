@@ -21,6 +21,10 @@ export class CategoryTypeOrmRepositoryMapper {
     });
   }
 
+  static toEntityList(schemas: CategorySchema[]): Category[] {
+    return schemas.map((schema) => this.toEntity(schema));
+  }
+
   static toSchema(aggregate: Category): CategorySchema {
     return new CategorySchema({
       id: aggregate.id.value,
@@ -40,5 +44,9 @@ export class CategoryTypeOrmRepositoryMapper {
         ? CollaboratorRefSchema.from({ id: aggregate.audit.deletedBy.value })
         : null,
     });
+  }
+
+  static toSchemaList(aggregates: Category[]): CategorySchema[] {
+    return aggregates.map((aggregate) => this.toSchema(aggregate));
   }
 }

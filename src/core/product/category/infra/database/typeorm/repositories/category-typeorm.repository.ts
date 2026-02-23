@@ -4,13 +4,22 @@ import { CategoryTypeOrmRepositoryMapper } from '@/core/product/category/infra/d
 import { CategorySchema } from '@/core/product/category/infra/database/typeorm/schemas/category.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsRelations, Repository } from 'typeorm';
+import { FindOptionsRelations, In, Repository } from 'typeorm';
 
 export class CategoryTypeOrmRepository implements CategoryRepository {
   constructor(
     @InjectRepository(CategorySchema)
     private readonly categoryRepository: Repository<CategorySchema>,
   ) {}
+
+  async findByIds(ids: Id[]): Promise<Category[]> {
+    const categorySchema = await this.categoryRepository.find({
+      where: { id: In(ids.map(({ value }) => value)) },
+      relations: this.getRelations(),
+    });
+
+    return CategoryTypeOrmRepositoryMapper.toEntityList(categorySchema);
+  }
 
   async findById(id: Id): Promise<Category | null> {
     const categorySchema = await this.categoryRepository.findOne({
@@ -57,6 +66,13 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
     const categorySchema = CategoryTypeOrmRepositoryMapper.toSchema(aggregate);
 
     await this.categoryRepository.save(categorySchema);
+  }
+
+  async bulkUpdate(aggregates: Category[]): Promise<void> {
+    const categoriesSchemas =
+      CategoryTypeOrmRepositoryMapper.toSchemaList(aggregates);
+
+    await this.categoryRepository.save(categoriesSchemas);
   }
 
   async delete(aggregate: Category): Promise<void> {
