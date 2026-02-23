@@ -3,12 +3,12 @@ import {
   FindCategoriesPaginated,
 } from '@/core/product/category/application/queries/category.query';
 import { FindCategoriesPaginatedUseCase } from '@/core/product/category/application/usecases/find-paginated/find-categories-paginated.usecase';
-import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
-import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import {
   CollaboratorContext,
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 
 describe('FindCategoriesPaginatedUseCase unit tests', () => {
   let sut: FindCategoriesPaginatedUseCase;
@@ -118,11 +118,13 @@ describe('FindCategoriesPaginatedUseCase unit tests', () => {
   });
 
   it('should throw UnauthorizedError when there is no logged user', async () => {
-    loggedUserServiceMock.getLoggedUser.mockReturnValueOnce(null);
+    loggedUserServiceMock.getLoggedUser.mockReturnValueOnce(null as any);
 
     await expect(
       sut.execute({ pagination: defaultPagination }),
-    ).rejects.toThrow(new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND));
+    ).rejects.toThrow(
+      new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND),
+    );
 
     expect(
       categoryQueryMock.findCategoriesByEstablishmentIdPaginated,

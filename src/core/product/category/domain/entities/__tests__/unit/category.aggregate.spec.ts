@@ -99,4 +99,27 @@ describe('Category unit tests', () => {
       expect(mockValidate).toHaveBeenCalled();
     });
   });
+
+  describe('reorderCategory', () => {
+    it('should reorder the category with the provided command', () => {
+      const category = CategoryDataBuilder();
+
+      const updatedBy = new Id();
+
+      category.reorder({ updatedBy, position: 2 });
+
+      expect(category.position).toBe(2);
+
+      expect(category.audit?.updatedBy).toBe(updatedBy);
+      expect(category.audit?.updatedAt).toBeInstanceOf(Date);
+
+      expect(mockValidatorFactoryCreate).toHaveBeenCalledTimes(2);
+      expect(mockValidate).toHaveBeenCalledWith(
+        category.notification,
+        category,
+        undefined,
+      );
+      expect(mockValidate).toHaveBeenCalled();
+    });
+  });
 });
