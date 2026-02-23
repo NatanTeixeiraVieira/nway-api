@@ -1,0 +1,53 @@
+import { CategoryErrorCodeApp } from '@/core/product/category/application/error/code/category-error-code-app';
+import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
+import {
+  Contexts,
+  LoggedUserService,
+} from '@/shared/application/auth/services/logged-user.service';
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
+import { NotFoundError } from '@/shared/application/errors/not-found-error';
+import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
+import { UseCase } from '@/shared/application/usecases/use-case';
+import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
+import { Id } from '@/shared/domain/vos/id.vo';
+
+type Input = {
+  id: string;
+};
+
+export class DeleteCategoryUseCase implements UseCase<Input, void> {
+  constructor(
+    private readonly uow: UnitOfWork,
+    private readonly categoryRepository: CategoryRepository,
+    private readonly loggedUserService: LoggedUserService,
+  ) {}
+
+  async execute(input: Input): Promise<void> {
+    const loggedUser = this.loggedUserService.getLoggedUser(
+      Contexts.COLLABORATOR,
+    );
+
+    if (!loggedUser) {
+      throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
+    }
+
+    const id = new Id(input.id);
+
+    const category = await this.categoryRepository.findById(id);
+
+    if (!category) {
+      throw new NotFoundError(CategoryErrorCodeApp.CATEGORY_NOT_FOUND);
+    }
+
+    category.delete({ deletedBy: new Id(loggedUser.id) });
+
+    if (category.hasErrors()) {
+      throw new EntityValidationError(category.notification.toJSON());
+    }
+
+    await this.uow.do(async () => {
+      await this.categoryRepository.delete(category);
+    });
+  }
+}

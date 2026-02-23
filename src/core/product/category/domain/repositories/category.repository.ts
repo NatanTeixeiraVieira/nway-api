@@ -1,6 +1,7 @@
 import { Category } from '@/core/product/category/domain/entities/category.aggregate';
 import {
   CreateRepository,
+  DeleteRepository,
   FindByIdRepository,
   UpdateRepository,
 } from '@/shared/domain/repositories/repository';
@@ -10,7 +11,8 @@ export interface CategoryRepository
   extends
     FindByIdRepository<Category>,
     CreateRepository<Category>,
-    UpdateRepository<Category> {
+    UpdateRepository<Category>,
+    DeleteRepository<Category> {
   existsByNameAndEstablishmentId(
     name: string,
     establishmentId: Id,

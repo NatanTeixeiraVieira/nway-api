@@ -5,4 +5,5 @@ export const ProductPermissions = {
   },
   CATEGORY_CREATE: { action: 'create', resource: 'category' },
   CATEGORY_UPDATE: { action: 'update', resource: 'category' },
+  CATEGORY_DELETE: { action: 'delete', resource: 'category' },
 } as const;

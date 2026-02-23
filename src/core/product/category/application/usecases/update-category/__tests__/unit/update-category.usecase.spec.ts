@@ -21,15 +21,15 @@ describe('UpdateCategoryUseCase unit tests', () => {
   let categoryOutputMapper: { toOutput: jest.Mock };
 
   const makeCollaborator = (): CollaboratorContext => ({
-    id: 'user-id',
+    id: new Id().value,
     isEnabled: true,
     permissions: [],
     context: 'collaborator',
-    establishmentId: new Id('estab-id'),
+    establishmentId: new Id(),
   });
 
   const makeInput = () => ({
-    id: 'category-id',
+    id: new Id().value,
     name: 'New name',
   });
 

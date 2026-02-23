@@ -25,6 +25,6 @@ export const Contexts = {
 export interface LoggedUserService {
   getLoggedUser<T extends UserContext['context']>(
     context: T,
-  ): Extract<UserContext, { context: T }> | null;
+  ): Extract<UserContext, { context: T }>;
   setLoggedUser(user: UserContext): void;
 }
