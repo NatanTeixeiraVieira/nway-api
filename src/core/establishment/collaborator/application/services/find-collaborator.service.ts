@@ -29,8 +29,9 @@ export class FindCollaboratorUserByIdService {
       establishmentId: collaborator.establishmentId,
       isEnabled: collaborator.isEnabled() && establishment.isEnabled(),
       permissions: extractPermissions([
-        Permissions.CREATE_CATEGORY,
-        Permissions.UPDATE_CATEGORY,
+        Permissions.CATEGORY_FIND_ALL_PAGINATED,
+        Permissions.CATEGORY_CREATE,
+        Permissions.CATEGORY_UPDATE,
       ]),
     };
   }

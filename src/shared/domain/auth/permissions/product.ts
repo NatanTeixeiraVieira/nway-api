@@ -1,4 +1,8 @@
 export const ProductPermissions = {
-  CREATE_CATEGORY: { action: 'create', resource: 'category' },
-  UPDATE_CATEGORY: { action: 'update', resource: 'category' },
+  CATEGORY_FIND_ALL_PAGINATED: {
+    action: 'findAllPaginated',
+    resource: 'category',
+  },
+  CATEGORY_CREATE: { action: 'create', resource: 'category' },
+  CATEGORY_UPDATE: { action: 'update', resource: 'category' },
 } as const;

@@ -1,4 +1,8 @@
-import { Pagination } from '@/shared/application/outputs/pagination';
+import {
+  Pagination,
+  PaginationParams,
+} from '@/shared/application/outputs/pagination';
+import { Id } from '@/shared/domain/vos/id.vo';
 
 export type FindCategoriesPaginated = Pagination<{
   id: string;
@@ -7,5 +11,8 @@ export type FindCategoriesPaginated = Pagination<{
 }>;
 
 export interface CategoryQuery {
-  findCategoriesPaginated(): Promise<FindCategoriesPaginated>;
+  findCategoriesByEstablishmentIdPaginated(
+    establishmentId: Id,
+    params: PaginationParams,
+  ): Promise<FindCategoriesPaginated>;
 }

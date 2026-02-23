@@ -3,10 +3,18 @@ import {
   FindCategoriesPaginated,
 } from '@/core/product/category/application/queries/category.query';
 import { FindCategoriesPaginatedUseCase } from '@/core/product/category/application/usecases/find-paginated/find-categories-paginated.usecase';
+import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import {
+  CollaboratorContext,
+  LoggedUserService,
+} from '@/shared/application/auth/services/logged-user.service';
 
 describe('FindCategoriesPaginatedUseCase unit tests', () => {
   let sut: FindCategoriesPaginatedUseCase;
   let categoryQueryMock: jest.Mocked<CategoryQuery>;
+  let loggedUserServiceMock: jest.Mocked<LoggedUserService>;
+
   const categoriesMock: FindCategoriesPaginated = {
     items: [
       {
@@ -29,25 +37,55 @@ describe('FindCategoriesPaginatedUseCase unit tests', () => {
     },
   };
 
+  const defaultPagination = { page: 1, limit: 10 };
+  const userContext: CollaboratorContext = {
+    context: 'collaborator',
+    id: crypto.randomUUID(),
+    isEnabled: true,
+    permissions: [],
+    establishmentId: 'est-123' as any,
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
+
     categoryQueryMock = {
-      findCategoriesPaginated: jest.fn().mockResolvedValue(categoriesMock),
+      findCategoriesByEstablishmentIdPaginated: jest
+        .fn()
+        .mockResolvedValue(categoriesMock),
     } as unknown as jest.Mocked<CategoryQuery>;
 
-    sut = new FindCategoriesPaginatedUseCase(categoryQueryMock);
+    loggedUserServiceMock = {
+      getLoggedUser: jest.fn().mockReturnValue(userContext),
+    } as any;
+
+    sut = new FindCategoriesPaginatedUseCase(
+      categoryQueryMock,
+      loggedUserServiceMock,
+    );
   });
 
   it('should return categories when found', async () => {
-    const output = await sut.execute();
+    const output = await sut.execute({ pagination: defaultPagination });
 
     expect(output).toStrictEqual(categoriesMock);
-    expect(categoryQueryMock.findCategoriesPaginated).toHaveBeenCalledWith();
-    expect(categoryQueryMock.findCategoriesPaginated).toHaveBeenCalledTimes(1);
+    expect(
+      categoryQueryMock.findCategoriesByEstablishmentIdPaginated,
+    ).toHaveBeenCalledWith(
+      userContext.establishmentId,
+      expect.objectContaining({
+        ...defaultPagination,
+        orderBy: 'position',
+        orderDirection: 'ASC',
+      }),
+    );
+    expect(
+      categoryQueryMock.findCategoriesByEstablishmentIdPaginated,
+    ).toHaveBeenCalledTimes(1);
   });
 
   it('should return empty when categories are not found', async () => {
-    const mock = {
+    const emptyResult: FindCategoriesPaginated = {
       items: [],
       meta: {
         itemCount: 0,
@@ -57,13 +95,37 @@ describe('FindCategoriesPaginatedUseCase unit tests', () => {
         currentPage: 1,
       },
     };
-    categoryQueryMock.findCategoriesPaginated.mockResolvedValueOnce(mock);
+    categoryQueryMock.findCategoriesByEstablishmentIdPaginated.mockResolvedValueOnce(
+      emptyResult,
+    );
 
-    const output = await sut.execute();
+    const output = await sut.execute({ pagination: defaultPagination });
 
-    expect(output).toStrictEqual(mock);
+    expect(output).toStrictEqual(emptyResult);
+    expect(
+      categoryQueryMock.findCategoriesByEstablishmentIdPaginated,
+    ).toHaveBeenCalledWith(
+      userContext.establishmentId,
+      expect.objectContaining({
+        ...defaultPagination,
+        orderBy: 'position',
+        orderDirection: 'ASC',
+      }),
+    );
+    expect(
+      categoryQueryMock.findCategoriesByEstablishmentIdPaginated,
+    ).toHaveBeenCalledTimes(1);
+  });
 
-    expect(categoryQueryMock.findCategoriesPaginated).toHaveBeenCalledWith();
-    expect(categoryQueryMock.findCategoriesPaginated).toHaveBeenCalledTimes(1);
+  it('should throw UnauthorizedError when there is no logged user', async () => {
+    loggedUserServiceMock.getLoggedUser.mockReturnValueOnce(null);
+
+    await expect(
+      sut.execute({ pagination: defaultPagination }),
+    ).rejects.toThrow(new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND));
+
+    expect(
+      categoryQueryMock.findCategoriesByEstablishmentIdPaginated,
+    ).not.toHaveBeenCalled();
   });
 });

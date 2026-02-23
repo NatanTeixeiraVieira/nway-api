@@ -1,8 +1,11 @@
 import { CategoryProviders } from '@/core/product/category/application/constants/providers';
 import { CategoryOutputMapper } from '@/core/product/category/application/outputs/category.output';
+import { CategoryQuery } from '@/core/product/category/application/queries/category.query';
 import { CreateCategoryUseCase } from '@/core/product/category/application/usecases/create-category/create-category.usecase';
+import { FindCategoriesPaginatedUseCase } from '@/core/product/category/application/usecases/find-paginated/find-categories-paginated.usecase';
 import { UpdateCategoryUseCase } from '@/core/product/category/application/usecases/update-category/update-category.usecase';
 import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
+import { CategoryTypeOrmQuery } from '@/core/product/category/infra/database/typeorm/queries/category.query';
 import { CategoryTypeOrmRepository } from '@/core/product/category/infra/database/typeorm/repositories/category-typeorm.repository';
 import { CategorySchema } from '@/core/product/category/infra/database/typeorm/schemas/category.schema';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
@@ -21,6 +24,10 @@ import { CategoryController } from './controllers/category.controller';
     {
       provide: CategoryProviders.CATEGORY_REPOSITORY,
       useClass: CategoryTypeOrmRepository,
+    },
+    {
+      provide: CategoryProviders.CATEGORY_QUERY,
+      useClass: CategoryTypeOrmQuery,
     },
     {
       provide: CreateCategoryUseCase,
@@ -65,6 +72,19 @@ import { CategoryController } from './controllers/category.controller';
         Providers.LOGGED_USER_SERVICE,
         CategoryOutputMapper,
       ],
+    },
+    {
+      provide: FindCategoriesPaginatedUseCase,
+      useFactory: (
+        categoryQuery: CategoryQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindCategoriesPaginatedUseCase(
+          categoryQuery,
+          loggedUserService,
+        );
+      },
+      inject: [CategoryProviders.CATEGORY_QUERY, Providers.LOGGED_USER_SERVICE],
     },
   ],
 })
