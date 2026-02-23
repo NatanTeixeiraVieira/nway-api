@@ -75,6 +75,27 @@ describe('Category unit tests', () => {
         category,
         undefined,
       );
+      expect(mockValidate).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('deleteCategory', () => {
+    it('should delete the category with the provided command', () => {
+      const category = CategoryDataBuilder();
+
+      const deletedBy = new Id();
+
+      category.delete({ deletedBy });
+
+      expect(category.audit?.deletedBy).toBe(deletedBy);
+      expect(category.audit?.deletedAt).toBeInstanceOf(Date);
+
+      expect(mockValidatorFactoryCreate).toHaveBeenCalledTimes(2);
+      expect(mockValidate).toHaveBeenCalledWith(
+        category.notification,
+        category,
+        undefined,
+      );
       expect(mockValidate).toHaveBeenCalled();
     });
   });

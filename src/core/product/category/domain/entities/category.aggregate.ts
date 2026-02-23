@@ -32,6 +32,10 @@ type CategoryUpdateCommand = {
   updatedBy: Id;
 };
 
+type CategoryDeleteCommand = {
+  deletedBy: Id;
+};
+
 export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
   static create(props: CategoryCreateCommand) {
     return new Category({
@@ -53,6 +57,12 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
     this.props.name = props.name;
     this.props.audit!.updatedAt = new Date();
     this.props.audit!.updatedBy = props.updatedBy;
+    this.validate();
+  }
+
+  delete(props: CategoryDeleteCommand): void {
+    this.props.audit!.deletedAt = new Date();
+    this.props.audit!.deletedBy = props.deletedBy;
     this.validate();
   }
 
