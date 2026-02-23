@@ -1,7 +1,9 @@
 import { CreateCategoryUseCase } from '@/core/product/category/application/usecases/create-category/create-category.usecase';
+import { DeleteCategoryUseCase } from '@/core/product/category/application/usecases/delete-category/delete-category.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product/category/application/usecases/find-paginated/find-categories-paginated.usecase';
 import { UpdateCategoryUseCase } from '@/core/product/category/application/usecases/update-category/update-category.usecase';
 import { CategoryCreateDocResponse } from '@/core/product/category/infra/decorators/category-create-doc-response.decorator';
+import { CategoryDeleteDocResponse } from '@/core/product/category/infra/decorators/category-delete-doc-response.decorator';
 import { CategoryUpdateDocResponse } from '@/core/product/category/infra/decorators/category-update-doc-response.decorator';
 import { CreateCategoryDto } from '@/core/product/category/infra/dtos/create-category.dto';
 import { UpdateCategoryDto } from '@/core/product/category/infra/dtos/update-category.dto';
@@ -13,6 +15,7 @@ import { Controller } from '@/shared/infra/decorators/http/controller.decorator'
 import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
 import {
   Body,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -27,6 +30,7 @@ export class CategoryController {
     private readonly findCategoriesPaginatedUseCase: FindCategoriesPaginatedUseCase,
     private readonly createCategoryUseCase: CreateCategoryUseCase,
     private readonly updateCategoryUseCase: UpdateCategoryUseCase,
+    private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
   ) {}
 
   @CategoryCreateDocResponse()
@@ -34,11 +38,6 @@ export class CategoryController {
   @Get()
   async findCategoriesPaginated(
     @Query() paginationQuery: PaginationQueryDto,
-    // @Query('page', PaginationPagePipe) page: number,
-    // @Query('limit', PaginationLimitPipe) limit: number,
-    // @Query('orderBy', PaginationOrderByPipe) orderBy?: string,
-    // @Query('orderDirection', PaginationDirectionPipe)
-    // orderDirection?: PaginationOrderDirection,
   ): Promise<FindCategoriesPaginatedPresenter> {
     const output = await this.findCategoriesPaginatedUseCase.execute({
       pagination: paginationQuery,
@@ -62,7 +61,14 @@ export class CategoryController {
   async updateCategory(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateCategoryDto: UpdateCategoryDto,
-  ): Promise<undefined> {
+  ): Promise<void> {
     await this.updateCategoryUseCase.execute({ ...updateCategoryDto, id });
+  }
+
+  @CategoryDeleteDocResponse()
+  @Permission(Permissions.CATEGORY_DELETE)
+  @Delete('/:id')
+  async deleteCategory(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.deleteCategoryUseCase.execute({ id });
   }
 }

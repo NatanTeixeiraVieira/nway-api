@@ -2,6 +2,7 @@ import { CategoryProviders } from '@/core/product/category/application/constants
 import { CategoryOutputMapper } from '@/core/product/category/application/outputs/category.output';
 import { CategoryQuery } from '@/core/product/category/application/queries/category.query';
 import { CreateCategoryUseCase } from '@/core/product/category/application/usecases/create-category/create-category.usecase';
+import { DeleteCategoryUseCase } from '@/core/product/category/application/usecases/delete-category/delete-category.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product/category/application/usecases/find-paginated/find-categories-paginated.usecase';
 import { UpdateCategoryUseCase } from '@/core/product/category/application/usecases/update-category/update-category.usecase';
 import { CategoryRepository } from '@/core/product/category/domain/repositories/category.repository';
@@ -71,6 +72,25 @@ import { CategoryController } from './controllers/category.controller';
         CategoryProviders.CATEGORY_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         CategoryOutputMapper,
+      ],
+    },
+    {
+      provide: DeleteCategoryUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        categoryRepository: CategoryRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new DeleteCategoryUseCase(
+          uow,
+          categoryRepository,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CategoryProviders.CATEGORY_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {

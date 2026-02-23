@@ -62,6 +62,11 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
   async delete(aggregate: Category): Promise<void> {
     const categorySchema = CategoryTypeOrmRepositoryMapper.toSchema(aggregate);
 
+    await this.categoryRepository.update(
+      { id: categorySchema.id },
+      { deletedBy: categorySchema.deletedBy },
+    );
+
     await this.categoryRepository.softRemove(categorySchema);
   }
 
