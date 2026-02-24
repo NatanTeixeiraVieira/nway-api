@@ -9,10 +9,15 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 
 @Entity('categories')
+@Unique('uq_categories__establishment_id_position', [
+  'establishmentId',
+  'position',
+])
 @Index('idx_categories__establishment_id', ['_establishment'])
 export class CategorySchema extends Schema<CategorySchema> {
   @Column({ name: 'name', type: 'varchar', length: 150, nullable: false })

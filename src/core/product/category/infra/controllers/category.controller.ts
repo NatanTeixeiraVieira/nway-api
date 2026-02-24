@@ -1,11 +1,14 @@
 import { CreateCategoryUseCase } from '@/core/product/category/application/usecases/create-category/create-category.usecase';
 import { DeleteCategoryUseCase } from '@/core/product/category/application/usecases/delete-category/delete-category.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product/category/application/usecases/find-paginated/find-categories-paginated.usecase';
+import { ReorderCategoryUseCase } from '@/core/product/category/application/usecases/reorder-categories/reorder-categories.usecase';
 import { UpdateCategoryUseCase } from '@/core/product/category/application/usecases/update-category/update-category.usecase';
 import { CategoryCreateDocResponse } from '@/core/product/category/infra/decorators/category-create-doc-response.decorator';
 import { CategoryDeleteDocResponse } from '@/core/product/category/infra/decorators/category-delete-doc-response.decorator';
+import { CategoryReorderDocResponse } from '@/core/product/category/infra/decorators/category-reorder-doc-response.decorator';
 import { CategoryUpdateDocResponse } from '@/core/product/category/infra/decorators/category-update-doc-response.decorator';
 import { CreateCategoryDto } from '@/core/product/category/infra/dtos/create-category.dto';
+import { ReorderCategoriesDto } from '@/core/product/category/infra/dtos/reorder-categories.dto';
 import { UpdateCategoryDto } from '@/core/product/category/infra/dtos/update-category.dto';
 import { CreateCategoryPresenter } from '@/core/product/category/infra/presenters/create-category.presenter';
 import { FindCategoriesPaginatedPresenter } from '@/core/product/category/infra/presenters/find-categories-paginated.presenter';
@@ -17,6 +20,8 @@ import {
   Body,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -30,6 +35,7 @@ export class CategoryController {
     private readonly findCategoriesPaginatedUseCase: FindCategoriesPaginatedUseCase,
     private readonly createCategoryUseCase: CreateCategoryUseCase,
     private readonly updateCategoryUseCase: UpdateCategoryUseCase,
+    private readonly reorderCategoryUseCase: ReorderCategoryUseCase,
     private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
   ) {}
 
@@ -65,8 +71,18 @@ export class CategoryController {
     await this.updateCategoryUseCase.execute({ ...updateCategoryDto, id });
   }
 
+  @CategoryReorderDocResponse()
+  @Permission(Permissions.CATEGORY_REORDER)
+  @Put('/reorder')
+  async reorderCategory(
+    @Body() reorderCategoryDto: ReorderCategoriesDto,
+  ): Promise<void> {
+    await this.reorderCategoryUseCase.execute(reorderCategoryDto.categories);
+  }
+
   @CategoryDeleteDocResponse()
   @Permission(Permissions.CATEGORY_DELETE)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @Delete('/:id')
   async deleteCategory(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.deleteCategoryUseCase.execute({ id });
