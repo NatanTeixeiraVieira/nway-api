@@ -8,7 +8,7 @@ export class CreateTableCategories1771725487804 implements MigrationInterface {
       CREATE TABLE "categories" (
         "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
         "name" character varying(150) NOT NULL,
-        "position" integer NOT NULL,
+        "position" integer,
         "establishment_id" uuid NOT NULL,
         "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
         "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
@@ -19,7 +19,12 @@ export class CreateTableCategories1771725487804 implements MigrationInterface {
         CONSTRAINT "PK_24dbc6126a28ff948da33e97d3b" PRIMARY KEY ("id"),
         CONSTRAINT "uq_categories__establishment_id_position"
           UNIQUE ("establishment_id", "position")
-          DEFERRABLE INITIALLY DEFERRED
+          DEFERRABLE INITIALLY DEFERRED,
+        CONSTRAINT chk_categories_position_when_not_deleted
+          CHECK (
+            deleted_at IS NOT NULL
+            OR position IS NOT NULL
+          )
       )
     `);
 

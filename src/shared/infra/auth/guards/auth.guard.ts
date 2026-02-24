@@ -51,7 +51,13 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
     }
 
-    const payload = this.jwtService.verify<TokenPayload>(token);
+    let payload: TokenPayload;
+
+    try {
+      payload = this.jwtService.verify<TokenPayload>(token);
+    } catch (error) {
+      throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
+    }
 
     const userContext = await this.findCollaboratorById.findByEmail(
       payload.email,

@@ -29,7 +29,7 @@ export class CategoryTypeOrmRepositoryMapper {
     return new CategorySchema({
       id: aggregate.id.value,
       name: aggregate.name,
-      position: aggregate.position,
+      position: aggregate.position!, // Only is null when it's deleted
       establishmentId: aggregate.establishmentId.value,
       createdAt: aggregate.audit!.createdAt,
       updatedAt: aggregate.audit!.updatedAt,

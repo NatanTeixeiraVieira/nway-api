@@ -1,13 +1,14 @@
 import { Category } from '@/core/product/category/domain/entities/category.aggregate';
 import { ClassValidatorFields } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
-import { Min } from 'class-validator';
+import { IsOptional, Min } from 'class-validator';
 
 export class CategoryRules {
   name: string;
 
   @Min(1)
-  position: number;
+  @IsOptional()
+  position: number | null;
 
   constructor(aggregate: Category) {
     Object.assign(this, aggregate);

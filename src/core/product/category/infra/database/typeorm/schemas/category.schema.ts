@@ -23,7 +23,7 @@ export class CategorySchema extends Schema<CategorySchema> {
   @Column({ name: 'name', type: 'varchar', length: 150, nullable: false })
   name: string;
 
-  @Column({ name: 'position', type: 'int', nullable: false })
+  @Column({ name: 'position', type: 'int', nullable: true })
   position: number;
 
   @Column({ name: 'establishment_id', type: 'uuid', nullable: false })

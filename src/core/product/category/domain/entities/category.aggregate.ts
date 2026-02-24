@@ -15,7 +15,7 @@ export type CategoryAudit = {
 export type CategoryProps = {
   establishmentId: Id;
   name: string;
-  position: number;
+  position: number | null;
 };
 
 export interface Category extends CategoryProps {}
@@ -68,6 +68,7 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
   delete(props: CategoryDeleteCommand): void {
     this.props.audit!.deletedAt = new Date();
     this.props.audit!.deletedBy = props.deletedBy;
+    this.props.position = null;
     this.validate();
   }
 
