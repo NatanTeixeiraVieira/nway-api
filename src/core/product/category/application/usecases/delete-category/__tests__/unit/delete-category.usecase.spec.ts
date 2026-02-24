@@ -87,6 +87,7 @@ describe('DeleteCategoryUseCase unit tests', () => {
       );
       expect(categoryRepository.findById).toHaveBeenCalledWith(
         new Id(input.id),
+        collaborator.establishmentId,
       );
       expect(category.delete).toHaveBeenCalledWith({
         deletedBy: new Id(collaborator.id),

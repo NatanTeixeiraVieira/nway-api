@@ -41,7 +41,10 @@ export class UpdateCategoryUseCase implements UseCase<Input, CategoryOutput> {
       id,
     );
 
-    const category = await this.categoryRepository.findById(id);
+    const category = await this.categoryRepository.findById(
+      id,
+      loggedUser.establishmentId,
+    );
 
     if (!category) {
       throw new NotFoundError(CategoryErrorCodeApp.CATEGORY_NOT_FOUND);

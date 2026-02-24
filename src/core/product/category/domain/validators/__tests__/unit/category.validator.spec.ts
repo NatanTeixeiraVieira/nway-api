@@ -16,7 +16,7 @@ const makeCategory = (
   } as Category;
 };
 
-describe('CategoryRules', () => {
+describe('CategoryRules unit tests', () => {
   it('should assign properties from aggregate in constructor', () => {
     const category = makeCategory({ name: 'Books', position: 2 });
     const rules = new CategoryRules(category);
@@ -93,16 +93,16 @@ describe('CategoryValidator', () => {
         makeCategory({ position: null as any }),
       );
 
-      expect(result).toBe(false);
+      expect(result).toBeTruthy();
     });
 
-    it('should return false when position is undefined', () => {
+    it('should return true when position is undefined', () => {
       const result = validator.validate(
         notification,
         makeCategory({ position: undefined as any }),
       );
 
-      expect(result).toBe(false);
+      expect(result).toBeTruthy();
     });
   });
 

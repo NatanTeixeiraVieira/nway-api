@@ -27,7 +27,10 @@ export class ReorderCategoryUseCase implements UseCase<Input, void> {
 
     const ids = input.map(({ id }) => new Id(id));
 
-    const categories = await this.categoryRepository.findByIds(ids);
+    const categories = await this.categoryRepository.findByIds(
+      ids,
+      loggedUser.establishmentId,
+    );
 
     const reorderedCategories = CategoryService.reorder({
       items: categories.map((category) => ({

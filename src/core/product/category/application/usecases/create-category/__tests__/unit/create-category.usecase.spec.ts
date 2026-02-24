@@ -135,7 +135,7 @@ describe('CreateCategoryUseCase unit tests', () => {
       const category = CategoryDataBuilder({
         name: input.name,
         establishmentId: collaborator.establishmentId,
-        position: last.position + 1, // create with incremented position
+        position: (last.position ?? 0) + 1, // create with incremented position
       });
       jest.spyOn(Category, 'create').mockReturnValue(category);
       jest.spyOn(category, 'hasErrors').mockReturnValue(false);

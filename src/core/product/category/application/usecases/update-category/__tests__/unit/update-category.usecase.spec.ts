@@ -112,6 +112,7 @@ describe('UpdateCategoryUseCase unit tests', () => {
       );
       expect(categoryRepository.findById).toHaveBeenCalledWith(
         new Id(input.id),
+        collaborator.establishmentId,
       );
       expect(category.update).toHaveBeenCalledWith({
         name: input.name,

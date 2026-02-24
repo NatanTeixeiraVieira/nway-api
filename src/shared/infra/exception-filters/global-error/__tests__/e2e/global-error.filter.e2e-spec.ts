@@ -15,9 +15,15 @@ import request from 'supertest';
 
 @Controller('stub-global')
 class StubController {
-  @Get()
-  index() {
+  @Get('http-exception')
+  httpException() {
     throw new InternalServerErrorException('Some error occurred');
+  }
+
+  @Get('unknown')
+  unknown() {
+    // simulate an unexpected error that is *not* an HttpException
+    throw new Error('unexpected failure');
   }
 }
 
@@ -41,9 +47,20 @@ describe('GlobalErrorFilter e2e tests', () => {
     await closeTest();
   });
 
-  it('should catch a BadRequestError', () => {
+  it('should forward HttpException responses unchanged', () => {
     return request(appTest.getHttpServer())
-      .get('/stub-global')
+      .get('/stub-global/http-exception')
+      .expect(HttpStatus.INTERNAL_SERVER_ERROR)
+      .expect({
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        error: 'Internal Server Error',
+        message: 'Some error occurred',
+      });
+  });
+
+  it('should translate non-Http errors to a generic internal server error', () => {
+    return request(appTest.getHttpServer())
+      .get('/stub-global/unknown')
       .expect(HttpStatus.INTERNAL_SERVER_ERROR)
       .expect({
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,

@@ -12,6 +12,7 @@ import fg from 'fast-glob';
 import { DataSource, Repository } from 'typeorm';
 import {
   addTransactionalDataSource,
+  getDataSourceByName,
   initializeTransactionalContext,
   StorageDriver,
 } from 'typeorm-transactional';
@@ -40,9 +41,13 @@ export async function setupTestingModule<TSchemas extends readonly OrmSchema[]>(
       TypeOrmModule.forRootAsync({
         useFactory: async (env: EnvConfigService) => {
           const dataSourceOptions = buildDataSourceOptions(env);
-          const schemas = await loadSchemasByGlob(
-            (dataSourceOptions.entities ?? []) as string[],
-          );
+
+          const schemas: EntityClassOrSchema[] =
+            options.schemas && options.schemas.length > 0
+              ? (options.schemas as unknown as EntityClassOrSchema[])
+              : await loadSchemasByGlob(
+                  (dataSourceOptions.entities ?? []) as string[],
+                );
 
           await setupDatabase(dataSourceOptions as PostgresConnectionOptions);
           return {
@@ -56,9 +61,13 @@ export async function setupTestingModule<TSchemas extends readonly OrmSchema[]>(
           };
         },
         async dataSourceFactory(options) {
-          console.log('🚀 ~ setupTestingModule ~ options:', options);
           if (!options) {
             throw new Error('Invalid options passed');
+          }
+
+          const existing = getDataSourceByName('default');
+          if (existing) {
+            return existing;
           }
 
           return addTransactionalDataSource(new DataSource(options));

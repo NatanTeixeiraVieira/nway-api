@@ -34,7 +34,10 @@ export class DeleteCategoryUseCase implements UseCase<Input, void> {
 
     const id = new Id(input.id);
 
-    const category = await this.categoryRepository.findById(id);
+    const category = await this.categoryRepository.findById(
+      id,
+      loggedUser.establishmentId,
+    );
 
     if (!category) {
       throw new NotFoundError(CategoryErrorCodeApp.CATEGORY_NOT_FOUND);
