@@ -1,7 +1,9 @@
 import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
+import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { MailService } from '@/shared/application/services/mail.service';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -22,6 +24,14 @@ export class RegisterCollaboratorService {
   ) {}
 
   async register(props: RegisterCollaboratorProps): Promise<void> {
+    const collaboratorFound = await this.collaboratorRepository.findByEmail(
+      props.email,
+    );
+
+    if (collaboratorFound) {
+      throw new ConflictError(CollaboratorErrorCode.EMAIL_ALREADY_IN_USE);
+    }
+
     const adminRole = await this.findRoleService.findAdminRole();
     const verifyEmailCode =
       await this.authService.generateEmailVerificationCode();

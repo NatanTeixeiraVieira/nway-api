@@ -2,7 +2,6 @@ import { AuthTokenService } from '@/core/establishment/collaborator/application/
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
-import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
 
@@ -24,7 +23,9 @@ export class CollaboratorLoginUseCase implements UseCase<Input, Output> {
     const collaborator = await this.collaboratorRepository.findByEmail(email);
 
     if (!collaborator) {
-      throw new NotFoundError(CollaboratorErrorCode.COLLABORATOR_NOT_FOUND);
+      throw new UnauthorizedError(
+        CollaboratorErrorCode.INVALID_EMAIL_OR_PASSWORD,
+      );
     }
 
     let accessToken: string;

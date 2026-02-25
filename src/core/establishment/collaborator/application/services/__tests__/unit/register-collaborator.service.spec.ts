@@ -1,8 +1,10 @@
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
+import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { MailService } from '@/shared/application/services/mail.service';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -37,7 +39,10 @@ describe('RegisterCollaboratorService unit tests', () => {
 
     mockCollaboratorRepository = {
       create: jest.fn(),
+      findByEmail: jest.fn(),
     } as any;
+    // default to no existing collaborator
+    mockCollaboratorRepository.findByEmail.mockResolvedValue(null);
 
     mockCollaborator = {
       hasErrors: jest.fn().mockReturnValue(false),
@@ -78,6 +83,7 @@ describe('RegisterCollaboratorService unit tests', () => {
       mockAuthService.generateEmailVerificationCode.mockResolvedValueOnce(
         verifyEmailCode,
       );
+      mockCollaboratorRepository.findByEmail.mockResolvedValueOnce(null);
 
       await sut.register({
         establishmentId,
@@ -86,6 +92,9 @@ describe('RegisterCollaboratorService unit tests', () => {
         password,
       });
 
+      expect(mockCollaboratorRepository.findByEmail).toHaveBeenCalledWith(
+        email,
+      );
       expect(mockFindRoleService.findAdminRole).toHaveBeenCalledTimes(1);
       expect(
         mockAuthService.generateEmailVerificationCode,
@@ -127,6 +136,7 @@ describe('RegisterCollaboratorService unit tests', () => {
       );
       mockCollaborator.hasErrors.mockReturnValueOnce(true);
       (mockCollaborator.notification.toJSON as any).mockReturnValueOnce(errors);
+      mockCollaboratorRepository.findByEmail.mockResolvedValueOnce(null);
 
       await expect(
         sut.register({
@@ -153,11 +163,11 @@ describe('RegisterCollaboratorService unit tests', () => {
       mockAuthService.generateEmailVerificationCode.mockResolvedValueOnce(
         verifyEmailCode,
       );
+      mockCollaboratorRepository.findByEmail.mockResolvedValueOnce(null);
       mockMailService.sendMail.mockRejectedValueOnce(
         new Error('Mail service error'),
       );
 
-      // Should not throw even if mail service fails
       await expect(
         sut.register({
           establishmentId,
@@ -166,6 +176,28 @@ describe('RegisterCollaboratorService unit tests', () => {
           password,
         }),
       ).resolves.not.toThrow();
+    });
+
+    it('should throw ConflictError when email is already in use', async () => {
+      const establishmentId = new Id();
+      const email = 'exists@example.com';
+
+      // return an existing collaborator to simulate conflict
+      mockCollaboratorRepository.findByEmail.mockResolvedValueOnce({} as any);
+
+      await expect(
+        sut.register({
+          establishmentId,
+          name: 'Alice',
+          email,
+          password: 'pwd',
+        }),
+      ).rejects.toThrow(
+        new ConflictError(CollaboratorErrorCode.EMAIL_ALREADY_IN_USE),
+      );
+
+      expect(mockCollaboratorRepository.create).not.toHaveBeenCalled();
+      expect(mockAuthService.createAuthUser).not.toHaveBeenCalled();
     });
   });
 });
