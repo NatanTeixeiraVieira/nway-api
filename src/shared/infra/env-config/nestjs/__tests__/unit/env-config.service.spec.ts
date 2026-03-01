@@ -47,11 +47,11 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable APPLICATION_MAIL_USER', () => {
-    expect(sut.getApplicationMailUser()).toBe('test_mail_user');
+    expect(sut.getApplicationMailUser()).toBe('test@mail.com');
   });
 
   it('should return the variable APPLICATION_MAIL_HOST', () => {
-    expect(sut.getApplicationMailHost()).toBe('smtp.gmail.com');
+    expect(sut.getApplicationMailHost()).toBe('localhost');
   });
 
   it('should return the variable APPLICATION_MAIL_PASSWORD', () => {
@@ -59,7 +59,7 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable APPLICATION_MAIL_PORT', () => {
-    expect(sut.getApplicationMailPort()).toBe(465);
+    expect(sut.getApplicationMailPort()).toBe(1025);
   });
 
   it('should return the variable RABBITMQ_USER', () => {
@@ -103,11 +103,11 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable KEYCLOACK_URL', () => {
-    expect(sut.getAuthServiceBaseUrl()).toBe('https://keycloak-test.com');
+    expect(sut.getAuthServiceBaseUrl()).toBe('http://localhost:8080');
   });
 
   it('should return the variable KEYCLOACK_CLIENT_ID', () => {
-    expect(sut.getAuthServiceClientId()).toBe('test-client-id');
+    expect(sut.getAuthServiceClientId()).toBe('nway-web');
   });
 
   it('should return the variable JWT_PRIVATE_KEY', () => {
@@ -121,11 +121,11 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable KEYCLOACK_ADMIN_USER_LOGIN', () => {
-    expect(sut.getPlatformAdminUserLogin()).toBe('test@gmail.com');
+    expect(sut.getPlatformAdminUserLogin()).toBe('platformadmin@gmail.com');
   });
 
   it('should return the variable KEYCLOACK_ADMIN_USER_PASSWORD', () => {
-    expect(sut.getPlatformAdminUserPassword()).toBe('passwordTest');
+    expect(sut.getPlatformAdminUserPassword()).toBe('@Senha123');
   });
 
   it('should return the variable ORIGIN', () => {

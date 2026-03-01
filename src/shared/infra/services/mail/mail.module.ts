@@ -1,33 +1,16 @@
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
-import { MailerModule, MailerService } from '@nestjs-modules/mailer';
 import { Module } from '@nestjs/common';
-import { MailNestjsService } from './nestjs/mail-nestjs.service';
+import { MailNodemailerService } from './nodemailer/mail-nodemailer.service';
 
 @Module({
-  imports: [
-    MailerModule.forRootAsync({
-      useFactory: (envConfig: EnvConfigService) => ({
-        transport: {
-          host: envConfig.getApplicationMailHost(),
-          port: envConfig.getApplicationMailPort(),
-          secure: true,
-          auth: {
-            user: envConfig.getApplicationMailUser(),
-            pass: envConfig.getApplicationMailPassword(),
-          },
-        },
-      }),
-      inject: [Providers.ENV_CONFIG_SERVICE],
-    }),
-  ],
   providers: [
     {
       provide: Providers.MAIL_SERVICE,
-      useFactory: (mailerService: MailerService) => {
-        return new MailNestjsService(mailerService);
+      useFactory: (envConfigService: EnvConfigService) => {
+        return new MailNodemailerService(envConfigService);
       },
-      inject: [MailerService],
+      inject: [Providers.ENV_CONFIG_SERVICE],
     },
   ],
   exports: [Providers.MAIL_SERVICE],

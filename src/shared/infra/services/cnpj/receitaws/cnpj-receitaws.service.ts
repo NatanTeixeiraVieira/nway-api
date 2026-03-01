@@ -9,7 +9,7 @@ import {
 } from '@/shared/application/services/http.service';
 import { Regex } from '@/shared/domain/utils/regex';
 
-type CnpjResponse = {
+export type CnpjResponse = {
   abertura: string;
   situacao: string;
   tipo: string;
@@ -96,6 +96,10 @@ export class CnpjReceitawsService implements CnpjService {
     try {
       response = await this.httpService.get<CnpjResponse>(
         `${apiUrl}/${formattedCnpj}`,
+      );
+      console.log(
+        '🚀 ~ CnpjReceitawsService ~ findInfosByCnpj ~ response:',
+        response,
       );
     } catch (error) {
       return null;
