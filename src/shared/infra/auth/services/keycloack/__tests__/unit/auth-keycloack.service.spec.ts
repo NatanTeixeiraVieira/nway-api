@@ -651,4 +651,182 @@ describe('AuthKeycloackService unit tests', () => {
       );
     });
   });
+
+  describe('deleteAuthUser', () => {
+    beforeEach(() => {
+      // reinitialize mocks so we can override get/ delete as needed
+      httpService = {
+        post: jest.fn(),
+        get: jest.fn(),
+        delete: jest.fn(),
+      };
+      envConfigService = {
+        getAuthServiceBaseUrl: jest
+          .fn()
+          .mockReturnValue('http://keycloak:8080'),
+        getAuthServiceClientId: jest.fn().mockReturnValue('nway-client'),
+        getPlatformAdminUserLogin: jest.fn().mockReturnValue('admin'),
+        getPlatformAdminUserPassword: jest
+          .fn()
+          .mockReturnValue('admin-password'),
+      };
+      sut = new AuthKeycloackService(httpService, envConfigService);
+    });
+
+    it('should successfully delete an auth user', async () => {
+      const email = 'user@example.com';
+      const userId = 'user-uuid-123';
+
+      const loginResponse = {
+        data: {
+          access_token: 'admin-access-token',
+          refresh_token: 'admin-refresh-token',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      const getUserResponse = {
+        data: [{ id: userId }],
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.delete.mockResolvedValueOnce(undefined);
+
+      await sut.deleteAuthUser(email);
+
+      expect(httpService.post).toHaveBeenCalledTimes(1);
+      expect(httpService.get).toHaveBeenCalledTimes(1);
+      expect(httpService.delete).toHaveBeenCalledTimes(1);
+
+      const getCall = httpService.get.mock.calls[0];
+      expect(getCall[0]).toBe(
+        `http://keycloak:8080/admin/realms/nway/users?email=${encodeURIComponent(
+          email,
+        )}&exact=true`,
+      );
+
+      const deleteCall = httpService.delete.mock.calls[0];
+      expect(deleteCall[0]).toBe(
+        `http://keycloak:8080/admin/realms/nway/users/${userId}`,
+      );
+      expect(deleteCall[1]).toEqual({
+        headers: {
+          Authorization: 'Bearer admin-access-token',
+          'Content-Type': 'application/json',
+        },
+      });
+    });
+
+    it('should use admin credentials for login', async () => {
+      const email = 'user@example.com';
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+      const getUserResponse = { data: [{ id: 'id' }] };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.delete.mockResolvedValueOnce(undefined);
+
+      await sut.deleteAuthUser(email);
+
+      const loginCall = httpService.post.mock.calls[0];
+      const params = loginCall[1];
+      expect(params.get('username')).toBe('admin');
+      expect(params.get('password')).toBe('admin-password');
+    });
+
+    it('should throw NotFoundError when user not found', async () => {
+      const email = 'nonexistent@example.com';
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(null);
+
+      await expect(sut.deleteAuthUser(email)).rejects.toThrow(
+        new NotFoundError('USER_NOT_FOUND'),
+      );
+    });
+
+    it('should propagate errors from login', async () => {
+      const email = 'user@example.com';
+      const error = new Error('login failed');
+
+      httpService.post.mockRejectedValueOnce(error);
+
+      await expect(sut.deleteAuthUser(email)).rejects.toThrow(error);
+    });
+
+    it('should propagate errors from get user request', async () => {
+      const email = 'user@example.com';
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+      const getError = new Error('get user fail');
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockRejectedValueOnce(getError);
+
+      await expect(sut.deleteAuthUser(email)).rejects.toThrow(getError);
+    });
+
+    it('should propagate errors from delete request', async () => {
+      const email = 'user@example.com';
+      const loginResponse = {
+        data: {
+          access_token: 'admin-token',
+          refresh_token: 'admin-refresh',
+          expires_in: 300,
+          refresh_expires_in: 1800,
+          token_type: 'Bearer',
+          'not-before-policy': 0,
+          session_state: 'state',
+          scope: 'openid',
+        },
+      };
+      const getUserResponse = { data: [{ id: 'user-id' }] };
+      const deleteError = new Error('delete failed');
+
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce(getUserResponse);
+      httpService.delete.mockRejectedValueOnce(deleteError);
+
+      await expect(sut.deleteAuthUser(email)).rejects.toThrow(deleteError);
+    });
+  });
 });

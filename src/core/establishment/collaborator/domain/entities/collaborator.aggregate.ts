@@ -36,7 +36,7 @@ type CollaboratorCreateAdminCommand = {
 
 export interface Collaborator extends CollaboratorProps {}
 
-const verifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
+export const verifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
 
 export class Collaborator extends AggregateRoot<
   CollaboratorProps,

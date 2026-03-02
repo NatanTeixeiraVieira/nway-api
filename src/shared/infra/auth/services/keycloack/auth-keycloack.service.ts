@@ -168,4 +168,23 @@ export class AuthKeycloackService implements AuthService {
       userId,
     };
   }
+
+  async deleteAuthUser(email: string): Promise<void> {
+    const { accessToken } = await this.login({
+      login: this.envConfigService.getPlatformAdminUserLogin(),
+      password: this.envConfigService.getPlatformAdminUserPassword(),
+    });
+
+    const { userId } = await this.findUserByEmail(email, accessToken);
+
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const deleteUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+
+    await this.httpService.delete(deleteUrl, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
 }

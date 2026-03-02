@@ -11,6 +11,7 @@ import { RegisterEstablishmentDto } from '@/core/establishment/company/infra/dto
 import { RoleAdminName } from '@/core/establishment/role/domain/entities/role.aggregate';
 import { RoleDataBuilder } from '@/core/establishment/role/domain/testing/helpers/role-data-builder';
 import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
+import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { HttpService } from '@/shared/application/services/http.service';
@@ -42,8 +43,25 @@ describe('EstablishmentController registerEstablishment e2e tests', () => {
   let collaboratorRepository: Repository<CollaboratorSchema>;
   let planRepository: Repository<PlanSchema>;
   let httpService: HttpService;
+  let authService: AuthService;
   const fontId = new Id().value;
   const roleId = new Id().value;
+
+  async function clearData() {
+    await collaboratorRepository.deleteAll();
+    await establishmentRepository.deleteAll();
+    await cityRepository.deleteAll();
+    await stateRepository.deleteAll();
+    await fontRepository.deleteAll();
+    await roleRepository.deleteAll();
+    await planRepository.deleteAll();
+    await httpService.delete('http://localhost:8025/api/v1/messages');
+    try {
+      await authService.deleteAuthUser(body.email);
+    } catch (error) {
+      console.log('clearData ~ error:', error);
+    }
+  }
 
   beforeAll(async () => {
     const { fastifyApp, module } = await appFastifyConfigTest();
@@ -66,38 +84,10 @@ describe('EstablishmentController registerEstablishment e2e tests', () => {
       PlanSchema,
     ]);
     httpService = module.get(Providers.HTTP_SERVICE);
+    authService = module.get(Providers.AUTH_SERVICE);
   });
 
   beforeEach(async () => {
-    const stateId = '550e8400-e29b-41d4-a716-446655440001';
-    const state = await stateRepository.save({
-      id: stateId,
-      name: 'Alagoas',
-      uf: 'AL',
-    });
-    const cities = [
-      {
-        id: '6189fa26-082c-48e6-bf05-05e80b8ee7d9',
-        name: 'Maceió',
-        state: state,
-      },
-      {
-        id: 'af736261-eca5-41f3-98a4-a02a4331094d',
-        name: 'Acre',
-        state: state,
-      },
-    ];
-
-    await Promise.all([
-      ...cities.map((city) => cityRepository.save(city)),
-      fontRepository.save({ id: fontId, name: 'Inter' }),
-      roleRepository.save({
-        ...RoleDataBuilder({ name: RoleAdminName }).toJSON(),
-        id: roleId,
-      }),
-      planRepository.save(PlanSchemaDataBuilder()),
-    ]);
-
     body = {
       postalCode: '57046018',
       neighborhood: faker.location.streetAddress().slice(0, 80),
@@ -126,20 +116,41 @@ describe('EstablishmentController registerEstablishment e2e tests', () => {
       email: faker.internet.email().slice(0, 255).toLowerCase(),
       password: faker.internet.password({ length: 12 }),
     };
-  });
 
-  afterEach(async () => {
-    await collaboratorRepository.deleteAll();
-    await establishmentRepository.deleteAll();
-    await cityRepository.deleteAll();
-    await stateRepository.deleteAll();
-    await fontRepository.deleteAll();
-    await roleRepository.deleteAll();
-    await planRepository.deleteAll();
-    await httpService.delete('http://localhost:8025/api/v1/messages');
+    await clearData();
+
+    const stateId = '550e8400-e29b-41d4-a716-446655440001';
+    const state = await stateRepository.save({
+      id: stateId,
+      name: 'Alagoas',
+      uf: 'AL',
+    });
+    const cities = [
+      {
+        id: '6189fa26-082c-48e6-bf05-05e80b8ee7d9',
+        name: 'Maceió',
+        state: state,
+      },
+      {
+        id: 'af736261-eca5-41f3-98a4-a02a4331094d',
+        name: 'Acre',
+        state: state,
+      },
+    ];
+
+    await Promise.all([
+      ...cities.map((city) => cityRepository.save(city)),
+      fontRepository.save({ id: fontId, name: 'Inter' }),
+      roleRepository.save({
+        ...RoleDataBuilder({ name: RoleAdminName }).toJSON(),
+        id: roleId,
+      }),
+      planRepository.save(PlanSchemaDataBuilder()),
+    ]);
   });
 
   afterAll(async () => {
+    await clearData();
     await app.close();
   });
 

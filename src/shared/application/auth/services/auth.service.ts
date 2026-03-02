@@ -27,4 +27,5 @@ export interface AuthService {
   generateEmailVerificationCode(): Promise<string>;
   checkEmail(email: string): Promise<void>;
   login(params: AuthLoginParams): Promise<AuthLoginResponse>;
+  deleteAuthUser(email: string): Promise<void>;
 }
