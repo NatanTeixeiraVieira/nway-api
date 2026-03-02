@@ -654,7 +654,6 @@ describe('AuthKeycloackService unit tests', () => {
 
   describe('deleteAuthUser', () => {
     beforeEach(() => {
-      // reinitialize mocks so we can override get/ delete as needed
       httpService = {
         post: jest.fn(),
         get: jest.fn(),
