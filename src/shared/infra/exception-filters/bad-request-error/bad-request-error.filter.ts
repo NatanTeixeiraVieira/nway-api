@@ -10,7 +10,6 @@ import { FastifyReply } from 'fastify';
 @Catch(BadRequestError)
 export class BadRequestErrorFilter implements ExceptionFilter {
   catch(exception: BadRequestError, host: ArgumentsHost) {
-    console.log('BadRequestErrorFilter');
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<FastifyReply>();
 

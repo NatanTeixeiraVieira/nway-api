@@ -292,9 +292,11 @@ describe('EstablishmentController registerEstablishment e2e tests', () => {
 
       const response = await request(app.getHttpServer())
         .post(getBaseUrlTest('establishment', `register`))
-        .send(body)
-        .expect(409);
+        .send(body);
+      // .expect(409);
 
+      console.log('🚀 ~ response.body:', response.body);
+      expect(response.status).toBe(409);
       expect(response.body.message).toBe(
         EstablishmentErrorCodeApp.SLUG_ALREADY_EXISTS,
       );

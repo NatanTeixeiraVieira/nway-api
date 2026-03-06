@@ -15,29 +15,29 @@ import { PostalCode } from '@/shared/domain/vos/postal-code.vo';
 export function EstablishmentDataBuilder(
   props?: Partial<Omit<Establishment, 'id'> & { id: string }>,
 ): Establishment {
-  const responsible = new Responsible({
+  const responsible = Responsible.ensure({
     name: 'John Doe',
-    cpf: new Cpf('12345678909'),
-    phoneNumber: new PhoneNumber('5511987654321'),
+    cpf: Cpf.ensure('12345678909'),
+    phoneNumber: PhoneNumber.ensure('5511987654321'),
   });
 
-  const address = new Address({
-    postalCode: new PostalCode('01310100'),
+  const address = Address.ensure({
+    postalCode: PostalCode.ensure('01310100'),
     neighborhood: 'Centro',
     street: 'Avenida Paulista',
     streetNumber: '1000',
-    cityId: new Id(),
+    cityId: Id.ensure(),
   });
 
-  const coordinates = new Coordinates({
+  const coordinates = Coordinates.ensure({
     latitude: -23.5505,
     longitude: -46.6333,
   });
 
-  const cnpj = new Cnpj('11222333000181');
-  const phoneNumber = new PhoneNumber('5511987654321');
-  const slug = new Slug('my-establishment');
-  const planId = new Id();
+  const cnpj = Cnpj.ensure('11222333000181');
+  const phoneNumber = PhoneNumber.ensure('5511987654321');
+  const slug = Slug.ensure('my-establishment');
+  const planId = Id.ensure();
   const theme = ThemeDataBuilder();
 
   return new Establishment({
@@ -67,15 +67,15 @@ export function EstablishmentDataBuilder(
 }
 
 export function ThemeDataBuilder(props?: Partial<Theme>): Theme {
-  return new Theme({
-    primaryColor: new Color('#3B82F6'),
-    secondaryColor: new Color('#F1F5F9'),
-    accentColor: new Color('#E0EAFF'),
-    backgroundColor: new Color('#FAFAFA'),
-    surfaceColor: new Color('#FFFFFF'),
-    textPrimaryColor: new Color('#1E293B'),
-    textSecondaryColor: new Color('#64748B'),
-    font: new Font({
+  return Theme.ensure({
+    primaryColor: Color.ensure('#3B82F6'),
+    secondaryColor: Color.ensure('#F1F5F9'),
+    accentColor: Color.ensure('#E0EAFF'),
+    backgroundColor: Color.ensure('#FAFAFA'),
+    surfaceColor: Color.ensure('#FFFFFF'),
+    textPrimaryColor: Color.ensure('#1E293B'),
+    textSecondaryColor: Color.ensure('#64748B'),
+    font: Font.ensure({
       name: 'Inter',
       size: 16,
     }),

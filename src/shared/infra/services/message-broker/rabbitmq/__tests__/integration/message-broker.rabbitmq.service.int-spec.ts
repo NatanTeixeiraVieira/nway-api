@@ -44,7 +44,7 @@ describe('MessageBrokerRabbitMQService integration tests', () => {
 
   describe('publish', () => {
     it('should publish the event to the channel', async () => {
-      const event = new TestEvent(new Id());
+      const event = new TestEvent(Id.ensure());
       await sut.publishEvent(event);
 
       const message: any = await new Promise((resolve) => {

@@ -69,8 +69,8 @@ export abstract class ValueObject implements Notifiable {
   ): T {
     const instance = new this(...args);
 
-    if (instance._notification.hasErrors()) {
-      throw new EntityValidationError(instance._notification.toJSON());
+    if (instance.notification.hasErrors()) {
+      throw new EntityValidationError(instance.notification.toJSON());
     }
 
     return instance;

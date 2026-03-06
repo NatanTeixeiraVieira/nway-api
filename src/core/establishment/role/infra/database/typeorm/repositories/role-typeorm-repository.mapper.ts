@@ -11,20 +11,20 @@ export class RoleTypeOrmRepositoryMapper {
       name: roleSchema.name,
       description: roleSchema.description,
       establishmentId: roleSchema.establishment?.id
-        ? new Id(roleSchema.establishment.id)
+        ? Id.ensure(roleSchema.establishment.id)
         : null,
       audit: {
         createdAt: roleSchema.createdAt,
         updatedAt: roleSchema.updatedAt,
         deletedAt: roleSchema.deletedAt,
         createdBy: roleSchema.createdBy?.id
-          ? new Id(roleSchema.createdBy.id)
+          ? Id.ensure(roleSchema.createdBy.id)
           : null,
         updatedBy: roleSchema.updatedBy?.id
-          ? new Id(roleSchema.updatedBy.id)
+          ? Id.ensure(roleSchema.updatedBy.id)
           : null,
         deletedBy: roleSchema.deletedBy?.id
-          ? new Id(roleSchema.deletedBy.id)
+          ? Id.ensure(roleSchema.deletedBy.id)
           : null,
       },
     });

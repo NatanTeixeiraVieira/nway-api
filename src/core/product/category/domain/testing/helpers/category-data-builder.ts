@@ -5,7 +5,7 @@ import { faker } from '@faker-js/faker';
 export function CategoryDataBuilder(
   props?: Partial<Omit<Category, 'id'> & { id: string }>,
 ): Category {
-  const establishmentId = new Id();
+  const establishmentId = Id.ensure();
 
   return new Category({
     establishmentId,
@@ -15,8 +15,8 @@ export function CategoryDataBuilder(
       createdAt: props?.audit?.createdAt ?? faker.date.past(),
       updatedAt: props?.audit?.updatedAt ?? faker.date.recent(),
       deletedAt: props?.audit?.deletedAt ?? null,
-      createdBy: props?.audit?.createdBy ?? new Id(),
-      updatedBy: props?.audit?.updatedBy ?? new Id(),
+      createdBy: props?.audit?.createdBy ?? Id.ensure(),
+      updatedBy: props?.audit?.updatedBy ?? Id.ensure(),
       deletedBy: props?.audit?.deletedBy ?? null,
     },
     ...props,

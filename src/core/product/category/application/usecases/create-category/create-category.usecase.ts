@@ -55,7 +55,7 @@ export class CreateCategoryUseCase implements UseCase<Input, CategoryOutput> {
     const category = Category.create({
       name: input.name,
       establishmentId: loggedUser.establishmentId,
-      createdBy: new Id(loggedUser.id),
+      createdBy: Id.ensure(loggedUser.id),
       lastPosition: lastCategory?.position ?? null,
     });
 

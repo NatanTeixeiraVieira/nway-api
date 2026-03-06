@@ -97,10 +97,6 @@ export class CnpjReceitawsService implements CnpjService {
       response = await this.httpService.get<CnpjResponse>(
         `${apiUrl}/${formattedCnpj}`,
       );
-      console.log(
-        '🚀 ~ CnpjReceitawsService ~ findInfosByCnpj ~ response:',
-        response,
-      );
     } catch (error) {
       return null;
     }

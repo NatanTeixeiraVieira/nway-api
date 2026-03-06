@@ -9,14 +9,14 @@ export class CategoryTypeOrmRepositoryMapper {
       id: schema.id,
       name: schema.name,
       position: schema.position,
-      establishmentId: new Id(schema.establishmentId),
+      establishmentId: Id.ensure(schema.establishmentId),
       audit: {
         createdAt: schema.createdAt,
         updatedAt: schema.updatedAt,
         deletedAt: schema.deletedAt,
-        createdBy: schema.createdBy?.id ? new Id(schema.createdBy.id) : null,
-        updatedBy: schema.updatedBy?.id ? new Id(schema.updatedBy.id) : null,
-        deletedBy: schema.deletedBy?.id ? new Id(schema.deletedBy.id) : null,
+        createdBy: schema.createdBy?.id ? Id.ensure(schema.createdBy.id) : null,
+        updatedBy: schema.updatedBy?.id ? Id.ensure(schema.updatedBy.id) : null,
+        deletedBy: schema.deletedBy?.id ? Id.ensure(schema.deletedBy.id) : null,
       },
     });
   }

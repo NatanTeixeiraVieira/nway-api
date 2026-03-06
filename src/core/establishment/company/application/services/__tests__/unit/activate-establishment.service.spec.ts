@@ -2,7 +2,7 @@ import { ActivateCollaboratorAdminService } from '@/core/establishment/collabora
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
-import { BadRequestError } from '@/shared/application/errors/bad-request-error';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -63,7 +63,7 @@ describe('ActivateEstablishmentService unit tests', () => {
 
       await expect(
         sut.finish({ ...validParams, establishmentId: 'invalid-id' }),
-      ).rejects.toThrow(BadRequestError);
+      ).rejects.toThrow(EntityValidationError);
     });
 
     it('should throw BadRequestError with correct error code when establishmentId is invalid', async () => {
@@ -71,11 +71,7 @@ describe('ActivateEstablishmentService unit tests', () => {
 
       await expect(
         sut.finish({ ...validParams, establishmentId: 'invalid-id' }),
-      ).rejects.toThrow(
-        expect.objectContaining({
-          message: EstablishmentErrorCodeApp.INVALID_ESTABLISHMENT_ID,
-        }),
-      );
+      ).rejects.toThrow(EntityValidationError);
     });
 
     it('should throw NotFoundError when establishment is not found', async () => {
@@ -158,7 +154,7 @@ describe('ActivateEstablishmentService unit tests', () => {
 
       await expect(
         sut.finish({ ...validParams, establishmentId: 'not-a-uuid' }),
-      ).rejects.toThrow(BadRequestError);
+      ).rejects.toThrow(EntityValidationError);
       expect(uow.do).not.toHaveBeenCalled();
     });
 

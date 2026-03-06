@@ -26,7 +26,7 @@ export class CityTypeOrmQuery implements CityQuery {
     return new City({
       id: schema.id,
       name: schema.name,
-      stateId: new Id(schema.state.id),
+      stateId: Id.ensure(schema.state.id),
     });
   }
 

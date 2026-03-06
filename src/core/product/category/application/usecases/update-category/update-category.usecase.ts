@@ -33,7 +33,7 @@ export class UpdateCategoryUseCase implements UseCase<Input, CategoryOutput> {
   async execute(input: Input): Promise<CategoryOutput> {
     const loggedUser = this.getLoggedUser();
 
-    const id = new Id(input.id);
+    const id = Id.ensure(input.id);
 
     await this.validateCategoryExists(
       input.name,
@@ -50,7 +50,7 @@ export class UpdateCategoryUseCase implements UseCase<Input, CategoryOutput> {
       throw new NotFoundError(CategoryErrorCodeApp.CATEGORY_NOT_FOUND);
     }
 
-    category.update({ name: input.name, updatedBy: new Id(loggedUser.id) });
+    category.update({ name: input.name, updatedBy: Id.ensure(loggedUser.id) });
 
     if (category.hasErrors()) {
       throw new EntityValidationError(category.notification.toJSON());

@@ -16,7 +16,7 @@ export class EstablishmentTypeOrmRepositoryMapper {
     const postalCode = EstablishmentFactory.createPostalCode(schema.postalCode);
 
     const address = EstablishmentFactory.createAddress({
-      cityId: new Id(schema.city.id),
+      cityId: Id.ensure(schema.city.id),
       neighborhood: schema.neighborhood,
       postalCode,
       street: schema.street,
@@ -62,7 +62,7 @@ export class EstablishmentTypeOrmRepositoryMapper {
       name: schema.name,
       nextDueDate: schema.nextDueDate,
       payer,
-      planId: new Id(schema.plan.id),
+      planId: Id.ensure(schema.plan.id),
       responsible,
       showRelatedProducts: schema.showRelatedProducts ?? false,
       slug,
@@ -128,13 +128,13 @@ export class EstablishmentTypeOrmRepositoryMapper {
     if (!themeSchema) return EstablishmentFactory.createTheme();
 
     return EstablishmentFactory.createTheme({
-      primaryColor: new Color(themeSchema.primaryColor),
-      secondaryColor: new Color(themeSchema.secondaryColor),
-      accentColor: new Color(themeSchema.accentColor),
-      backgroundColor: new Color(themeSchema.backgroundColor),
-      surfaceColor: new Color(themeSchema.surfaceColor),
-      textPrimaryColor: new Color(themeSchema.textPrimaryColor),
-      textSecondaryColor: new Color(themeSchema.textSecondaryColor),
+      primaryColor: Color.ensure(themeSchema.primaryColor),
+      secondaryColor: Color.ensure(themeSchema.secondaryColor),
+      accentColor: Color.ensure(themeSchema.accentColor),
+      backgroundColor: Color.ensure(themeSchema.backgroundColor),
+      surfaceColor: Color.ensure(themeSchema.surfaceColor),
+      textPrimaryColor: Color.ensure(themeSchema.textPrimaryColor),
+      textSecondaryColor: Color.ensure(themeSchema.textSecondaryColor),
       font: {
         size: themeSchema.baseFontSize,
         name: themeSchema.font.name,
@@ -171,9 +171,9 @@ export class EstablishmentTypeOrmRepositoryMapper {
       return null;
     }
 
-    return new Payer({
+    return Payer.ensure({
       name: schema.payerName,
-      email: new Email(schema.payerEmail),
+      email: Email.ensure(schema.payerEmail),
     });
   }
 }

@@ -4,7 +4,6 @@ import { EstablishmentRegisterWebhookUseCase } from '@/core/billing/application/
 import { InitEstablishmentRegisterCheckoutUseCase } from '@/core/billing/application/usecases/init-establishment-register-checkout/init-establishment-register-checkout.usecase';
 import { BillingRepository } from '@/core/billing/domain/repositories/billing.repository';
 import { BillingTypeOrmRepository } from '@/core/billing/infra/database/typeorm/repositories/billing-typeorm.repository';
-import { EstablishmentSchema } from '@/core/billing/infra/database/typeorm/schemas/establishment.schema';
 import { EstablishmentPaymentCompletedEstablishmentBCService } from '@/core/billing/infra/services/establishment-payment-completed/establishment-bc/establishment-payment-completed-establishment-bc.service';
 import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
 import { Providers } from '@/shared/application/constants/providers';
@@ -12,15 +11,10 @@ import { EnvConfigService } from '@/shared/application/env-config/env-config.ser
 import { PaymentService } from '@/shared/application/services/payment.service';
 import { PaymentModule } from '@/shared/infra/services/payment/payment.module';
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { BillingController } from './controllers/billing.controller';
 
 @Module({
-  imports: [
-    PaymentModule,
-    EstablishmentModule,
-    TypeOrmModule.forFeature([EstablishmentSchema]),
-  ],
+  imports: [PaymentModule, EstablishmentModule],
   controllers: [BillingController],
   providers: [
     EstablishmentPaymentCompletedEstablishmentBCService,

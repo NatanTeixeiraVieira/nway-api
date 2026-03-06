@@ -6,12 +6,12 @@ import { faker } from '@faker-js/faker';
 export function CategorySchemaDataBuilder(
   props?: Partial<CategorySchema>,
 ): CategorySchema {
-  const establishmentId = new Id().value;
-  const createdById = new Id().value;
-  const updatedById = new Id().value;
+  const establishmentId = Id.ensure().value;
+  const createdById = Id.ensure().value;
+  const updatedById = Id.ensure().value;
 
   return new CategorySchema({
-    id: new Id().value,
+    id: Id.ensure().value,
     name: props?.name ?? faker.commerce.department().slice(0, 150),
     position: props?.position ?? faker.number.int({ min: 1, max: 100 }),
     establishmentId: props?.establishmentId ?? establishmentId,

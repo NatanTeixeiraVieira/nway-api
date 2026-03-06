@@ -1,6 +1,7 @@
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
+import { Id } from '@/shared/domain/vos/id.vo';
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
 import { StateSchema } from '@/shared/infra/database/typeorm/schemas/state.schema';
@@ -9,7 +10,7 @@ export function EstablishmentSchemaDataBuilder(
   props?: Partial<EstablishmentSchema>,
 ): EstablishmentSchema {
   const defaults = {
-    id: 'establishment-123',
+    id: Id.ensure().value,
     name: 'Test Establishment',
     responsibleName: 'John Responsible',
     responsibleCpf: '12345678900',
@@ -63,7 +64,7 @@ export function EstablishmentSchemaDataBuilder(
     }),
     logoImagePath: '/path/to/logo.png',
     plan: new PlanSchema({
-      id: 'plan-123',
+      id: Id.ensure().value,
       description: 'description test',
       // externalId: crypto.randomUUID().toString(),
       name: 'name test',

@@ -25,7 +25,7 @@ export class ReorderCategoryUseCase implements UseCase<Input, void> {
       Contexts.COLLABORATOR,
     );
 
-    const ids = input.map(({ id }) => new Id(id));
+    const ids = input.map(({ id }) => Id.ensure(id));
 
     const categories = await this.categoryRepository.findByIds(
       ids,
@@ -38,7 +38,7 @@ export class ReorderCategoryUseCase implements UseCase<Input, void> {
         position:
           input.find(({ id }) => id === category.id.value)?.position ?? 0,
       })),
-      updatedBy: new Id(loggedUser.id),
+      updatedBy: Id.ensure(loggedUser.id),
     });
 
     await this.uow.do(async () => {

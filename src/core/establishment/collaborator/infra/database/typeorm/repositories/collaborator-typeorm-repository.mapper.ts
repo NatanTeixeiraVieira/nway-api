@@ -11,27 +11,27 @@ export class CollaboratorTypeOrmRepositoryMapper {
       id: collaboratorSchema.id,
       name: collaboratorSchema.name,
       active: collaboratorSchema.active,
-      email: new Email(collaboratorSchema.email),
+      email: Email.ensure(collaboratorSchema.email),
       emailVerified: collaboratorSchema.emailVerified,
       verifyEmailCode: collaboratorSchema.verifyEmailCode,
       verifyEmailCodeCreatedAt: collaboratorSchema.verifyEmailCodeCreatedAt,
 
       forgotPasswordEmailVerificationToken:
         collaboratorSchema.forgotPasswordEmailVerificationToken,
-      roleId: new Id(collaboratorSchema.role.id),
-      establishmentId: new Id(collaboratorSchema.establishment.id),
+      roleId: Id.ensure(collaboratorSchema.role.id),
+      establishmentId: Id.ensure(collaboratorSchema.establishment.id),
       audit: {
         createdAt: collaboratorSchema.createdAt,
         updatedAt: collaboratorSchema.updatedAt,
         deletedAt: collaboratorSchema.deletedAt,
         createdBy: collaboratorSchema.createdBy
-          ? new Id(collaboratorSchema.createdBy.id)
+          ? Id.ensure(collaboratorSchema.createdBy.id)
           : null,
         updatedBy: collaboratorSchema.updatedBy
-          ? new Id(collaboratorSchema.updatedBy.id)
+          ? Id.ensure(collaboratorSchema.updatedBy.id)
           : null,
         deletedBy: collaboratorSchema.deletedBy
-          ? new Id(collaboratorSchema.deletedBy.id)
+          ? Id.ensure(collaboratorSchema.deletedBy.id)
           : null,
       },
     });

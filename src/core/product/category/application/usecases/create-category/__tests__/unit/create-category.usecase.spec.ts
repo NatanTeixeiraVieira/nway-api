@@ -20,11 +20,11 @@ describe('CreateCategoryUseCase unit tests', () => {
   let categoryOutputMapper: { toOutput: jest.Mock };
 
   const makeCollaborator = (): CollaboratorContext => ({
-    id: 'user-id',
+    id: Id.ensure().value,
     isEnabled: true,
     permissions: [],
     context: 'collaborator',
-    establishmentId: new Id('estab-id'),
+    establishmentId: new Id(),
   });
 
   const createInput = () => ({
@@ -51,7 +51,10 @@ describe('CreateCategoryUseCase unit tests', () => {
     } as unknown as jest.Mocked<CategoryRepository>;
 
     loggedUserService = {
-      getLoggedUser: jest.fn(),
+      getLoggedUser: jest.fn().mockReturnValue({
+        establishmentId: Id.ensure().value,
+        id: Id.ensure().value,
+      }),
       setLoggedUser: jest.fn(),
     } as unknown as jest.Mocked<LoggedUserService>;
 

@@ -30,7 +30,7 @@ export class InitEstablishmentRegisterCheckoutUseCase implements UseCase<
   }: Input): Promise<InitEstablishmentRegisterCheckoutOutput> {
     const isEstablishmentActive =
       await this.billingRepository.establishmentActiveById(
-        new Id(establishmentId),
+        Id.ensure(establishmentId),
       );
 
     if (!isEstablishmentActive) {

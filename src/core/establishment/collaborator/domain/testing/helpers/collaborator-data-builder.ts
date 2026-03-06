@@ -5,8 +5,8 @@ import { Id } from '@/shared/domain/vos/id.vo';
 export function CollaboratorDataBuilder(
   props?: Partial<Omit<Collaborator, 'id'> & { id: string }>,
 ): Collaborator {
-  const establishmentId = new Id();
-  const roleId = new Id();
+  const establishmentId = Id.ensure();
+  const roleId = Id.ensure();
   const email = new Email('collaborator@example.com');
 
   return new Collaborator({
@@ -23,8 +23,8 @@ export function CollaboratorDataBuilder(
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
-      createdBy: new Id(),
-      updatedBy: new Id(),
+      createdBy: Id.ensure(),
+      updatedBy: Id.ensure(),
       deletedBy: null,
     },
     ...props,

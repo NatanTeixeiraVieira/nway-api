@@ -32,7 +32,7 @@ export class DeleteCategoryUseCase implements UseCase<Input, void> {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }
 
-    const id = new Id(input.id);
+    const id = Id.ensure(input.id);
 
     const category = await this.categoryRepository.findById(
       id,
@@ -43,7 +43,7 @@ export class DeleteCategoryUseCase implements UseCase<Input, void> {
       throw new NotFoundError(CategoryErrorCodeApp.CATEGORY_NOT_FOUND);
     }
 
-    category.delete({ deletedBy: new Id(loggedUser.id) });
+    category.delete({ deletedBy: Id.ensure(loggedUser.id) });
 
     if (category.hasErrors()) {
       throw new EntityValidationError(category.notification.toJSON());
