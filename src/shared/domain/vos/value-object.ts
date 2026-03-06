@@ -1,3 +1,4 @@
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import {
   Notifiable,
   Notification,
@@ -59,5 +60,19 @@ export abstract class ValueObject implements Notifiable {
 
   get notification() {
     return this._notification;
+  }
+
+  // TODO Add unit tests
+  static ensure<T extends ValueObject>(
+    this: new (...args: any[]) => T,
+    ...args: ConstructorParameters<new (...args: any[]) => T>
+  ): T {
+    const instance = new this(...args);
+
+    if (instance._notification.hasErrors()) {
+      throw new EntityValidationError(instance._notification.toJSON());
+    }
+
+    return instance;
   }
 }
