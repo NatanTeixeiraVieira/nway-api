@@ -1,0 +1,90 @@
+import { CreateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/create-category/create-category.usecase';
+import { DeleteCategoryUseCase } from '@/core/product-catalog/category/application/usecases/delete-category/delete-category.usecase';
+import { FindCategoriesPaginatedUseCase } from '@/core/product-catalog/category/application/usecases/find-paginated/find-categories-paginated.usecase';
+import { ReorderCategoryUseCase } from '@/core/product-catalog/category/application/usecases/reorder-categories/reorder-categories.usecase';
+import { UpdateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/update-category/update-category.usecase';
+import { CategoryCreateDocResponse } from '@/core/product-catalog/category/infra/decorators/category-create-doc-response.decorator';
+import { CategoryDeleteDocResponse } from '@/core/product-catalog/category/infra/decorators/category-delete-doc-response.decorator';
+import { CategoryReorderDocResponse } from '@/core/product-catalog/category/infra/decorators/category-reorder-doc-response.decorator';
+import { CategoryUpdateDocResponse } from '@/core/product-catalog/category/infra/decorators/category-update-doc-response.decorator';
+import { CreateCategoryDto } from '@/core/product-catalog/category/infra/dtos/create-category.dto';
+import { ReorderCategoriesDto } from '@/core/product-catalog/category/infra/dtos/reorder-categories.dto';
+import { UpdateCategoryDto } from '@/core/product-catalog/category/infra/dtos/update-category.dto';
+import { CreateCategoryPresenter } from '@/core/product-catalog/category/infra/presenters/create-category.presenter';
+import { FindCategoriesPaginatedPresenter } from '@/core/product-catalog/category/infra/presenters/find-categories-paginated.presenter';
+import { Permissions } from '@/shared/domain/auth/permissions/permissions';
+import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
+import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
+import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
+import {
+  Body,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
+
+@Controller('category')
+export class CategoryController {
+  constructor(
+    private readonly findCategoriesPaginatedUseCase: FindCategoriesPaginatedUseCase,
+    private readonly createCategoryUseCase: CreateCategoryUseCase,
+    private readonly updateCategoryUseCase: UpdateCategoryUseCase,
+    private readonly reorderCategoryUseCase: ReorderCategoryUseCase,
+    private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
+  ) {}
+
+  @CategoryCreateDocResponse()
+  @Permission(Permissions.CATEGORY_FIND_ALL_PAGINATED)
+  @Get()
+  async findCategoriesPaginated(
+    @Query() paginationQuery: PaginationQueryDto,
+  ): Promise<FindCategoriesPaginatedPresenter> {
+    const output = await this.findCategoriesPaginatedUseCase.execute({
+      pagination: paginationQuery,
+    });
+    return new FindCategoriesPaginatedPresenter(output);
+  }
+
+  @CategoryCreateDocResponse()
+  @Permission(Permissions.CATEGORY_CREATE)
+  @Post()
+  async createCategory(
+    @Body() createCategoryDto: CreateCategoryDto,
+  ): Promise<CreateCategoryPresenter> {
+    const output = await this.createCategoryUseCase.execute(createCategoryDto);
+    return new CreateCategoryPresenter(output);
+  }
+
+  @CategoryUpdateDocResponse()
+  @Permission(Permissions.CATEGORY_UPDATE)
+  @Put('/:id')
+  async updateCategory(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateCategoryDto: UpdateCategoryDto,
+  ): Promise<void> {
+    await this.updateCategoryUseCase.execute({ ...updateCategoryDto, id });
+  }
+
+  @CategoryReorderDocResponse()
+  @Permission(Permissions.CATEGORY_REORDER)
+  @Put('/reorder')
+  async reorderCategory(
+    @Body() reorderCategoryDto: ReorderCategoriesDto,
+  ): Promise<void> {
+    await this.reorderCategoryUseCase.execute(reorderCategoryDto.categories);
+  }
+
+  @CategoryDeleteDocResponse()
+  @Permission(Permissions.CATEGORY_DELETE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete('/:id')
+  async deleteCategory(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.deleteCategoryUseCase.execute({ id });
+  }
+}
