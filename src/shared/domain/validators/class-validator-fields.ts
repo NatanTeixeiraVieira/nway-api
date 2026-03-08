@@ -17,7 +17,7 @@ export abstract class ClassValidatorFields implements ValidatorFields {
         });
       }
     }
-    return !errors.length;
+    return !errors.length && !notification.hasErrors();
   }
 }
 

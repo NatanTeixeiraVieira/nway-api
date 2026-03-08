@@ -1,0 +1,81 @@
+import { ProductErrorCode } from '@/core/product/product/domain/errors/code/product-error-code';
+import { InvalidProductImageError } from '@/core/product/product/domain/errors/invalid-product-image-error';
+import { ValueObject } from '@/shared/domain/vos/value-object';
+import path from 'path';
+
+type ProductImageProps = {
+  path: string;
+  position: number;
+};
+
+const ALLOWED_EXTENSIONS = ['PNG', 'JPG', 'JPEG', 'SVG'];
+const ALLOWED_MIME_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/svg+xml',
+];
+
+export const PRODUCT_IMAGE_MAX_SIZE = 5 * 1024 * 1024;
+
+export class ProductImage extends ValueObject {
+  readonly path: string;
+  readonly position: number;
+
+  constructor(props: ProductImageProps) {
+    super();
+    Object.assign(this, props);
+    this.validate();
+  }
+
+  private validate() {
+    if (this.position <= 0) {
+      this.notification.addError(
+        ProductErrorCode.INVALID_POSITION,
+        'productImage',
+      );
+    }
+
+    if (!this.path) {
+      this.notification.addError(
+        ProductErrorCode.INVALID_IMAGE_PATH,
+        'productImage',
+      );
+      return;
+    }
+
+    const extensions = ALLOWED_EXTENSIONS.join('|');
+
+    const regex = new RegExp(
+      `^(\\/?[\\w.-]+(?:\\/[\\w.-]+)*)\\.(${extensions})$`,
+      'i',
+    );
+
+    if (!regex.test(this.path)) {
+      this.notification.addError(
+        ProductErrorCode.INVALID_IMAGE_PATH,
+        'productImage',
+      );
+    }
+
+    const baseDir = path.resolve('/uploads/products');
+    const resolved = path.resolve(this.path);
+
+    if (!resolved.startsWith(baseDir + path.sep)) {
+      this.notification.addError(
+        ProductErrorCode.INVALID_IMAGE_PATH,
+        'productImage',
+      );
+    }
+  }
+
+  static validateFile(file: File) {
+    if (!ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
+      throw new InvalidProductImageError(ProductErrorCode.INVALID_IMAGE_TYPE);
+    }
+
+    if (file.size > PRODUCT_IMAGE_MAX_SIZE) {
+      throw new InvalidProductImageError(ProductErrorCode.INVALID_IMAGE_SIZE);
+    }
+  }
+}

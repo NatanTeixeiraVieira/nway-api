@@ -1,0 +1,103 @@
+import { Product } from '@/core/product/product/domain/entities/product.aggregate';
+import { ProductImage } from '@/core/product/product/domain/vos/image.vo';
+import { Id } from '@/shared/domain/vos/id.vo';
+
+describe('Product unit tests', () => {
+  describe('create', () => {
+    it('should create a valid product', () => {
+      const establishmentId = new Id();
+      const createdBy = new Id();
+      const product = Product.create({
+        establishmentId,
+        name: 'Test Product',
+        price: 29.99,
+        description: 'A test product',
+        active: true,
+        canBeReviewed: true,
+        images: [],
+        promotion: null,
+        createdBy,
+      });
+
+      expect(product.establishmentId).toEqual(establishmentId);
+      expect(product.name).toBe('Test Product');
+      expect(product.price).toBe(29.99);
+      expect(product.description).toBe('A test product');
+      expect(product.active).toBe(true);
+      expect(product.canBeReviewed).toBe(true);
+      expect(product.images).toEqual([]);
+      expect(product.promotion).toBeNull();
+      expect(product.audit).toBeDefined();
+      expect(product.audit!.createdBy).toEqual(createdBy);
+      expect(product.audit!.updatedBy).toEqual(createdBy);
+      expect(product.audit!.createdAt).toBeInstanceOf(Date);
+      expect(product.audit!.updatedAt).toBeInstanceOf(Date);
+    });
+
+    it('should create a product with promotion', () => {
+      const establishmentId = new Id();
+      const createdBy = new Id();
+      const startAt = new Date();
+      const endAt = new Date(startAt.getTime() + 86400000); // 1 day later
+
+      const product = Product.create({
+        establishmentId,
+        name: 'Promotional Product',
+        price: 19.99,
+        description: null,
+        active: true,
+        canBeReviewed: false,
+        images: [new ProductImage({ path: '/image.png', position: 1 })],
+        promotion: {
+          type: 'percent',
+          value: 20,
+          showOriginal: true,
+          startAt,
+          endAt,
+          active: true,
+        },
+        createdBy,
+      });
+
+      expect(product.name).toBe('Promotional Product');
+      expect(product.price).toBe(19.99);
+      expect(product.promotion).toBeDefined();
+      expect(product.promotion?.type).toBe('percent');
+      expect(product.promotion?.value).toBe(20);
+      expect(product.images.length).toBe(1);
+    });
+  });
+
+  describe('copyErrors', () => {
+    it('should copy errors from promotion to product notification', () => {
+      const establishmentId = new Id();
+      const createdBy = new Id();
+      const startAt = new Date();
+      const endAt = new Date(startAt.getTime() - 86400000); // endAt before startAt
+
+      const product = Product.create({
+        establishmentId,
+        name: 'Invalid Promotion Product',
+        price: 19.99,
+        description: null,
+        active: true,
+        canBeReviewed: false,
+        images: [],
+        promotion: {
+          type: 'percent',
+          value: 0, // invalid value
+          showOriginal: true,
+          startAt,
+          endAt,
+          active: true,
+        },
+        createdBy,
+      });
+
+      expect(product.hasErrors()).toBe(true);
+      const errors = product.notification.toJSON();
+      expect(errors).toContain('INVALID_PROMOTION_VALUE');
+      expect(errors).toContain('INVALID_PROMOTION_DATE_RANGE');
+    });
+  });
+});
