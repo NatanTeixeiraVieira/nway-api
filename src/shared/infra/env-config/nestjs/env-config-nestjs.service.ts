@@ -144,4 +144,12 @@ export class EnvConfigNestjsService implements EnvConfigService {
       this.configService.get<string>('REFRESH_TOKEN_EXPIRES_IN') as string,
     );
   }
+
+  getSupabaseSecretKey(): string {
+    return this.configService.get<string>('SUPABASE_SECRET_KEY') as string;
+  }
+
+  getSupabaseUrl(): string {
+    return this.configService.get<string>('SUPABASE_URL') as string;
+  }
 }

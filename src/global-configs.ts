@@ -7,6 +7,7 @@ import { GlobalErrorFilter } from '@/shared/infra/exception-filters/global-error
 import { NotFoundErrorFilter } from '@/shared/infra/exception-filters/not-found-error/not-found-error.filter';
 import { UnauthorizedErrorFilter } from '@/shared/infra/exception-filters/unauthorized-error/unauthorized-error.filter';
 import fastifyCookie from '@fastify/cookie';
+import multipart from '@fastify/multipart';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -67,4 +68,10 @@ export async function applyGlobalConfigs(
     new UnauthorizedErrorFilter(),
     new ForbiddenErrorFilter(),
   );
+
+  await app.register(multipart, {
+    limits: {
+      fileSize: 600 * 1024 * 1024, // 600 MB
+    },
+  });
 }

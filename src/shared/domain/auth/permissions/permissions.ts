@@ -1,5 +1,5 @@
 import { EstablishmentPermissions } from '@/shared/domain/auth/permissions/establishment';
-import { ProductPermissions } from '@/shared/domain/auth/permissions/product';
+import { ProductCatalogPermissions } from '@/shared/domain/auth/permissions/product';
 
 export type PermissionsType = (typeof Permissions)[keyof typeof Permissions];
 
@@ -23,5 +23,5 @@ export type Perm = Record<string, Record<'action' | 'resource', string>>;
 
 export const Permissions = {
   ...EstablishmentPermissions,
-  ...ProductPermissions,
+  ...ProductCatalogPermissions,
 } satisfies Perm;

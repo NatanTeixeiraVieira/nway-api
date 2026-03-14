@@ -1,3 +1,4 @@
+import { CategoryProducts } from '@/core/product-catalog/category/domain/entities/category-products.entity';
 import { CategoryValidatorFactory } from '@/core/product-catalog/category/domain/validators/category.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
@@ -16,6 +17,7 @@ export type CategoryProps = {
   establishmentId: Id;
   name: string;
   position: number | null;
+  products: CategoryProducts[];
 };
 
 export interface Category extends CategoryProps {}
@@ -41,6 +43,11 @@ type ReorderCommand = {
   updatedBy: Id;
 };
 
+type VinculateProductInCategoryCommand = {
+  productId: Id;
+  position: number;
+};
+
 export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
   static create(props: CategoryCreateCommand) {
     return new Category({
@@ -55,6 +62,7 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
         updatedBy: props.createdBy,
         deletedBy: null,
       },
+      products: [],
     });
   }
 
@@ -77,6 +85,15 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
     this.props.audit!.updatedAt = new Date();
     this.props.audit!.updatedBy = props.updatedBy;
     this.validate();
+  }
+
+  vinculateProductInCategory(props: VinculateProductInCategoryCommand) {
+    this.products.push(
+      new CategoryProducts({
+        position: props.position,
+        productId: props.productId,
+      }),
+    );
   }
 
   protected validate(fields?: string[]): void {

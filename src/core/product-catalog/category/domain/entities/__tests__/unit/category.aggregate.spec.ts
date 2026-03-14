@@ -1,3 +1,4 @@
+import { CategoryProducts } from '@/core/product-catalog/category/domain/entities/category-products.entity';
 import { Category } from '@/core/product-catalog/category/domain/entities/category.aggregate';
 import { CategoryDataBuilder } from '@/core/product-catalog/category/domain/testing/helpers/category-data-builder';
 import { CategoryValidatorFactory } from '@/core/product-catalog/category/domain/validators/category.validator';
@@ -120,6 +121,20 @@ describe('Category unit tests', () => {
         undefined,
       );
       expect(mockValidate).toHaveBeenCalled();
+    });
+  });
+
+  describe('vinculateProductInCategory', () => {
+    it('should vinculate product in category', () => {
+      const category = CategoryDataBuilder({ products: [] });
+      const productId = Id.ensure();
+
+      category.vinculateProductInCategory({ position: 1, productId });
+
+      expect(category.products).toHaveLength(1);
+      expect(category.products[0]).toBeInstanceOf(CategoryProducts);
+      expect(category.products[0].position).toBe(1);
+      expect(category.products[0].productId).toStrictEqual(productId);
     });
   });
 });

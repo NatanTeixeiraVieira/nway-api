@@ -1,3 +1,4 @@
+import { CategoryProducts } from '@/core/product-catalog/category/domain/entities/category-products.entity';
 import { Category } from '@/core/product-catalog/category/domain/entities/category.aggregate';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { faker } from '@faker-js/faker';
@@ -19,6 +20,16 @@ export function CategoryDataBuilder(
       updatedBy: props?.audit?.updatedBy ?? Id.ensure(),
       deletedBy: props?.audit?.deletedBy ?? null,
     },
+    products: props?.products ?? [
+      new CategoryProducts({
+        position: faker.number.int({ min: 1, max: 100 }),
+        productId: Id.ensure(),
+        audit: {
+          createdAt: new Date(),
+          createdBy: Id.ensure(),
+        },
+      }),
+    ],
     ...props,
   });
 }

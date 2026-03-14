@@ -29,6 +29,8 @@ export interface EnvConfigService {
   getCookiesSecret(): string;
   getEstablishmentAccessTokenExpiresIn(): number;
   getEstablishmentRefreshTokenExpiresIn(): number;
+  getSupabaseSecretKey(): string;
+  getSupabaseUrl(): string;
 
   /**
    * Only should be used in test environment.

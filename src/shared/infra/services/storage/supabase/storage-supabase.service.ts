@@ -1,0 +1,92 @@
+import { Providers } from '@/shared/application/constants/providers';
+import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { InternalServerError } from '@/shared/application/errors/internal-server-error';
+import {
+  StorageService,
+  UploadProductImagesResponse,
+} from '@/shared/application/services/storage.service';
+import { Id } from '@/shared/domain/vos/id.vo';
+import { BadRequestException, Inject } from '@nestjs/common';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+
+export class StorageSupabaseService implements StorageService {
+  private readonly supabase: SupabaseClient;
+
+  constructor(
+    @Inject(Providers.ENV_CONFIG_SERVICE)
+    readonly envConfigService: EnvConfigService,
+  ) {
+    this.supabase = createClient(
+      envConfigService.getSupabaseUrl(),
+      envConfigService.getSupabaseSecretKey(),
+    );
+  }
+
+  async uploadProductImages(
+    filesList: Buffer[],
+    establishmetId: Id,
+  ): Promise<UploadProductImagesResponse[]> {
+    const paths = await Promise.all(
+      filesList.map((file) =>
+        this.uploadImage(file, 'product-images', establishmetId.value),
+      ),
+    );
+
+    return paths;
+  }
+
+  private async uploadImage(
+    file: Buffer,
+    bucket: string,
+    path?: string,
+  ): Promise<UploadProductImagesResponse> {
+    const contentType = this.getContentTypeFromBuffer(file);
+    const extension = this.getExtensionFromContentType(contentType);
+    const fileName = `${path ? `${path}/` : ''}${Id.ensure().value}.${extension}`;
+
+    const { error } = await this.supabase.storage
+      .from(bucket)
+      .upload(fileName, file, { contentType, upsert: true });
+
+    if (error)
+      throw new InternalServerError(
+        `Failed to upload images: ${error.message}`,
+      );
+
+    return { path: `${bucket}/${fileName}` };
+  }
+
+  private getContentTypeFromBuffer(buffer: Buffer): string {
+    const bytes = buffer.subarray(0, 4);
+
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+      return 'image/jpeg';
+    }
+    if (
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47
+    ) {
+      return 'image/png';
+    }
+    if (
+      buffer.subarray(0, 5).toString('ascii') === '<?xml' ||
+      buffer.subarray(0, 4).toString('ascii') === '<svg'
+    ) {
+      return 'image/svg+xml';
+    }
+
+    throw new BadRequestException('Not supported Media type');
+  }
+
+  private getExtensionFromContentType(contentType: string): string {
+    const extensions: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/svg+xml': 'svg',
+    };
+
+    return extensions[contentType];
+  }
+}

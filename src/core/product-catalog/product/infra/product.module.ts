@@ -1,0 +1,65 @@
+import { CategoryProviders } from '@/core/product-catalog/category/application/constants/providers';
+import { VinculateProductInCategoryService } from '@/core/product-catalog/category/application/services/vinculate-product-in-category.service';
+import { CategoryModule } from '@/core/product-catalog/category/infra/category.module';
+import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
+import { ProductProviders } from '@/core/product-catalog/product/application/constants/providers';
+import { ProductOutputMapper } from '@/core/product-catalog/product/application/outputs/product.output';
+import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
+import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
+import { ProductTypeOrmRepository } from '@/core/product-catalog/product/infra/database/typeorm/repositories/product-typeorm.repository';
+import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
+import { Providers } from '@/shared/application/constants/providers';
+import { StorageService } from '@/shared/application/services/storage.service';
+import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
+import { DatabaseModule } from '@/shared/infra/database/database.module';
+import { StorageModule } from '@/shared/infra/services/storage/storage.module';
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ProductController } from './controllers/product.controller';
+
+@Module({
+  imports: [
+    DatabaseModule,
+    CategoryModule,
+    StorageModule,
+    TypeOrmModule.forFeature([ProductSchema, CategoryProductsSchema]),
+  ],
+  controllers: [ProductController],
+  providers: [
+    ProductOutputMapper,
+    {
+      provide: ProductProviders.PRODUCT_REPOSITORY,
+      useClass: ProductTypeOrmRepository,
+    },
+    {
+      provide: CreateProductUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        productRepository: ProductRepository,
+        loggedUserService: LoggedUserService,
+        productOutputMapper: ProductOutputMapper,
+        vinculateProductInCategoryService: VinculateProductInCategoryService,
+        storageService: StorageService,
+      ) => {
+        return new CreateProductUseCase(
+          uow,
+          productRepository,
+          loggedUserService,
+          productOutputMapper,
+          vinculateProductInCategoryService,
+          storageService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        ProductProviders.PRODUCT_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        ProductOutputMapper,
+        CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE,
+        Providers.STORAGE_SERVICE,
+      ],
+    },
+  ],
+})
+export class ProductModule {}

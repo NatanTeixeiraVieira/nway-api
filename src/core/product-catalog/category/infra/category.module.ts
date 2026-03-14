@@ -1,6 +1,7 @@
 import { CategoryProviders } from '@/core/product-catalog/category/application/constants/providers';
 import { CategoryOutputMapper } from '@/core/product-catalog/category/application/outputs/category.output';
 import { CategoryQuery } from '@/core/product-catalog/category/application/queries/category.query';
+import { VinculateProductInCategoryService } from '@/core/product-catalog/category/application/services/vinculate-product-in-category.service';
 import { CreateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/create-category/create-category.usecase';
 import { DeleteCategoryUseCase } from '@/core/product-catalog/category/application/usecases/delete-category/delete-category.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product-catalog/category/application/usecases/find-paginated/find-categories-paginated.usecase';
@@ -126,6 +127,23 @@ import { CategoryController } from './controllers/category.controller';
       },
       inject: [CategoryProviders.CATEGORY_QUERY, Providers.LOGGED_USER_SERVICE],
     },
+    {
+      provide: CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE,
+      useFactory: (
+        categoryRepository: CategoryRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new VinculateProductInCategoryService(
+          categoryRepository,
+          loggedUserService,
+        );
+      },
+      inject: [
+        CategoryProviders.CATEGORY_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
   ],
+  exports: [CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE],
 })
 export class CategoryModule {}

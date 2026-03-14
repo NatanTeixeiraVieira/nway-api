@@ -33,7 +33,11 @@ export type ProductCreateCommand = {
   description: string | null;
   active: boolean;
   canBeReviewed: boolean;
-  images: ProductImage[] | null;
+  images:
+    | {
+        path: string;
+      }[]
+    | null;
   promotion: {
     type: PromotionType;
     value: number;
@@ -56,7 +60,10 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
       description: props.description,
       active: props.active,
       canBeReviewed: props.canBeReviewed,
-      images: props.images ?? [],
+      images:
+        props.images?.map(
+          ({ path }, index) => new ProductImage({ path, position: index + 1 }),
+        ) ?? [],
       promotion: props.promotion
         ? new Promotion({
             type: props.promotion.type,

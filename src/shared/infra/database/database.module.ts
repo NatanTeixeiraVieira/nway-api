@@ -11,7 +11,7 @@ import { UnitOfWorkTypeOrm } from '@/shared/infra/database/typeorm/repositories/
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
 import { StateSchema } from '@/shared/infra/database/typeorm/schemas/state.schema';
-import { Module } from '@nestjs/common';
+import { Inject, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { addTransactionalDataSource } from 'typeorm-transactional';
@@ -75,4 +75,36 @@ import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConne
     Providers.STATE_QUERY,
   ],
 })
-export class DatabaseModule {}
+export class DatabaseModule {
+  constructor(
+    private readonly dataSource: DataSource,
+    @Inject(Providers.ENV_CONFIG_SERVICE)
+    private readonly envConfigService: EnvConfigService,
+  ) {}
+
+  async onApplicationBootstrap() {
+    if (['development', 'test'].includes(this.envConfigService.getNodeEnv())) {
+      await this.dataSource.query(`
+      CREATE SCHEMA IF NOT EXISTS test;
+
+      DO $$
+      DECLARE
+          r RECORD;
+      BEGIN
+          FOR r IN
+              SELECT tablename
+              FROM pg_tables
+              WHERE schemaname = 'public'
+          LOOP
+              EXECUTE format(
+                  'CREATE TABLE IF NOT EXISTS test.%I (LIKE public.%I INCLUDING ALL)',
+                  r.tablename,
+                  r.tablename
+              );
+          END LOOP;
+      END
+      $$;
+    `);
+    }
+  }
+}

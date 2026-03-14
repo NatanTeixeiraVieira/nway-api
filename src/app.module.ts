@@ -17,14 +17,18 @@ import { CollaboratorModule } from './core/establishment/collaborator/infra/coll
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
 import { RoleModule } from './core/establishment/role/infra/role.module';
 import { CategoryModule } from './core/product-catalog/category/infra/category.module';
+import { ProductModule } from './core/product-catalog/product/infra/product.module';
 import { ReferenceModule } from './core/reference/infra/reference.module';
 import { AuthModule } from './shared/infra/auth/auth.module';
 import { LoggedUserModule } from './shared/infra/auth/services/logged-user/logged-user.module';
 import { CookiesModule } from './shared/infra/services/cookies/cookies.module';
 import { PaymentModule } from './shared/infra/services/payment/payment.module';
+import { StorageModule } from './shared/infra/services/storage/storage.module';
 
 @Module({
   imports: [
+    StorageModule,
+    ProductModule,
     LoggedUserModule,
     CategoryModule,
     CookiesModule,

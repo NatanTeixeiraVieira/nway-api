@@ -1,3 +1,4 @@
+import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { CollaboratorRefSchema } from '@/shared/infra/database/typeorm/schemas/collaborator-ref.schema';
 import { EstablishmentRefSchema } from '@/shared/infra/database/typeorm/schemas/establishment-ref.schema';
 import { Schema } from '@/shared/infra/database/typeorm/schemas/schema';
@@ -9,6 +10,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
@@ -49,6 +51,13 @@ export class CategorySchema extends Schema<CategorySchema> {
   @JoinColumn({ name: 'deleted_by' })
   @ManyToOne(() => CollaboratorRefSchema, { nullable: true })
   deletedBy: CollaboratorRefSchema | null;
+
+  @OneToMany(
+    () => CategoryProductsSchema,
+    (categoryProduct) => categoryProduct.category,
+    { cascade: ['insert', 'update'] },
+  )
+  categoryProducts: CategoryProductsSchema[];
 
   @ManyToOne(() => EstablishmentRefSchema)
   @JoinColumn({ name: 'establishment_id' })

@@ -62,7 +62,6 @@ export abstract class ValueObject implements Notifiable {
     return this._notification;
   }
 
-  // TODO Add unit tests
   static ensure<T extends ValueObject>(
     this: new (...args: any[]) => T,
     ...args: ConstructorParameters<new (...args: any[]) => T>
