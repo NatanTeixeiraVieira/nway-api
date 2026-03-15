@@ -35,6 +35,7 @@ export class FindCollaboratorUserByIdService {
         Permissions.CATEGORY_REORDER,
         Permissions.CATEGORY_DELETE,
         Permissions.PRODUCT_CREATE,
+        Permissions.PRODUCT_FIND_ALL_PAGINATED,
       ]),
     };
   }

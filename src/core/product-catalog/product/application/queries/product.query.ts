@@ -16,6 +16,11 @@ export type FindProductsPaginated = Pagination<{
   promotionShowOriginal: boolean;
   promotionActive: boolean;
   mainImagePath: string;
+  active: boolean;
+  categories: {
+    id: string;
+    name: string;
+  }[];
 }>;
 
 export interface ProductQuery {

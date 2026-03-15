@@ -14,7 +14,7 @@ export class StorageSupabaseService implements StorageService {
 
   constructor(
     @Inject(Providers.ENV_CONFIG_SERVICE)
-    readonly envConfigService: EnvConfigService,
+    private readonly envConfigService: EnvConfigService,
   ) {
     this.supabase = createClient(
       envConfigService.getSupabaseUrl(),
@@ -33,6 +33,10 @@ export class StorageSupabaseService implements StorageService {
     );
 
     return paths;
+  }
+
+  getUrl(path: string): string {
+    return `${this.envConfigService.getSupabaseUrl()}/storage/v1/object/public/${path}`;
   }
 
   private async uploadImage(

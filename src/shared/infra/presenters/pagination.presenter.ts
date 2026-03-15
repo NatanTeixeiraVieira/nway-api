@@ -6,13 +6,21 @@ type MetaPresenter = {
   currentPage: number;
 };
 
-export class PaginationPresenter<T> {
+export type PaginatedInput<T> = {
   items: T[];
+  meta: MetaPresenter;
+};
+
+export class PaginationPresenter<
+  TOutput,
+  TInput extends PaginatedInput<unknown> = PaginatedInput<TOutput>,
+> {
+  items: TOutput[];
   meta: MetaPresenter;
 
   constructor(
-    paginated: PaginationPresenter<T>,
-    ItemClass: new (item: T) => T,
+    paginated: TInput,
+    ItemClass: new (item: TInput['items'][number]) => TOutput,
   ) {
     this.items = paginated.items.map((item) => new ItemClass(item));
     this.meta = paginated.meta;

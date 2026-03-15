@@ -4,8 +4,11 @@ import { CategoryModule } from '@/core/product-catalog/category/infra/category.m
 import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { ProductProviders } from '@/core/product-catalog/product/application/constants/providers';
 import { ProductOutputMapper } from '@/core/product-catalog/product/application/outputs/product.output';
+import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
 import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
+import { FindProductsPaginatedUseCase } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
+import { ProductTypeOrmQuery } from '@/core/product-catalog/product/infra/database/typeorm/queries/product-typeorm.query';
 import { ProductTypeOrmRepository } from '@/core/product-catalog/product/infra/database/typeorm/repositories/product-typeorm.repository';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
@@ -33,6 +36,10 @@ import { ProductController } from './controllers/product.controller';
       useClass: ProductTypeOrmRepository,
     },
     {
+      provide: ProductProviders.PRODUCT_QUERY,
+      useClass: ProductTypeOrmQuery,
+    },
+    {
       provide: CreateProductUseCase,
       useFactory: (
         uow: UnitOfWork,
@@ -57,6 +64,25 @@ import { ProductController } from './controllers/product.controller';
         Providers.LOGGED_USER_SERVICE,
         ProductOutputMapper,
         CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE,
+        Providers.STORAGE_SERVICE,
+      ],
+    },
+    {
+      provide: FindProductsPaginatedUseCase,
+      useFactory: (
+        productQuery: ProductQuery,
+        loggedUserService: LoggedUserService,
+        storageService: StorageService,
+      ) => {
+        return new FindProductsPaginatedUseCase(
+          productQuery,
+          loggedUserService,
+          storageService,
+        );
+      },
+      inject: [
+        ProductProviders.PRODUCT_QUERY,
+        Providers.LOGGED_USER_SERVICE,
         Providers.STORAGE_SERVICE,
       ],
     },

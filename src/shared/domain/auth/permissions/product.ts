@@ -8,4 +8,8 @@ export const ProductCatalogPermissions = {
   CATEGORY_REORDER: { action: 'reorder', resource: 'category' },
   CATEGORY_DELETE: { action: 'delete', resource: 'category' },
   PRODUCT_CREATE: { action: 'create', resource: 'product' },
+  PRODUCT_FIND_ALL_PAGINATED: {
+    action: 'findAllPaginated',
+    resource: 'product',
+  },
 } as const;

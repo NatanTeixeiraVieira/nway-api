@@ -1,3 +1,4 @@
+import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import { ProductImagesSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-images.schema';
 import { CollaboratorRefSchema } from '@/shared/infra/database/typeorm/schemas/collaborator-ref.schema';
@@ -32,6 +33,10 @@ export class ProductSchema extends Schema<ProductSchema> {
     precision: 10,
     scale: 2,
     nullable: false,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => (value ? Number.parseFloat(value) : null),
+    },
   })
   price: number;
 
@@ -86,7 +91,18 @@ export class ProductSchema extends Schema<ProductSchema> {
   )
   images: ProductImagesSchema[];
 
+  @OneToMany(
+    () => CategoryProductsSchema,
+    (categoryProduct) => categoryProduct.product,
+  )
+  categoryProducts?: CategoryProductsSchema[];
+
   @ManyToOne(() => EstablishmentRefSchema)
   @JoinColumn({ name: 'establishment_id' })
   private _establishment?: never;
+
+  // virtual fields
+  imagesQuantity?: number;
+  mainImagePath?: string;
+  mainImage?: ProductImagesSchema;
 }

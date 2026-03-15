@@ -9,4 +9,6 @@ export interface StorageService {
     file: Buffer[],
     establishmetId: Id,
   ): Promise<UploadProductImagesResponse[]>;
+
+  getUrl(path: string): string;
 }

@@ -39,7 +39,6 @@ export class CategoryController {
     private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
   ) {}
 
-  @CategoryCreateDocResponse()
   @Permission(Permissions.CATEGORY_FIND_ALL_PAGINATED)
   @Get()
   async findCategoriesPaginated(

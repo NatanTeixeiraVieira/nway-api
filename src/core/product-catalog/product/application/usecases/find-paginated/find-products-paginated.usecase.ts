@@ -9,21 +9,33 @@ import {
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
+import { StorageService } from '@/shared/application/services/storage.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
 
 type Input = {
   pagination: PaginationParams;
 };
 
-type Output = FindProductsPaginated;
+export type FindProductsPaginatedOutput = Omit<
+  FindProductsPaginated,
+  'items'
+> & {
+  items: (Omit<FindProductsPaginated['items'][number], 'mainImagePath'> & {
+    mainImageUrl: string;
+  })[];
+};
 
-export class FindProductsPaginatedUseCase implements UseCase<Input, Output> {
+export class FindProductsPaginatedUseCase implements UseCase<
+  Input,
+  FindProductsPaginatedOutput
+> {
   constructor(
     private readonly productQuery: ProductQuery,
     private readonly loggedUserService: LoggedUserService,
+    private readonly storageService: StorageService,
   ) {}
 
-  async execute({ pagination }: Input): Promise<Output> {
+  async execute({ pagination }: Input): Promise<FindProductsPaginatedOutput> {
     const loggedUser = this.loggedUserService.getLoggedUser(
       Contexts.COLLABORATOR,
     );
@@ -32,13 +44,28 @@ export class FindProductsPaginatedUseCase implements UseCase<Input, Output> {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }
 
-    return await this.productQuery.findProductsByEstablishmentPaginated(
-      loggedUser?.establishmentId,
-      {
-        ...pagination,
-        orderBy: pagination.orderBy ?? 'createdAt',
-        orderDirection: pagination.orderDirection ?? 'DESC',
-      },
-    );
+    const products =
+      await this.productQuery.findProductsByEstablishmentPaginated(
+        loggedUser?.establishmentId,
+        {
+          ...pagination,
+          orderBy: pagination.orderBy ?? 'createdAt',
+          orderDirection: pagination.orderDirection ?? 'DESC',
+        },
+      );
+
+    return this.toOutput(products);
+  }
+
+  private toOutput(
+    products: FindProductsPaginated,
+  ): FindProductsPaginatedOutput {
+    return {
+      ...products,
+      items: products.items.map(({ mainImagePath, ...rest }) => ({
+        ...rest,
+        mainImageUrl: this.storageService.getUrl(mainImagePath),
+      })),
+    };
   }
 }
