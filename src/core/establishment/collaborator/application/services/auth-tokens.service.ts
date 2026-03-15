@@ -34,5 +34,17 @@ export class AuthTokenService {
         path: CookiesConstants.ESTABLISHMENT_ACCESS_TOKEN_PATH,
       },
     );
+
+    this.cookiesService.setCookie(
+      CookiesConstants.ESTABLISHMENT_SESSION,
+      JSON.stringify({ active: true }),
+      {
+        httpOnly: true,
+        secure: isSecure,
+        maxAge: this.envConfigService.getEstablishmentRefreshTokenExpiresIn(),
+        sameSite: 'strict',
+        path: CookiesConstants.ESTABLISHMENT_SESSION_PATH,
+      },
+    );
   }
 }

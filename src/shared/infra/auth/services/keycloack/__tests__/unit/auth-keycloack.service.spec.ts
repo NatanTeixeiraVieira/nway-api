@@ -105,6 +105,56 @@ describe('AuthKeycloackService unit tests', () => {
     });
   });
 
+  describe('refresh', () => {
+    it('should call the correct Keycloak token endpoint', async () => {
+      httpService.post.mockResolvedValueOnce({
+        data: { access_token: 'at', refresh_token: 'rt' },
+      });
+
+      await sut.refresh('any-token');
+
+      expect(httpService.post).toHaveBeenCalledWith(
+        'http://keycloak:8080/realms/nway/protocol/openid-connect/token',
+        expect.any(URLSearchParams),
+        expect.objectContaining({
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        }),
+      );
+    });
+
+    it('should send the correct body params', async () => {
+      httpService.post.mockResolvedValueOnce({
+        data: { access_token: 'at', refresh_token: 'rt' },
+      });
+
+      await sut.refresh('my-refresh-token');
+
+      const body: URLSearchParams = httpService.post.mock.calls[0][1];
+      expect(body.get('grant_type')).toBe('refresh_token');
+      expect(body.get('client_id')).toBe('nway-client');
+      expect(body.get('refresh_token')).toBe('my-refresh-token');
+    });
+
+    it('should return accessToken and refreshToken mapped from the response', async () => {
+      httpService.post.mockResolvedValueOnce({
+        data: { access_token: 'new-access', refresh_token: 'new-refresh' },
+      });
+
+      const result = await sut.refresh('old-refresh-token');
+
+      expect(result).toEqual({
+        accessToken: 'new-access',
+        refreshToken: 'new-refresh',
+      });
+    });
+
+    it('should propagate errors thrown by httpService', async () => {
+      httpService.post.mockRejectedValueOnce(new Error('Network error'));
+
+      await expect(sut.refresh('any-token')).rejects.toThrow('Network error');
+    });
+  });
+
   describe('createAuthUser', () => {
     it('should successfully create an auth user', async () => {
       const user = {

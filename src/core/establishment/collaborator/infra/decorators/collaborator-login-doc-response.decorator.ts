@@ -5,7 +5,7 @@ export function CollaboratorLoginDocResponse() {
   return applyDecorators(
     DocResponse({
       operation: {
-        summary: 'It do the collaborator login email',
+        summary: 'It does the collaborator login email',
       },
       success: {
         status: 200,
@@ -15,6 +15,10 @@ export function CollaboratorLoginDocResponse() {
         {
           status: 404,
           description: 'Collaborator is not found',
+        },
+        {
+          status: 401,
+          description: 'Invalid email or password',
         },
         {
           status: 422,

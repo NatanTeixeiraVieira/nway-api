@@ -133,6 +133,33 @@ export class AuthKeycloackService implements AuthService {
     };
   }
 
+  async refresh(refreshToken: string): Promise<AuthLoginResponse> {
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const clientId = this.envConfigService.getAuthServiceClientId();
+    const url = `${baseUrl}/realms/nway/protocol/openid-connect/token`;
+
+    const body = new URLSearchParams({
+      grant_type: 'refresh_token',
+      client_id: clientId,
+      refresh_token: refreshToken,
+    });
+
+    const response = await this.httpService.post<KeycloackLoginResponse>(
+      url,
+      body,
+      {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      },
+    );
+
+    return {
+      accessToken: response.data.access_token,
+      refreshToken: response.data.refresh_token,
+    };
+  }
+
   async generateEmailVerificationCode(): Promise<string> {
     const characters = '0123456789';
     const length = 6;

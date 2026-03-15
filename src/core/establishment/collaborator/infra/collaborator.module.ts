@@ -6,6 +6,7 @@ import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborat
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
+import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { CollaboratorController } from '@/core/establishment/collaborator/infra/controllers/collaborator.controller';
 import { CollaboratorTypeOrmRepository } from '@/core/establishment/collaborator/infra/database/typeorm/repositories/collaborator-typeorm.repository';
@@ -149,6 +150,22 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [
         Providers.AUTH_SERVICE,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        CollaboratorProviders.AUTH_TOKEN_SERVICE,
+      ],
+    },
+    {
+      provide: CollaboratorRefreshTokenUseCase,
+      useFactory: (
+        authService: AuthService,
+        authTokenService: AuthTokenService,
+      ) => {
+        return new CollaboratorRefreshTokenUseCase(
+          authService,
+          authTokenService,
+        );
+      },
+      inject: [
+        Providers.AUTH_SERVICE,
         CollaboratorProviders.AUTH_TOKEN_SERVICE,
       ],
     },
