@@ -12,4 +12,5 @@ export const ProductCatalogPermissions = {
     action: 'findAllPaginated',
     resource: 'product',
   },
+  PRODUCT_FIND_BY_ID: { action: 'findAById', resource: 'product' },
 } as const;

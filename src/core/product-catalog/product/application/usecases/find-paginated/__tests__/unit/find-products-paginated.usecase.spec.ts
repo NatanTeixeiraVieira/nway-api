@@ -9,12 +9,14 @@ import {
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
+import { StorageService } from '@/shared/application/services/storage.service';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 describe('FindProductsPaginatedUseCase unit tests', () => {
   let sut: FindProductsPaginatedUseCase;
   let productQueryMock: jest.Mocked<ProductQuery>;
   let loggedUserServiceMock: jest.Mocked<LoggedUserService>;
+  let storageServiceMock: jest.Mocked<StorageService>;
 
   const productsMock: FindProductsPaginated = {
     items: [
@@ -24,11 +26,18 @@ describe('FindProductsPaginatedUseCase unit tests', () => {
         description: 'Description test',
         imagesQuantity: 4,
         price: 1000,
+        active: true,
+        categories: [
+          {
+            id: Id.ensure().value,
+            name: 'category 1',
+          },
+        ],
         promotionType: null,
         promotionValue: null,
         promotionShowOriginal: false,
         promotionActive: false,
-        mainImagePath: '/image/test.png',
+        mainImagePath: 'image/test.png',
       },
       {
         id: Id.ensure().value,
@@ -36,11 +45,18 @@ describe('FindProductsPaginatedUseCase unit tests', () => {
         description: 'Description test 2',
         imagesQuantity: 6,
         price: 1400,
+        active: true,
+        categories: [
+          {
+            id: Id.ensure().value,
+            name: 'category 2',
+          },
+        ],
         promotionType: 'percent',
         promotionValue: 10,
         promotionShowOriginal: true,
         promotionActive: true,
-        mainImagePath: '/image/test2.png',
+        mainImagePath: 'image/test2.png',
       },
       {
         id: Id.ensure().value,
@@ -48,11 +64,18 @@ describe('FindProductsPaginatedUseCase unit tests', () => {
         description: 'Description test 3',
         imagesQuantity: 5,
         price: 5000,
+        active: true,
+        categories: [
+          {
+            id: Id.ensure().value,
+            name: 'category 3',
+          },
+        ],
         promotionType: 'value',
         promotionValue: 400,
         promotionShowOriginal: true,
         promotionActive: true,
-        mainImagePath: '/image/test2.png',
+        mainImagePath: 'image/test2.png',
       },
     ],
     meta: {
@@ -84,18 +107,29 @@ describe('FindProductsPaginatedUseCase unit tests', () => {
 
     loggedUserServiceMock = {
       getLoggedUser: jest.fn().mockReturnValue(userContext),
-    } as any;
+    } as unknown as jest.Mocked<LoggedUserService>;
+
+    storageServiceMock = {
+      getUrl: jest.fn().mockReturnValue('https://cdn.example.com/image/path'),
+    } as unknown as jest.Mocked<StorageService>;
 
     sut = new FindProductsPaginatedUseCase(
       productQueryMock,
       loggedUserServiceMock,
+      storageServiceMock,
     );
   });
 
   it('should return products when found', async () => {
     const output = await sut.execute({ pagination: defaultPagination });
 
-    expect(output).toStrictEqual(productsMock);
+    expect(output).toStrictEqual({
+      ...productsMock,
+      items: productsMock.items.map(({ mainImagePath, ...rest }) => ({
+        ...rest,
+        mainImageUrl: 'https://cdn.example.com/image/path',
+      })),
+    });
     expect(
       productQueryMock.findProductsByEstablishmentPaginated,
     ).toHaveBeenCalledWith(
@@ -109,6 +143,15 @@ describe('FindProductsPaginatedUseCase unit tests', () => {
     expect(
       productQueryMock.findProductsByEstablishmentPaginated,
     ).toHaveBeenCalledTimes(1);
+
+    expect(storageServiceMock.getUrl).toHaveBeenCalledTimes(3);
+
+    productsMock.items.forEach(({ mainImagePath }, index) => {
+      expect(storageServiceMock.getUrl).toHaveBeenNthCalledWith(
+        index + 1,
+        mainImagePath,
+      );
+    });
   });
 
   it('should return empty when products are not found', async () => {
@@ -156,5 +199,7 @@ describe('FindProductsPaginatedUseCase unit tests', () => {
     expect(
       productQueryMock.findProductsByEstablishmentPaginated,
     ).not.toHaveBeenCalled();
+
+    expect(storageServiceMock.getUrl).not.toHaveBeenCalled();
   });
 });

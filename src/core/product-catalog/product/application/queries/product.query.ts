@@ -8,7 +8,7 @@ import { Id } from '@/shared/domain/vos/id.vo';
 export type FindProductsPaginated = Pagination<{
   id: string;
   name: string;
-  description: string;
+  description: string | null;
   imagesQuantity: number;
   price: number;
   promotionType: PromotionType | null;
@@ -23,9 +23,38 @@ export type FindProductsPaginated = Pagination<{
   }[];
 }>;
 
+export type FindProductById = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  promotionType: PromotionType | null;
+  promotionValue: number | null;
+  promotionShowOriginal: boolean;
+  promotionActive: boolean;
+  promotionStartAt: Date | null;
+  promotionEndAt: Date | null;
+  active: boolean;
+  canBeReviewed: boolean;
+  images: {
+    id: string;
+    imagePath: string;
+    position: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+  }[];
+};
+
 export interface ProductQuery {
   findProductsByEstablishmentPaginated(
     establishmentId: Id,
     params: PaginationParams,
   ): Promise<FindProductsPaginated>;
+
+  findProductByEstablishmentAndId(
+    establishmentId: Id,
+    id: Id,
+  ): Promise<FindProductById | null>;
 }

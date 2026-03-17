@@ -3,7 +3,7 @@ import { PromotionType } from '@/core/product-catalog/product/domain/vos/promoti
 import { PaginationPresenter } from '@/shared/infra/presenters/pagination.presenter';
 import { ApiProperty } from '@nestjs/swagger';
 
-class ProductCategory {
+class ProductCategoryPresenter {
   @ApiProperty({ description: 'Category ID' })
   id: string;
 
@@ -32,11 +32,11 @@ class ProductsPresenter {
   @ApiProperty({ description: 'Product ID' })
   id: string;
 
-  @ApiProperty({ description: 'Product ID' })
+  @ApiProperty({ description: 'Product name' })
   name: string;
 
   @ApiProperty({ description: 'Product description' })
-  description: string;
+  description: string | null;
 
   @ApiProperty({ description: 'Images quantity in product' })
   imagesQuantity: number;
@@ -54,7 +54,7 @@ class ProductsPresenter {
   active: boolean;
 
   @ApiProperty({ description: 'Categories infos' })
-  categories: ProductCategory[];
+  categories: ProductCategoryPresenter[];
 
   constructor(output: FindProductsPaginatedOutput['items'][number]) {
     this.id = output.id;

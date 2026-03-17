@@ -1,5 +1,6 @@
 import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
 import {
+  FindProductById,
   FindProductsPaginated,
   ProductQuery,
 } from '@/core/product-catalog/product/application/queries/product.query';
@@ -51,18 +52,76 @@ export class ProductTypeOrmQuery implements ProductQuery {
         establishmentId: establishmentId.value,
       });
 
-    const gvdfgd = await paginate(queryBuilder, pagination);
+    const productsPaginated = await paginate(queryBuilder, pagination);
 
     return {
-      ...gvdfgd,
-      items: gvdfgd.items.map(({ mainImage, categoryProducts, ...rest }) => ({
-        ...rest,
-        categories: categoryProducts?.map(({ category }) => ({
+      ...productsPaginated,
+      items: productsPaginated.items.map(
+        ({ mainImage, categoryProducts, ...rest }) => ({
+          ...rest,
+          categories: categoryProducts?.map(({ category }) => ({
+            id: category.id,
+            name: category.name,
+          })),
+          mainImagePath: mainImage?.imagePath,
+        }),
+      ),
+    } as FindProductsPaginated;
+  }
+
+  async findProductByEstablishmentAndId(
+    establishmentId: Id,
+    id: Id,
+  ): Promise<FindProductById | null> {
+    const product = await this.productRepository.findOne({
+      relations: {
+        images: true,
+        categoryProducts: {
+          category: true,
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        price: true,
+        promotionType: true,
+        promotionValue: true,
+        promotionShowOriginal: true,
+        promotionActive: true,
+        promotionStartAt: true,
+        promotionEndAt: true,
+        active: true,
+        canBeReviewed: true,
+        images: {
+          id: true,
+          imagePath: true,
+          position: true,
+        },
+        categoryProducts: {
+          id: true,
+          category: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      where: {
+        establishmentId: establishmentId.value,
+        id: id.value,
+        active: true,
+      },
+    });
+
+    if (!product) return null;
+
+    return {
+      ...product,
+      categories:
+        product.categoryProducts?.map(({ category }) => ({
           id: category.id,
           name: category.name,
-        })),
-        mainImagePath: mainImage?.imagePath,
-      })),
-    } as FindProductsPaginated;
+        })) ?? [],
+    };
   }
 }

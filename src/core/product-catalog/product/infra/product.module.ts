@@ -6,6 +6,7 @@ import { ProductProviders } from '@/core/product-catalog/product/application/con
 import { ProductOutputMapper } from '@/core/product-catalog/product/application/outputs/product.output';
 import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
 import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
+import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
 import { FindProductsPaginatedUseCase } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { ProductTypeOrmQuery } from '@/core/product-catalog/product/infra/database/typeorm/queries/product-typeorm.query';
@@ -75,6 +76,25 @@ import { ProductController } from './controllers/product.controller';
         storageService: StorageService,
       ) => {
         return new FindProductsPaginatedUseCase(
+          productQuery,
+          loggedUserService,
+          storageService,
+        );
+      },
+      inject: [
+        ProductProviders.PRODUCT_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+        Providers.STORAGE_SERVICE,
+      ],
+    },
+    {
+      provide: FindProductByIdUseCase,
+      useFactory: (
+        productQuery: ProductQuery,
+        loggedUserService: LoggedUserService,
+        storageService: StorageService,
+      ) => {
+        return new FindProductByIdUseCase(
           productQuery,
           loggedUserService,
           storageService,

@@ -1,9 +1,9 @@
-import { FindProductsPaginatedPresenter } from '@/core/product-catalog/product/infra/presenters/find-products-paginated.presenter';
+import { FindProductByIdPresenter } from '@/core/product-catalog/product/infra/presenters/find-product-by-id.presenter';
 import { DocResponse } from '@/shared/infra/decorators/docs/doc-response.decorator';
 import { applyDecorators } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 
-export function ProductFindProductsPaginatedDocResponse() {
+export function ProductFindByIdDocResponse() {
   return applyDecorators(
     ApiBearerAuth(),
     DocResponse({
@@ -12,8 +12,14 @@ export function ProductFindProductsPaginatedDocResponse() {
       },
       success: {
         status: 200,
-        type: FindProductsPaginatedPresenter,
+        type: FindProductByIdPresenter,
       },
+      responses: [
+        {
+          status: 404,
+          description: 'Product not found by provided ID',
+        },
+      ],
     }),
   );
 }
