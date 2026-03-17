@@ -68,6 +68,101 @@ describe('Product unit tests', () => {
     });
   });
 
+  describe('update', () => {
+    it('should update product fields correctly', () => {
+      const establishmentId = new Id();
+      const createdBy = new Id();
+      const updatedBy = new Id();
+
+      const product = Product.create({
+        establishmentId,
+        name: 'Original Product',
+        price: 10.0,
+        description: 'Original description',
+        active: true,
+        canBeReviewed: true,
+        images: [],
+        promotion: null,
+        createdBy,
+      });
+
+      product.update({
+        name: 'Updated Product',
+        price: 49.99,
+        description: 'Updated description',
+        active: false,
+        canBeReviewed: false,
+        images: [{ path: '/new-image.png' }],
+        promotion: null,
+        updatedBy,
+      });
+
+      expect(product.name).toBe('Updated Product');
+      expect(product.price).toBe(49.99);
+      expect(product.description).toBe('Updated description');
+      expect(product.active).toBe(false);
+      expect(product.canBeReviewed).toBe(false);
+      expect(product.images).toHaveLength(1);
+      expect(product.images[0].path).toBe('/new-image.png');
+      expect(product.images[0].position).toBe(1);
+      expect(product.audit!.updatedBy).toEqual(updatedBy);
+      expect(product.audit!.createdBy).toEqual(createdBy);
+    });
+
+    it('should add and remove promotion on update', () => {
+      const establishmentId = new Id();
+      const createdBy = new Id();
+      const startAt = new Date();
+      const endAt = new Date(startAt.getTime() + 86400000);
+
+      const product = Product.create({
+        establishmentId,
+        name: 'Product',
+        price: 19.99,
+        description: null,
+        active: true,
+        canBeReviewed: false,
+        images: [],
+        promotion: null,
+        createdBy,
+      });
+
+      product.update({
+        name: 'Product',
+        price: 19.99,
+        description: null,
+        active: true,
+        canBeReviewed: false,
+        images: null,
+        promotion: {
+          type: 'percent',
+          value: 15,
+          showOriginal: true,
+          startAt,
+          endAt,
+          active: true,
+        },
+        updatedBy: new Id(),
+      });
+
+      expect(product.promotion?.type).toBe('percent');
+      expect(product.promotion?.value).toBe(15);
+
+      product.update({
+        name: 'Product',
+        price: 19.99,
+        description: null,
+        active: true,
+        canBeReviewed: false,
+        images: null,
+        promotion: null,
+        updatedBy: new Id(),
+      });
+
+      expect(product.promotion).toBeNull();
+    });
+  });
+
   describe('copyErrors', () => {
     it('should copy errors from promotion to product notification', () => {
       const establishmentId = new Id();
@@ -92,6 +187,48 @@ describe('Product unit tests', () => {
           active: true,
         },
         createdBy,
+      });
+
+      expect(product.hasErrors()).toBe(true);
+      const errors = product.notification.toJSON();
+      expect(errors).toContain('INVALID_PROMOTION_VALUE');
+      expect(errors).toContain('INVALID_PROMOTION_DATE_RANGE');
+    });
+
+    it('should copy errors from invalid promotion to product notification on update', () => {
+      const establishmentId = new Id();
+      const createdBy = new Id();
+      const startAt = new Date();
+      const endAt = new Date(startAt.getTime() - 86400000); // endAt before startAt
+
+      const product = Product.create({
+        establishmentId,
+        name: 'Product',
+        price: 19.99,
+        description: null,
+        active: true,
+        canBeReviewed: false,
+        images: [],
+        promotion: null,
+        createdBy,
+      });
+
+      product.update({
+        name: 'Product',
+        price: 19.99,
+        description: null,
+        active: true,
+        canBeReviewed: false,
+        images: null,
+        promotion: {
+          type: 'percent',
+          value: 0, // invalid value
+          showOriginal: true,
+          startAt,
+          endAt,
+          active: true,
+        },
+        updatedBy: new Id(),
       });
 
       expect(product.hasErrors()).toBe(true);

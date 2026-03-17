@@ -49,6 +49,28 @@ export type ProductCreateCommand = {
   createdBy: Id;
 };
 
+export type ProductUpdateCommand = {
+  name: string;
+  price: number;
+  description: string | null;
+  active: boolean;
+  canBeReviewed: boolean;
+  images:
+    | {
+        path: string;
+      }[]
+    | null;
+  promotion: {
+    type: PromotionType;
+    value: number;
+    showOriginal: boolean;
+    startAt: Date;
+    endAt: Date;
+    active: boolean;
+  } | null;
+  updatedBy: Id;
+};
+
 export interface Product extends ProductProps {}
 
 export class Product extends AggregateRoot<ProductProps, ProductAudit> {
@@ -81,6 +103,35 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
         updatedBy: props.createdBy,
       },
     });
+  }
+
+  update(props: ProductUpdateCommand) {
+    this.props.name = props.name;
+    this.props.price = props.price;
+    this.props.description = props.description;
+    this.props.active = props.active;
+    this.props.canBeReviewed = props.canBeReviewed;
+    this.props.images =
+      props.images?.map(
+        ({ path }, index) => new ProductImage({ path, position: index + 1 }),
+      ) ?? [];
+    this.props.promotion = props.promotion
+      ? new Promotion({
+          type: props.promotion.type,
+          value: props.promotion.value,
+          showOriginal: props.promotion.showOriginal,
+          startAt: props.promotion.startAt,
+          endAt: props.promotion.endAt,
+          active: props.promotion.active,
+        })
+      : null;
+
+    if (this.props.audit) {
+      this.props.audit.updatedAt = new Date();
+      this.props.audit.updatedBy = props.updatedBy;
+    }
+
+    this.validate();
   }
 
   protected validate(fields?: string[]): void {
