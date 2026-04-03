@@ -97,6 +97,9 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
 
   private getRelations(): FindOptionsRelations<CategorySchema> {
     return {
+      categoryProducts: {
+        product: true,
+      },
       createdBy: true,
       updatedBy: true,
       deletedBy: true,

@@ -16,4 +16,8 @@ export interface CategoryProducts extends CategoryProductsProps {}
 export class CategoryProducts extends Entity<
   CategoryProductsProps,
   CategoryProductsAudit
-> {}
+> {
+  set position(position: number) {
+    this.props.position = position;
+  }
+}

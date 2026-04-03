@@ -7,6 +7,7 @@ import { DeleteCategoryUseCase } from '@/core/product-catalog/category/applicati
 import { FindCategoryProductsUseCase } from '@/core/product-catalog/category/application/usecases/find-category-products/find-category-products.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product-catalog/category/application/usecases/find-paginated/find-categories-paginated.usecase';
 import { ReorderCategoryUseCase } from '@/core/product-catalog/category/application/usecases/reorder-categories/reorder-categories.usecase';
+import { ReorderCategoryProductsUseCase } from '@/core/product-catalog/category/application/usecases/reorder-products/reorder-products.usecase';
 import { UpdateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/update-category/update-category.usecase';
 import { CategoryRepository } from '@/core/product-catalog/category/domain/repositories/category.repository';
 import { CategoryTypeOrmQuery } from '@/core/product-catalog/category/infra/database/typeorm/queries/category.query';
@@ -106,6 +107,25 @@ import { CategoryController } from './controllers/category.controller';
         CategoryProviders.CATEGORY_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         CategoryOutputMapper,
+      ],
+    },
+    {
+      provide: ReorderCategoryProductsUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        categoryRepository: CategoryRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new ReorderCategoryProductsUseCase(
+          uow,
+          categoryRepository,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CategoryProviders.CATEGORY_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {

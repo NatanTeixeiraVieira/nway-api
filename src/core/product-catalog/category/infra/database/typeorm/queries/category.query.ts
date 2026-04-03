@@ -72,6 +72,7 @@ export class CategoryTypeOrmQuery implements CategoryQuery {
         establishmentId: establishmentId.value,
       })
       .andWhere('c.id = :categoryId', { categoryId: categoryId.value })
+      .orderBy('cp.position', 'ASC')
       .getManyAndCount();
 
     return [

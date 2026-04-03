@@ -3,13 +3,16 @@ import { DeleteCategoryUseCase } from '@/core/product-catalog/category/applicati
 import { FindCategoryProductsUseCase } from '@/core/product-catalog/category/application/usecases/find-category-products/find-category-products.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product-catalog/category/application/usecases/find-paginated/find-categories-paginated.usecase';
 import { ReorderCategoryUseCase } from '@/core/product-catalog/category/application/usecases/reorder-categories/reorder-categories.usecase';
+import { ReorderCategoryProductsUseCase } from '@/core/product-catalog/category/application/usecases/reorder-products/reorder-products.usecase';
 import { UpdateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/update-category/update-category.usecase';
 import { CategoryCreateDocResponse } from '@/core/product-catalog/category/infra/decorators/category-create-doc-response.decorator';
 import { CategoryDeleteDocResponse } from '@/core/product-catalog/category/infra/decorators/category-delete-doc-response.decorator';
 import { CategoryReorderDocResponse } from '@/core/product-catalog/category/infra/decorators/category-reorder-doc-response.decorator';
+import { CategoryReorderProductsDocResponse } from '@/core/product-catalog/category/infra/decorators/category-reorder-products-doc-response.decorator';
 import { CategoryUpdateDocResponse } from '@/core/product-catalog/category/infra/decorators/category-update-doc-response.decorator';
 import { CreateCategoryDto } from '@/core/product-catalog/category/infra/dtos/create-category.dto';
 import { ReorderCategoriesDto } from '@/core/product-catalog/category/infra/dtos/reorder-categories.dto';
+import { ReorderCategoryProductsDto } from '@/core/product-catalog/category/infra/dtos/reorder-category-products.dto';
 import { UpdateCategoryDto } from '@/core/product-catalog/category/infra/dtos/update-category.dto';
 import { CreateCategoryPresenter } from '@/core/product-catalog/category/infra/presenters/create-category.presenter';
 import { FindCategoriesPaginatedPresenter } from '@/core/product-catalog/category/infra/presenters/find-categories-paginated.presenter';
@@ -39,6 +42,7 @@ export class CategoryController {
     private readonly createCategoryUseCase: CreateCategoryUseCase,
     private readonly updateCategoryUseCase: UpdateCategoryUseCase,
     private readonly reorderCategoryUseCase: ReorderCategoryUseCase,
+    private readonly reorderCategoryProductsUseCase: ReorderCategoryProductsUseCase,
     private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
   ) {}
 
@@ -91,6 +95,17 @@ export class CategoryController {
     @Body() reorderCategoryDto: ReorderCategoriesDto,
   ): Promise<void> {
     await this.reorderCategoryUseCase.execute(reorderCategoryDto.categories);
+  }
+
+  @CategoryReorderProductsDocResponse()
+  @Permission(Permissions.CATEGORY_REORDER_PRODUCTS)
+  @Put('/products/reorder')
+  async reorderCategoryProducts(
+    @Body() reorderCategoryProductsDto: ReorderCategoryProductsDto,
+  ): Promise<void> {
+    await this.reorderCategoryProductsUseCase.execute(
+      reorderCategoryProductsDto,
+    );
   }
 
   @CategoryDeleteDocResponse()

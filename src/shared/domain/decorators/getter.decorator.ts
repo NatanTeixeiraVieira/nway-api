@@ -66,25 +66,45 @@ export function Getter() {
      * - Maintains enumerable/configurable attributes
      */
     function createAccessors(this: InstanceType<T>) {
-      // Access props using type assertion to handle private properties
       const instance = this as any;
       const props = instance.props as Record<string, unknown>;
 
-      if (!props) {
-        return;
-      }
+      if (!props) return;
 
       Object.keys(props).forEach((key) => {
-        if (key in this) return;
+        let existingDescriptor: PropertyDescriptor | undefined;
+        let proto = Object.getPrototypeOf(this);
 
-        Object.defineProperty(this, key, {
-          get: function () {
-            // Access props using type assertion to handle private properties
-            return (this as any).props[key];
-          },
-          enumerable: true,
-          configurable: true,
-        });
+        while (proto && proto !== Object.prototype) {
+          const desc = Object.getOwnPropertyDescriptor(proto, key);
+          if (desc) {
+            existingDescriptor = desc;
+            if (desc.get) return;
+            if (desc.set) {
+              Object.defineProperty(proto, key, {
+                ...desc,
+                get(this: any) {
+                  return this.props[key];
+                },
+                enumerable: true,
+                configurable: true,
+              });
+              return;
+            }
+            break;
+          }
+          proto = Object.getPrototypeOf(proto);
+        }
+
+        if (!existingDescriptor) {
+          Object.defineProperty(this, key, {
+            get(this: any) {
+              return this.props[key];
+            },
+            enumerable: true,
+            configurable: true,
+          });
+        }
       });
     }
 

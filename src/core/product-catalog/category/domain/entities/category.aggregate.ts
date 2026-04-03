@@ -48,6 +48,14 @@ type VinculateProductInCategoryCommand = {
   position: number;
 };
 
+type ReorderProductsCommand = {
+  items: {
+    productId: Id;
+    position: number;
+  }[];
+  updatedBy: Id;
+};
+
 export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
   static create(props: CategoryCreateCommand) {
     return new Category({
@@ -94,6 +102,20 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
         productId: props.productId,
       }),
     );
+  }
+
+  reorderProducts(props: ReorderProductsCommand): void {
+    this.products.forEach((product) => {
+      const item = props.items.find((i) =>
+        i.productId.equals(product.productId),
+      );
+      if (item) {
+        product.position = item.position;
+      }
+    });
+    this.props.audit!.updatedAt = new Date();
+    this.props.audit!.updatedBy = props.updatedBy;
+    this.validate();
   }
 
   protected validate(fields?: string[]): void {

@@ -1,3 +1,4 @@
+import { CategoryProducts } from '@/core/product-catalog/category/domain/entities/category-products.entity';
 import { Category } from '@/core/product-catalog/category/domain/entities/category.aggregate';
 import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { CategorySchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category.schema';
@@ -20,7 +21,13 @@ export class CategoryTypeOrmRepositoryMapper {
         updatedBy: schema.updatedBy?.id ? Id.ensure(schema.updatedBy.id) : null,
         deletedBy: schema.deletedBy?.id ? Id.ensure(schema.deletedBy.id) : null,
       },
-      products: [],
+      products: schema.categoryProducts.map((cp) => {
+        return new CategoryProducts({
+          id: cp.id,
+          position: cp.position,
+          productId: Id.ensure(cp.product.id),
+        });
+      }),
     });
   }
 

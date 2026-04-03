@@ -31,6 +31,7 @@ export class FindCollaboratorUserByIdService {
       permissions: extractPermissions([
         Permissions.CATEGORY_FIND_ALL_PAGINATED,
         Permissions.CATEGORY_PRODUCTS,
+        Permissions.CATEGORY_REORDER_PRODUCTS,
         Permissions.CATEGORY_CREATE,
         Permissions.CATEGORY_UPDATE,
         Permissions.CATEGORY_REORDER,
