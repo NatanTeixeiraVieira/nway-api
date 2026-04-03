@@ -10,6 +10,7 @@ import { UpdateCategoryUseCase } from '@/core/product-catalog/category/applicati
 import { CategoryRepository } from '@/core/product-catalog/category/domain/repositories/category.repository';
 import { CategoryTypeOrmQuery } from '@/core/product-catalog/category/infra/database/typeorm/queries/category.query';
 import { CategoryTypeOrmRepository } from '@/core/product-catalog/category/infra/database/typeorm/repositories/category-typeorm.repository';
+import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { CategorySchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category.schema';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
@@ -20,7 +21,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { CategoryController } from './controllers/category.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([CategorySchema]), DatabaseModule],
+  imports: [
+    TypeOrmModule.forFeature([CategorySchema, CategoryProductsSchema]),
+    DatabaseModule,
+  ],
   controllers: [CategoryController],
   providers: [
     CategoryOutputMapper,

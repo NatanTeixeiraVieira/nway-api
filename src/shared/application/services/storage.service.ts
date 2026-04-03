@@ -10,5 +10,7 @@ export interface StorageService {
     establishmetId: Id,
   ): Promise<UploadProductImagesResponse[]>;
 
+  deleteProductImages(path: string[]): Promise<void>;
+
   getUrl(path: string): string;
 }

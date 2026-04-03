@@ -8,9 +8,11 @@ import { ProductQuery } from '@/core/product-catalog/product/application/queries
 import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
 import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
 import { FindProductsPaginatedUseCase } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
+import { UpdateProductUseCase } from '@/core/product-catalog/product/application/usecases/update/update-product.usecase';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { ProductTypeOrmQuery } from '@/core/product-catalog/product/infra/database/typeorm/queries/product-typeorm.query';
 import { ProductTypeOrmRepository } from '@/core/product-catalog/product/infra/database/typeorm/repositories/product-typeorm.repository';
+import { ProductImagesSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-images.schema';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
@@ -27,7 +29,11 @@ import { ProductController } from './controllers/product.controller';
     DatabaseModule,
     CategoryModule,
     StorageModule,
-    TypeOrmModule.forFeature([ProductSchema, CategoryProductsSchema]),
+    TypeOrmModule.forFeature([
+      ProductSchema,
+      CategoryProductsSchema,
+      ProductImagesSchema,
+    ]),
   ],
   controllers: [ProductController],
   providers: [
@@ -62,6 +68,37 @@ import { ProductController } from './controllers/product.controller';
       inject: [
         Providers.UNIT_OF_WORK,
         ProductProviders.PRODUCT_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        ProductOutputMapper,
+        CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE,
+        Providers.STORAGE_SERVICE,
+      ],
+    },
+    {
+      provide: UpdateProductUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        productRepository: ProductRepository,
+        productQuery: ProductQuery,
+        loggedUserService: LoggedUserService,
+        productOutputMapper: ProductOutputMapper,
+        vinculateProductInCategoryService: VinculateProductInCategoryService,
+        storageService: StorageService,
+      ) => {
+        return new UpdateProductUseCase(
+          uow,
+          productRepository,
+          productQuery,
+          loggedUserService,
+          productOutputMapper,
+          vinculateProductInCategoryService,
+          storageService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        ProductProviders.PRODUCT_REPOSITORY,
+        ProductProviders.PRODUCT_QUERY,
         Providers.LOGGED_USER_SERVICE,
         ProductOutputMapper,
         CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE,

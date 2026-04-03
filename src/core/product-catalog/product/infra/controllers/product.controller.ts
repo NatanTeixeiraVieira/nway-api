@@ -1,10 +1,13 @@
 import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
 import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
 import { FindProductsPaginatedUseCase } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
+import { UpdateProductUseCase } from '@/core/product-catalog/product/application/usecases/update/update-product.usecase';
 import { ProductCreateDocResponse } from '@/core/product-catalog/product/infra/decorators/product-create-doc-response.decorator';
 import { ProductFindByIdDocResponse } from '@/core/product-catalog/product/infra/decorators/product-find-all-products-paginated-doc-response.decorator';
 import { ProductFindProductsPaginatedDocResponse } from '@/core/product-catalog/product/infra/decorators/product-product-by-id-doc-response.decorator';
+import { ProductUpdateDocResponse } from '@/core/product-catalog/product/infra/decorators/product-update-doc-response.decorator';
 import { CreateProductMultipartDto } from '@/core/product-catalog/product/infra/dtos/create-product.dto';
+import { UpdateProductMultipartDto } from '@/core/product-catalog/product/infra/dtos/update-product.dto';
 import { CreateProductPresenter } from '@/core/product-catalog/product/infra/presenters/create-product.presenter';
 import { FindProductByIdPresenter } from '@/core/product-catalog/product/infra/presenters/find-product-by-id.presenter';
 import { FindProductsPaginatedPresenter } from '@/core/product-catalog/product/infra/presenters/find-products-paginated.presenter';
@@ -13,7 +16,15 @@ import { Permission } from '@/shared/infra/auth/decorators/permission.decorator'
 import { Multipart } from '@/shared/infra/decorators/common/multipart.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
 import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
-import { Body, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 
 @Controller('product')
 export class ProductController {
@@ -21,6 +32,7 @@ export class ProductController {
     private readonly findProductsPaginatedUseCase: FindProductsPaginatedUseCase,
     private readonly FindProductByIdUseCase: FindProductByIdUseCase,
     private readonly createProductUseCase: CreateProductUseCase,
+    private readonly updateProductUseCase: UpdateProductUseCase,
   ) {}
 
   @ProductFindProductsPaginatedDocResponse()
@@ -53,12 +65,29 @@ export class ProductController {
   @Permission(Permissions.PRODUCT_CREATE)
   @Multipart()
   @Post()
-  async createProduct(@Body() createProductDto: CreateProductMultipartDto) {
+  async createProduct(
+    @Body() createProductDto: CreateProductMultipartDto,
+  ): Promise<CreateProductPresenter> {
     const output = await this.createProductUseCase.execute({
       ...createProductDto.dto,
       images: createProductDto.images,
     });
 
     return new CreateProductPresenter(output);
+  }
+
+  @ProductUpdateDocResponse()
+  @Permission(Permissions.PRODUCT_UPDATE)
+  @Multipart()
+  @Put('/:id')
+  async updateProduct(
+    @Param('id') id: string,
+    @Body() updateProductDto: UpdateProductMultipartDto,
+  ): Promise<void> {
+    await this.updateProductUseCase.execute({
+      ...updateProductDto.dto,
+      id,
+      images: updateProductDto.images,
+    });
   }
 }

@@ -41,7 +41,9 @@ describe('InitEstablishmentRegisterCheckoutUseCase', () => {
     const origin = 'https://example.com';
     const checkoutUrl = 'https://checkout.example.com';
 
-    mockBillingRepository.establishmentActiveById.mockResolvedValue(true);
+    mockBillingRepository.establishmentEmailVerifiedById.mockResolvedValue(
+      true,
+    );
     mockEnvConfigService.getPlanId.mockReturnValue(planId);
     mockEnvConfigService.getOrigin.mockReturnValue(origin);
     mockPaymentService.createSubscription.mockResolvedValue({
@@ -51,12 +53,12 @@ describe('InitEstablishmentRegisterCheckoutUseCase', () => {
     const result = await sut.execute({ establishmentId });
 
     expect(result).toEqual({ url: checkoutUrl });
-    expect(mockBillingRepository.establishmentActiveById).toHaveBeenCalledWith(
-      Id.ensure(establishmentId),
-    );
-    expect(mockBillingRepository.establishmentActiveById).toHaveBeenCalledTimes(
-      1,
-    );
+    expect(
+      mockBillingRepository.establishmentEmailVerifiedById,
+    ).toHaveBeenCalledWith(Id.ensure(establishmentId));
+    expect(
+      mockBillingRepository.establishmentEmailVerifiedById,
+    ).toHaveBeenCalledTimes(1);
     expect(mockEnvConfigService.getPlanId).toHaveBeenCalledTimes(1);
     expect(mockEnvConfigService.getOrigin).toHaveBeenCalledTimes(1);
     expect(mockPaymentService.createSubscription).toHaveBeenCalledWith({
@@ -68,17 +70,19 @@ describe('InitEstablishmentRegisterCheckoutUseCase', () => {
   });
 
   it('should throw NotFoundError when establishment is not active', async () => {
-    mockBillingRepository.establishmentActiveById.mockResolvedValue(false);
+    mockBillingRepository.establishmentEmailVerifiedById.mockResolvedValue(
+      false,
+    );
 
     await expect(sut.execute({ establishmentId })).rejects.toThrow(
       NotFoundError,
     );
-    expect(mockBillingRepository.establishmentActiveById).toHaveBeenCalledWith(
-      Id.ensure(establishmentId),
-    );
-    expect(mockBillingRepository.establishmentActiveById).toHaveBeenCalledTimes(
-      1,
-    );
+    expect(
+      mockBillingRepository.establishmentEmailVerifiedById,
+    ).toHaveBeenCalledWith(Id.ensure(establishmentId));
+    expect(
+      mockBillingRepository.establishmentEmailVerifiedById,
+    ).toHaveBeenCalledTimes(1);
     expect(mockEnvConfigService.getPlanId).not.toHaveBeenCalled();
     expect(mockEnvConfigService.getOrigin).not.toHaveBeenCalled();
     expect(mockPaymentService.createSubscription).not.toHaveBeenCalled();
@@ -87,7 +91,9 @@ describe('InitEstablishmentRegisterCheckoutUseCase', () => {
   it('should throw InternalServerError when payment service does not return url', async () => {
     const origin = 'https://example.com';
 
-    mockBillingRepository.establishmentActiveById.mockResolvedValue(true);
+    mockBillingRepository.establishmentEmailVerifiedById.mockResolvedValue(
+      true,
+    );
     mockEnvConfigService.getPlanId.mockReturnValue(planId);
     mockEnvConfigService.getOrigin.mockReturnValue(origin);
     mockPaymentService.createSubscription.mockResolvedValue({
@@ -97,12 +103,12 @@ describe('InitEstablishmentRegisterCheckoutUseCase', () => {
     await expect(sut.execute({ establishmentId })).rejects.toThrow(
       InternalServerError,
     );
-    expect(mockBillingRepository.establishmentActiveById).toHaveBeenCalledWith(
-      Id.ensure(establishmentId),
-    );
-    expect(mockBillingRepository.establishmentActiveById).toHaveBeenCalledTimes(
-      1,
-    );
+    expect(
+      mockBillingRepository.establishmentEmailVerifiedById,
+    ).toHaveBeenCalledWith(Id.ensure(establishmentId));
+    expect(
+      mockBillingRepository.establishmentEmailVerifiedById,
+    ).toHaveBeenCalledTimes(1);
     expect(mockEnvConfigService.getPlanId).toHaveBeenCalledTimes(1);
     expect(mockEnvConfigService.getOrigin).toHaveBeenCalledTimes(1);
     expect(mockPaymentService.createSubscription).toHaveBeenCalledWith({

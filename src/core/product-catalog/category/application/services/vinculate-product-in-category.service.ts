@@ -59,6 +59,9 @@ export class VinculateProductInCategoryService {
       });
     });
 
+    await this.categoryRepository.deleteCategoryProductsByProductId(
+      params.productId,
+    );
     await this.categoryRepository.bulkUpdate(categories);
   }
 }

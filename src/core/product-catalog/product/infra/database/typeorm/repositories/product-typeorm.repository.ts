@@ -1,7 +1,7 @@
-import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { Product } from '@/core/product-catalog/product/domain/entities/product.aggregate';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { ProductTypeOrmRepositoryMapper } from '@/core/product-catalog/product/infra/database/typeorm/repositories/product-typeorm-repository.mapper';
+import { ProductImagesSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-images.schema';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,8 +11,8 @@ export class ProductTypeOrmRepository implements ProductRepository {
   constructor(
     @InjectRepository(ProductSchema)
     private readonly productRepository: Repository<ProductSchema>,
-    @InjectRepository(CategoryProductsSchema)
-    private readonly productImagesRepository: Repository<CategoryProductsSchema>,
+    @InjectRepository(ProductImagesSchema)
+    private readonly productImagesRepository: Repository<ProductImagesSchema>,
   ) {}
 
   async existsByNameAndEstablishmentId(
@@ -60,17 +60,16 @@ export class ProductTypeOrmRepository implements ProductRepository {
   async update(aggregate: Product): Promise<void> {
     aggregate.images.sort((a, b) => a.position - b.position);
 
-    const imagesSchema = await this.productImagesRepository.find({
-      where: { product: { id: aggregate.id.value } },
-      order: { position: 'ASC' },
-    });
-    const imagesIds = imagesSchema.map(({ id }) => Id.ensure(id));
+    const imagesIds = aggregate.images.map(() => Id.ensure());
 
     const productSchema = ProductTypeOrmRepositoryMapper.toSchema(
       aggregate,
       imagesIds,
     );
 
+    await this.productImagesRepository.delete({
+      product: { id: aggregate.id.value },
+    });
     await this.productRepository.save(productSchema);
   }
 
@@ -88,6 +87,7 @@ export class ProductTypeOrmRepository implements ProductRepository {
     return {
       createdBy: true,
       updatedBy: true,
+      images: true,
     };
   }
 }

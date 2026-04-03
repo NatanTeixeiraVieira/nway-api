@@ -35,6 +35,17 @@ export class StorageSupabaseService implements StorageService {
     return paths;
   }
 
+  async deleteProductImages(filePath: string[]): Promise<void> {
+    const { error } = await this.supabase.storage
+      .from('product-images')
+      .remove(filePath);
+
+    if (error)
+      throw new InternalServerError(
+        `Failed to upload images: ${error.message}`,
+      );
+  }
+
   getUrl(path: string): string {
     return `${this.envConfigService.getSupabaseUrl()}/storage/v1/object/public/${path}`;
   }

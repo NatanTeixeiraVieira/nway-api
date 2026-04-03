@@ -67,7 +67,7 @@ export class ProductTypeOrmRepositoryMapper {
       images: aggregate.images.map(
         (image, index) =>
           new ProductImagesSchema({
-            id: imagesIds[index].value,
+            id: imagesIds[index]?.value,
             deletedAt: null,
             deletedBy: null,
             imagePath: image.path,

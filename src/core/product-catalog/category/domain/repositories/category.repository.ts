@@ -20,4 +20,6 @@ export interface CategoryRepository
   findLastPositionByEstablishment(
     establishmentId: Id,
   ): Promise<Category | null>;
+
+  deleteCategoryProductsByProductId(productId: Id): Promise<void>;
 }

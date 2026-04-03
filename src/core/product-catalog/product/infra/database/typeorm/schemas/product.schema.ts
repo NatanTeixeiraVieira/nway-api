@@ -87,7 +87,7 @@ export class ProductSchema extends Schema<ProductSchema> {
   @OneToMany(
     () => ProductImagesSchema,
     (productImage) => productImage.product,
-    { cascade: ['insert', 'update'] },
+    { cascade: ['insert', 'update'], orphanedRowAction: 'delete' },
   )
   images: ProductImagesSchema[];
 

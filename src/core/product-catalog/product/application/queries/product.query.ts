@@ -47,6 +47,12 @@ export type FindProductById = {
   }[];
 };
 
+export type FindProductImageByIds = {
+  id: string;
+  imagePath: string;
+  position: number;
+}[];
+
 export interface ProductQuery {
   findProductsByEstablishmentPaginated(
     establishmentId: Id,
@@ -57,4 +63,9 @@ export interface ProductQuery {
     establishmentId: Id,
     id: Id,
   ): Promise<FindProductById | null>;
+
+  findProductImageByIds(
+    establishmentId: Id,
+    ids: Id[],
+  ): Promise<FindProductImageByIds | null>;
 }

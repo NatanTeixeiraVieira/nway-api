@@ -1,6 +1,7 @@
 import { Category } from '@/core/product-catalog/category/domain/entities/category.aggregate';
 import { CategoryRepository } from '@/core/product-catalog/category/domain/repositories/category.repository';
 import { CategoryTypeOrmRepositoryMapper } from '@/core/product-catalog/category/infra/database/typeorm/repositories/category-typeorm-repository.mapper';
+import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { CategorySchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,6 +11,8 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
   constructor(
     @InjectRepository(CategorySchema)
     private readonly categoryRepository: Repository<CategorySchema>,
+    @InjectRepository(CategoryProductsSchema)
+    private readonly categoryProductsRepository: Repository<CategoryProductsSchema>,
   ) {}
 
   async findByIds(ids: Id[]): Promise<Category[]> {
@@ -84,6 +87,12 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
     );
 
     await this.categoryRepository.softRemove(categorySchema);
+  }
+
+  async deleteCategoryProductsByProductId(productId: Id): Promise<void> {
+    await this.categoryProductsRepository.delete({
+      product: { id: productId.value },
+    });
   }
 
   private getRelations(): FindOptionsRelations<CategorySchema> {

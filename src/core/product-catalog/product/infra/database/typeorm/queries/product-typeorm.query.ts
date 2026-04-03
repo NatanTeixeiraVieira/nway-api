@@ -1,19 +1,23 @@
 import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
 import {
   FindProductById,
+  FindProductImageByIds,
   FindProductsPaginated,
   ProductQuery,
 } from '@/core/product-catalog/product/application/queries/product.query';
+import { ProductImagesSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-images.schema';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 export class ProductTypeOrmQuery implements ProductQuery {
   constructor(
     @InjectRepository(ProductSchema)
     private readonly productRepository: Repository<ProductSchema>,
+    @InjectRepository(ProductImagesSchema)
+    private readonly productImagesRepository: Repository<ProductImagesSchema>,
   ) {}
 
   async findProductsByEstablishmentPaginated(
@@ -123,5 +127,24 @@ export class ProductTypeOrmQuery implements ProductQuery {
           name: category.name,
         })) ?? [],
     };
+  }
+
+  async findProductImageByIds(
+    establishmentId: Id,
+    ids: Id[],
+  ): Promise<FindProductImageByIds | null> {
+    const productImages = await this.productImagesRepository.find({
+      select: {
+        id: true,
+        imagePath: true,
+        position: true,
+      },
+      where: {
+        product: { establishmentId: establishmentId.value },
+        id: In(ids.map((id) => id.value)),
+      },
+    });
+
+    return productImages;
   }
 }
