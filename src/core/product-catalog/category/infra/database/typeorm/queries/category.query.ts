@@ -1,8 +1,10 @@
 import {
   CategoryQuery,
   FindCategoriesPaginated,
+  FindCategoryProducts,
 } from '@/core/product-catalog/category/application/queries/category.query';
 import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
+import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { CategorySchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category.schema';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -13,6 +15,8 @@ export class CategoryTypeOrmQuery implements CategoryQuery {
   constructor(
     @InjectRepository(CategorySchema)
     private readonly categoryRepository: Repository<CategorySchema>,
+    @InjectRepository(CategoryProductsSchema)
+    private readonly categoryProductsRepository: Repository<CategoryProductsSchema>,
   ) {}
 
   async findCategoriesByEstablishmentIdPaginated(
@@ -29,5 +33,54 @@ export class CategoryTypeOrmQuery implements CategoryQuery {
     const categories = await paginate(queryBuilder, pagination);
 
     return categories;
+  }
+
+  async findProductsByEstablishmentIdAndCategoryId(
+    establishmentId: Id,
+    categoryId: Id,
+  ): Promise<[FindCategoryProducts[], number]> {
+    const [productsPaginated, total] = await this.categoryProductsRepository
+      .createQueryBuilder('cp')
+      .select([
+        'p.id',
+        'p.name',
+        'p.description',
+        'p.price',
+        'p.active',
+        'p.promotionType',
+        'p.promotionValue',
+        'p.promotionShowOriginal',
+        'p.promotionActive',
+        'cp.position',
+        'c.id',
+        'c.name',
+      ])
+      .leftJoinAndSelect('cp.product', 'p')
+      .leftJoinAndSelect('cp.category', 'c')
+      .leftJoinAndMapOne(
+        'p.mainImage',
+        'p.images',
+        'img',
+        `img.position = (
+          SELECT MIN(img2.position)
+          FROM product_images img2
+          WHERE img2.product_id = p.id
+        )`,
+      )
+      .loadRelationCountAndMap('p.imagesQuantity', 'p.images')
+      .where('p.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .andWhere('c.id = :categoryId', { categoryId: categoryId.value })
+      .getManyAndCount();
+
+    return [
+      productsPaginated.map(({ product, ...categoryProducts }) => ({
+        ...product,
+        potision: categoryProducts.position,
+        mainImagePath: product?.mainImage?.imagePath,
+      })) as FindCategoryProducts[],
+      total,
+    ];
   }
 }

@@ -1,5 +1,6 @@
 import { CreateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/create-category/create-category.usecase';
 import { DeleteCategoryUseCase } from '@/core/product-catalog/category/application/usecases/delete-category/delete-category.usecase';
+import { FindCategoryProductsUseCase } from '@/core/product-catalog/category/application/usecases/find-category-products/find-category-products.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product-catalog/category/application/usecases/find-paginated/find-categories-paginated.usecase';
 import { ReorderCategoryUseCase } from '@/core/product-catalog/category/application/usecases/reorder-categories/reorder-categories.usecase';
 import { UpdateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/update-category/update-category.usecase';
@@ -12,6 +13,7 @@ import { ReorderCategoriesDto } from '@/core/product-catalog/category/infra/dtos
 import { UpdateCategoryDto } from '@/core/product-catalog/category/infra/dtos/update-category.dto';
 import { CreateCategoryPresenter } from '@/core/product-catalog/category/infra/presenters/create-category.presenter';
 import { FindCategoriesPaginatedPresenter } from '@/core/product-catalog/category/infra/presenters/find-categories-paginated.presenter';
+import { FindCategoryProductsPresenter } from '@/core/product-catalog/category/infra/presenters/find-category-products.presenter';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
@@ -33,11 +35,23 @@ import {
 export class CategoryController {
   constructor(
     private readonly findCategoriesPaginatedUseCase: FindCategoriesPaginatedUseCase,
+    private readonly findCategoryProductsUseCase: FindCategoryProductsUseCase,
     private readonly createCategoryUseCase: CreateCategoryUseCase,
     private readonly updateCategoryUseCase: UpdateCategoryUseCase,
     private readonly reorderCategoryUseCase: ReorderCategoryUseCase,
     private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
   ) {}
+
+  @Permission(Permissions.CATEGORY_PRODUCTS)
+  @Get('/:categoryId/products')
+  async findCategoryProducts(
+    @Param('categoryId') categoryId: string,
+  ): Promise<FindCategoryProductsPresenter> {
+    const output = await this.findCategoryProductsUseCase.execute({
+      categoryId,
+    });
+    return new FindCategoryProductsPresenter(output);
+  }
 
   @Permission(Permissions.CATEGORY_FIND_ALL_PAGINATED)
   @Get()

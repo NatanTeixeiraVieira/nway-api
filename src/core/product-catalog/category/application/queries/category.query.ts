@@ -10,9 +10,25 @@ export type FindCategoriesPaginated = Pagination<{
   position: number;
 }>;
 
+export type FindCategoryProducts = {
+  id: string;
+  name: string;
+  description: string | null;
+  imagesQuantity: number;
+  price: number;
+  mainImagePath: string;
+  active: boolean;
+  potision: number;
+};
+
 export interface CategoryQuery {
   findCategoriesByEstablishmentIdPaginated(
     establishmentId: Id,
     params: PaginationParams,
   ): Promise<FindCategoriesPaginated>;
+
+  findProductsByEstablishmentIdAndCategoryId(
+    establishmentId: Id,
+    categoryId: Id,
+  ): Promise<[FindCategoryProducts[], number]>;
 }
