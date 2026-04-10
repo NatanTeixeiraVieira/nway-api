@@ -4,7 +4,7 @@ import { ProductCatalogPermissions } from '@/shared/domain/auth/permissions/prod
 export type PermissionsType = (typeof Permissions)[keyof typeof Permissions];
 
 export function extractPermission({ action, resource }: PermissionsType) {
-  return `${action}:${resource}`;
+  return `${resource}:${action}`;
 }
 
 export function extractPermissions(permissions: PermissionsType[]): string[] {

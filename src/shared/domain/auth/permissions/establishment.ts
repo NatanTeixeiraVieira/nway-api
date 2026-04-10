@@ -1,5 +1,8 @@
 export const EstablishmentPermissions = {
-  CREATE_PRODUCT: { action: 'create', resource: 'product' },
-  UPDATE_PRODUCT: { action: 'update', resource: 'product' },
-  DELETE_PRODUCT: { action: 'delete', resource: 'product' },
+  PRODUCT_CREATE: { action: 'create', resource: 'product' },
+  PRODUCT_UPDATE: { action: 'update', resource: 'product' },
+  PRODUCT_DELETE: { action: 'delete', resource: 'product' },
+  ROLE_CREATE: { action: 'create', resource: 'role' },
+  ROLE_UPDATE: { action: 'update', resource: 'role' },
+  ROLE_DELETE: { action: 'delete', resource: 'role' },
 } as const;

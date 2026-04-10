@@ -11,6 +11,7 @@ import {
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
@@ -58,6 +59,10 @@ export class CreateCategoryUseCase implements UseCase<Input, CategoryOutput> {
       createdBy: Id.ensure(loggedUser.id),
       lastPosition: lastCategory?.position ?? null,
     });
+
+    if (category.hasErrors()) {
+      throw new EntityValidationError(category.notification.toJSON());
+    }
 
     await this.uow.do(async () => {
       await this.categoryRepository.create(category);

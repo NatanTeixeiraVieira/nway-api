@@ -1,13 +1,16 @@
 import { CollaboratorModule } from '@/core/establishment/collaborator/infra/collaborator.module';
+import { FunctionalitySchema } from '@/core/establishment/functionality/infra/database/typeorm/schemas/functionality.schema';
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { HttpService } from '@/shared/application/services/http.service';
+import { FunctionalitySync } from '@/shared/infra/auth/database/typeorm/helpers/functionalities-sync';
 import { AuthGuard } from '@/shared/infra/auth/guards/auth.guard';
 import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
 import { AuthKeycloackService } from '@/shared/infra/auth/services/keycloack/auth-keycloack.service';
 import { HttpModule } from '@/shared/infra/services/http/http.module';
 import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Global()
 @Module({
@@ -27,6 +30,7 @@ import { JwtModule } from '@nestjs/jwt';
     }),
     HttpModule,
     CollaboratorModule,
+    TypeOrmModule.forFeature([FunctionalitySchema]),
   ],
   providers: [
     AuthGuard,
@@ -41,6 +45,7 @@ import { JwtModule } from '@nestjs/jwt';
       },
       inject: [Providers.HTTP_SERVICE, Providers.ENV_CONFIG_SERVICE],
     },
+    FunctionalitySync,
   ],
   exports: [AuthGuard, Providers.ABILITY_SERVICE, Providers.AUTH_SERVICE],
 })

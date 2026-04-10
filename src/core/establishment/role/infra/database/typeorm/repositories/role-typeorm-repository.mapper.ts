@@ -27,6 +27,10 @@ export class RoleTypeOrmRepositoryMapper {
           ? Id.ensure(roleSchema.deletedBy.id)
           : null,
       },
+      functionalities:
+        roleSchema.rolesFunctionalities?.map(({ functionality }) =>
+          Id.ensure(functionality.id),
+        ) ?? [],
     });
   }
 

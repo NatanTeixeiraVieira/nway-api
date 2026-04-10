@@ -22,6 +22,7 @@ export function RoleDataBuilder(
       updatedBy: props?.audit?.updatedBy ?? Id.ensure(),
       deletedBy: props?.audit?.deletedBy ?? null,
     },
+    functionalities: [Id.ensure(), Id.ensure()],
     ...props,
   });
 }
@@ -41,6 +42,7 @@ export function AdminRoleDataBuilder(
       updatedBy: props?.audit?.updatedBy ?? null,
       deletedBy: props?.audit?.deletedBy ?? null,
     },
+    functionalities: [Id.ensure(), Id.ensure(), Id.ensure()],
     ...props,
   });
 }

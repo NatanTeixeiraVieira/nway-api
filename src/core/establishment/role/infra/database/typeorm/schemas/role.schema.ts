@@ -1,5 +1,6 @@
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
+import { RoleFunctionalitySchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role_functionality.schema';
 import { Schema } from '@/shared/infra/database/typeorm/schemas/schema';
 import {
   Column,
@@ -9,6 +10,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -45,4 +47,10 @@ export class RoleSchema extends Schema<RoleSchema> {
   @ManyToOne(() => CollaboratorSchema, { nullable: true })
   @JoinColumn({ name: 'deleted_by' })
   deletedBy: CollaboratorSchema | null;
+
+  @OneToMany(
+    () => RoleFunctionalitySchema,
+    (rolesFunctionalities) => rolesFunctionalities.role,
+  )
+  rolesFunctionalities?: RoleFunctionalitySchema[];
 }

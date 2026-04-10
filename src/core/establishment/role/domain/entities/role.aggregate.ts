@@ -16,6 +16,22 @@ export type RoleProps = {
   establishmentId: Id | null;
   name: string;
   description: string;
+  functionalities: Id[];
+};
+
+type RoleCreateCommand = {
+  establishmentId: Id | null;
+  name: string;
+  description: string;
+  functionalities: Id[];
+  createdBy: Id;
+};
+
+type RoleUpdateCommand = {
+  name: string;
+  description: string;
+  functionalities: Id[];
+  updatedBy: Id;
 };
 
 export const RoleAdminName = 'ESTABLISHMENT_ADMIN';
@@ -23,6 +39,31 @@ export const RoleAdminName = 'ESTABLISHMENT_ADMIN';
 export interface Role extends RoleProps {}
 
 export class Role extends AggregateRoot<RoleProps, RoleAudit> {
+  static create(props: RoleCreateCommand) {
+    return new Role({
+      name: props.name,
+      description: props.description,
+      establishmentId: props.establishmentId,
+      functionalities: props.functionalities,
+      audit: {
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        createdBy: props.createdBy,
+        updatedBy: props.createdBy,
+        deletedBy: null,
+      },
+    });
+  }
+  update(props: RoleUpdateCommand) {
+    this.name = props.name;
+    this.description = props.description;
+    this.functionalities = props.functionalities;
+    this.props.audit!.updatedAt = new Date();
+    this.audit!.updatedBy = props.updatedBy;
+    this.validate();
+  }
+
   protected validate(): void {
     if (this.name !== RoleAdminName && !this.establishmentId) {
       this.notification.addError(RoleErrorCode.ESTABLISHMENT_ID_IS_REQUIRED);
