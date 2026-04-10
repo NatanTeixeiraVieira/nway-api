@@ -15,18 +15,21 @@ export class CategoryTypeOrmRepository implements CategoryRepository {
     private readonly categoryProductsRepository: Repository<CategoryProductsSchema>,
   ) {}
 
-  async findByIds(ids: Id[]): Promise<Category[]> {
+  async findByIds(ids: Id[], establishmentId: Id): Promise<Category[]> {
     const categorySchema = await this.categoryRepository.find({
-      where: { id: In(ids.map(({ value }) => value)) },
+      where: {
+        id: In(ids.map(({ value }) => value)),
+        establishmentId: establishmentId.value,
+      },
       relations: this.getRelations(),
     });
 
     return CategoryTypeOrmRepositoryMapper.toEntityList(categorySchema);
   }
 
-  async findById(id: Id): Promise<Category | null> {
+  async findById(id: Id, establishmentId: Id): Promise<Category | null> {
     const categorySchema = await this.categoryRepository.findOne({
-      where: { id: id.value },
+      where: { id: id.value, establishmentId: establishmentId.value },
       relations: this.getRelations(),
     });
 

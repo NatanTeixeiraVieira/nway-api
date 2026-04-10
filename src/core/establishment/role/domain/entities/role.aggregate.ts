@@ -55,6 +55,7 @@ export class Role extends AggregateRoot<RoleProps, RoleAudit> {
       },
     });
   }
+
   update(props: RoleUpdateCommand) {
     this.name = props.name;
     this.description = props.description;

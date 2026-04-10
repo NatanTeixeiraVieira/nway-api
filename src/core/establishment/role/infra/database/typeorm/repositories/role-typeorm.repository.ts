@@ -4,13 +4,27 @@ import { RoleTypeOrmRepositoryMapper } from '@/core/establishment/role/infra/dat
 import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsRelations, Repository } from 'typeorm';
 
 export class RoleTypeOrmRepository implements RoleRepository {
   constructor(
     @InjectRepository(RoleSchema)
     private readonly roleRepository: Repository<RoleSchema>,
   ) {}
+
+  async findById(id: Id, establishmentId: Id): Promise<Role | null> {
+    const roleSchema = await this.roleRepository.findOne({
+      relations: this.getRelations(),
+      where: {
+        id: id.value,
+        establishment: { id: establishmentId.value },
+      },
+    });
+
+    if (!roleSchema) return null;
+
+    return RoleTypeOrmRepositoryMapper.toEntity(roleSchema);
+  }
 
   async findByName(name: string): Promise<Role | null> {
     const roleSchema = await this.roleRepository.findOne({
@@ -41,5 +55,23 @@ export class RoleTypeOrmRepository implements RoleRepository {
   async create(aggregate: Role): Promise<void> {
     const schema = RoleTypeOrmRepositoryMapper.toSchema(aggregate);
     await this.roleRepository.save(schema);
+  }
+
+  async update(aggregate: Role): Promise<void> {
+    const schema = RoleTypeOrmRepositoryMapper.toSchema(aggregate);
+    await this.roleRepository.save(schema);
+  }
+
+  private getRelations(): FindOptionsRelations<RoleSchema> {
+    return {
+      establishment: true,
+      createdBy: true,
+      updatedBy: true,
+      deletedBy: true,
+      rolesFunctionalities: {
+        functionality: true,
+        role: true,
+      },
+    };
   }
 }
