@@ -34,6 +34,10 @@ type RoleUpdateCommand = {
   updatedBy: Id;
 };
 
+type RoleDeleteCommand = {
+  deletedBy: Id;
+};
+
 export const RoleAdminName = 'ESTABLISHMENT_ADMIN';
 
 export interface Role extends RoleProps {}
@@ -65,10 +69,20 @@ export class Role extends AggregateRoot<RoleProps, RoleAudit> {
     this.validate();
   }
 
+  delete(props: RoleDeleteCommand): void {
+    this.props.audit!.deletedAt = new Date();
+    this.props.audit!.deletedBy = props.deletedBy;
+    this.validate();
+
+    // TODO Add user validation on role delete
+  }
+
   protected validate(): void {
     if (this.name !== RoleAdminName && !this.establishmentId) {
       this.notification.addError(RoleErrorCode.ESTABLISHMENT_ID_IS_REQUIRED);
     }
+
+    // TODO Add validator
 
     this.copyErrors('establishmentId');
   }

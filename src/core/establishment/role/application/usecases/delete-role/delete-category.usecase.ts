@@ -1,0 +1,56 @@
+import { RoleErrorCodeApp } from '@/core/establishment/role/application/error/code/role-error-code-app';
+import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
+import {
+  Contexts,
+  LoggedUserService,
+} from '@/shared/application/auth/services/logged-user.service';
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
+import { NotFoundError } from '@/shared/application/errors/not-found-error';
+import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
+import { UseCase } from '@/shared/application/usecases/use-case';
+import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
+import { Id } from '@/shared/domain/vos/id.vo';
+
+type Input = {
+  id: string;
+};
+
+export class DeleteRoleUseCase implements UseCase<Input, void> {
+  constructor(
+    private readonly uow: UnitOfWork,
+    private readonly roleRepository: RoleRepository,
+    private readonly loggedUserService: LoggedUserService,
+  ) {}
+
+  async execute(input: Input): Promise<void> {
+    const loggedUser = this.loggedUserService.getLoggedUser(
+      Contexts.COLLABORATOR,
+    );
+
+    if (!loggedUser) {
+      throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
+    }
+
+    const id = Id.ensure(input.id);
+
+    const role = await this.roleRepository.findById(
+      id,
+      loggedUser.establishmentId,
+    );
+
+    if (!role) {
+      throw new NotFoundError(RoleErrorCodeApp.ROLE_NOT_FOUND);
+    }
+
+    role.delete({ deletedBy: Id.ensure(loggedUser.id) });
+
+    if (role.hasErrors()) {
+      throw new EntityValidationError(role.notification.toJSON());
+    }
+
+    await this.uow.do(async () => {
+      await this.roleRepository.delete(role);
+    });
+  }
+}

@@ -17,7 +17,7 @@ export function RoleCreateDocResponse() {
       responses: [
         {
           status: 422,
-          description: 'Invalid request body',
+          description: 'Invalid request body OR invalid entity attributes',
         },
         {
           status: 409,

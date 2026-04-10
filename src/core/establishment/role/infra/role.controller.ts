@@ -1,6 +1,8 @@
 import { CreateRoleUseCase } from '@/core/establishment/role/application/usecases/create-role/create-role.usecase';
+import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-category.usecase';
 import { UpdateRoleUseCase } from '@/core/establishment/role/application/usecases/update-role/update-role.usecase';
 import { RoleCreateDocResponse } from '@/core/establishment/role/infra/decorators/role-create-doc-response.decorator';
+import { RoleDeleteDocResponse } from '@/core/establishment/role/infra/decorators/role-delete-doc-response.decorator';
 import { RoleUpdateDocResponse } from '@/core/establishment/role/infra/decorators/role-update-doc-response.decorator';
 import { CreateRoleDto } from '@/core/establishment/role/infra/dtos/create-role.dto';
 import { UpdateRoleDto } from '@/core/establishment/role/infra/dtos/update-role.dto';
@@ -8,13 +10,23 @@ import { CreateRolePresenter } from '@/core/establishment/role/infra/presenters/
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
-import { Body, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
 
 @Controller('role')
 export class RoleController {
   constructor(
     private readonly createRoleUseCase: CreateRoleUseCase,
     private readonly updateRoleUseCase: UpdateRoleUseCase,
+    private readonly deleteRoleUseCase: DeleteRoleUseCase,
   ) {}
 
   @RoleCreateDocResponse()
@@ -35,5 +47,13 @@ export class RoleController {
     @Body() updateRoleDto: UpdateRoleDto,
   ): Promise<void> {
     await this.updateRoleUseCase.execute({ ...updateRoleDto, id });
+  }
+
+  @RoleDeleteDocResponse()
+  @Permission(Permissions.ROLE_DELETE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete('/:id')
+  async deleteRole(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.deleteRoleUseCase.execute({ id });
   }
 }

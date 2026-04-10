@@ -2,6 +2,7 @@ import { RoleProviders } from '@/core/establishment/role/application/constants/p
 import { RoleOutputMapper } from '@/core/establishment/role/application/outputs/role.output';
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
 import { CreateRoleUseCase } from '@/core/establishment/role/application/usecases/create-role/create-role.usecase';
+import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-category.usecase';
 import { UpdateRoleUseCase } from '@/core/establishment/role/application/usecases/update-role/update-role.usecase';
 import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
 import { RoleTypeOrmRepository } from '@/core/establishment/role/infra/database/typeorm/repositories/role-typeorm.repository';
@@ -54,6 +55,21 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         loggedUserService: LoggedUserService,
       ) => {
         return new UpdateRoleUseCase(uow, roleRepository, loggedUserService);
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        RoleProviders.ROLE_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+    {
+      provide: DeleteRoleUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        roleRepository: RoleRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new DeleteRoleUseCase(uow, roleRepository, loggedUserService);
       },
       inject: [
         Providers.UNIT_OF_WORK,

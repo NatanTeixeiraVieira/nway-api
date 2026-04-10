@@ -62,6 +62,17 @@ export class RoleTypeOrmRepository implements RoleRepository {
     await this.roleRepository.save(schema);
   }
 
+  async delete(aggregate: Role): Promise<void> {
+    const roleSchema = RoleTypeOrmRepositoryMapper.toSchema(aggregate);
+
+    await this.roleRepository.update(
+      { id: roleSchema.id },
+      { deletedBy: roleSchema.deletedBy },
+    );
+
+    await this.roleRepository.softRemove(roleSchema);
+  }
+
   private getRelations(): FindOptionsRelations<RoleSchema> {
     return {
       establishment: true,
