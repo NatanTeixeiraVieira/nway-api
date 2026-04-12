@@ -22,9 +22,9 @@ export class CaslAbilityService implements AbilityService {
     const { can, build } = new AbilityBuilder<AppAbility>(PureAbility);
 
     userContext.permissions.forEach((permission) => {
-      const [action, resource] = permission.split(':') as [
-        PermissionActions,
+      const [resource, action] = permission.split(':') as [
         PermissionResources,
+        PermissionActions,
       ];
 
       can(action, resource);
