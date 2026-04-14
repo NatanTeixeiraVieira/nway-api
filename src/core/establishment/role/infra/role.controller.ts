@@ -1,3 +1,4 @@
+import { FindRolesPaginatedUseCase } from '@/core/establishment/role/application/find-paginated/find-roles-paginated.usecase';
 import { CreateRoleUseCase } from '@/core/establishment/role/application/usecases/create-role/create-role.usecase';
 import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-category.usecase';
 import { UpdateRoleUseCase } from '@/core/establishment/role/application/usecases/update-role/update-role.usecase';
@@ -7,27 +8,43 @@ import { RoleUpdateDocResponse } from '@/core/establishment/role/infra/decorator
 import { CreateRoleDto } from '@/core/establishment/role/infra/dtos/create-role.dto';
 import { UpdateRoleDto } from '@/core/establishment/role/infra/dtos/update-role.dto';
 import { CreateRolePresenter } from '@/core/establishment/role/infra/presenters/create-role.presenter';
+import { FindRolesPaginatedPresenter } from '@/core/establishment/role/infra/presenters/find-roles-paginated.presenter';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
+import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
 import {
   Body,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 
 @Controller('role')
 export class RoleController {
   constructor(
+    private readonly findRolesPaginatedUseCase: FindRolesPaginatedUseCase,
     private readonly createRoleUseCase: CreateRoleUseCase,
     private readonly updateRoleUseCase: UpdateRoleUseCase,
     private readonly deleteRoleUseCase: DeleteRoleUseCase,
   ) {}
+
+  @Permission(Permissions.ROLE_FIND_ALL_PAGINATED)
+  @Get()
+  async findRolesPaginated(
+    @Query() paginationQuery: PaginationQueryDto,
+  ): Promise<FindRolesPaginatedPresenter> {
+    const output = await this.findRolesPaginatedUseCase.execute({
+      pagination: paginationQuery,
+    });
+    return new FindRolesPaginatedPresenter(output);
+  }
 
   @RoleCreateDocResponse()
   @Permission(Permissions.ROLE_CREATE)

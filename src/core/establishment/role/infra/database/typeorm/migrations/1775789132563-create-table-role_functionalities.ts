@@ -4,6 +4,8 @@ export class CreateTableRoleFunctionalities1775788010621 implements MigrationInt
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
       CREATE TABLE roles_functionalities (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
         functionality_id UUID NOT NULL,
         role_id UUID NOT NULL,
 
