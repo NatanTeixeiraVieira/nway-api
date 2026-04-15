@@ -61,11 +61,11 @@ export class Role extends AggregateRoot<RoleProps, RoleAudit> {
   }
 
   update(props: RoleUpdateCommand) {
-    this.name = props.name;
-    this.description = props.description;
-    this.functionalities = props.functionalities;
+    this.props.name = props.name;
+    this.props.description = props.description;
+    this.props.functionalities = props.functionalities;
     this.props.audit!.updatedAt = new Date();
-    this.audit!.updatedBy = props.updatedBy;
+    this.props.audit!.updatedBy = props.updatedBy;
     this.validate();
   }
 

@@ -30,6 +30,9 @@ export class FindCollaboratorUserByIdService {
       isEnabled: collaborator.isEnabled() && establishment.isEnabled(),
       permissions: extractPermissions([
         Permissions.ROLE_FIND_ALL_PAGINATED,
+        Permissions.ROLE_CREATE,
+        Permissions.ROLE_UPDATE,
+        Permissions.ROLE_DELETE,
         Permissions.CATEGORY_FIND_ALL_PAGINATED,
         Permissions.CATEGORY_PRODUCTS,
         Permissions.CATEGORY_REORDER_PRODUCTS,

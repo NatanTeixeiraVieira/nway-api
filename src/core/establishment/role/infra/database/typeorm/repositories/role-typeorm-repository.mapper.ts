@@ -1,7 +1,9 @@
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
+import { FunctionalitySchema } from '@/core/establishment/functionality/infra/database/typeorm/schemas/functionality.schema';
 import { Role } from '@/core/establishment/role/domain/entities/role.aggregate';
 import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
+import { RoleFunctionalitySchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role_functionality.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 export class RoleTypeOrmRepositoryMapper {
@@ -60,6 +62,11 @@ export class RoleTypeOrmRepositoryMapper {
       deletedBy: aggregate.audit?.deletedBy?.value
         ? CollaboratorSchema.from({ id: aggregate.audit.deletedBy?.value })
         : null,
+      rolesFunctionalities: aggregate.functionalities.map((id) =>
+        RoleFunctionalitySchema.from({
+          functionality: FunctionalitySchema.from({ id: id.value }),
+        }),
+      ),
     });
   }
 }

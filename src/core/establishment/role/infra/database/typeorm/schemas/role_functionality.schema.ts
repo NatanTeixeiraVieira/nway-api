@@ -3,6 +3,7 @@ import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/sch
 import { Schema } from '@/shared/infra/database/typeorm/schemas/schema';
 import {
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -18,7 +19,7 @@ import {
 ])
 @Index('idx_roles_functionalities__functionality_id', ['functionality'])
 @Index('idx_roles_functionalities__role_id', ['role'])
-export class RoleFunctionalitySchema extends Schema<FunctionalitySchema> {
+export class RoleFunctionalitySchema extends Schema<RoleFunctionalitySchema> {
   @JoinColumn({ name: 'functionality_id' })
   @ManyToOne(() => FunctionalitySchema)
   functionality: FunctionalitySchema;
@@ -32,4 +33,7 @@ export class RoleFunctionalitySchema extends Schema<FunctionalitySchema> {
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+  deletedAt: Date | null;
 }

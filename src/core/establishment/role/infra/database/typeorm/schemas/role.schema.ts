@@ -51,6 +51,7 @@ export class RoleSchema extends Schema<RoleSchema> {
   @OneToMany(
     () => RoleFunctionalitySchema,
     (rolesFunctionalities) => rolesFunctionalities.role,
+    { cascade: ['insert', 'update'] },
   )
   rolesFunctionalities?: RoleFunctionalitySchema[];
 }

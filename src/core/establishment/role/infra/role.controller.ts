@@ -1,6 +1,6 @@
-import { FindRolesPaginatedUseCase } from '@/core/establishment/role/application/find-paginated/find-roles-paginated.usecase';
 import { CreateRoleUseCase } from '@/core/establishment/role/application/usecases/create-role/create-role.usecase';
 import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-category.usecase';
+import { FindRolesPaginatedUseCase } from '@/core/establishment/role/application/usecases/find-paginated/find-roles-paginated.usecase';
 import { UpdateRoleUseCase } from '@/core/establishment/role/application/usecases/update-role/update-role.usecase';
 import { RoleCreateDocResponse } from '@/core/establishment/role/infra/decorators/role-create-doc-response.decorator';
 import { RoleDeleteDocResponse } from '@/core/establishment/role/infra/decorators/role-delete-doc-response.decorator';

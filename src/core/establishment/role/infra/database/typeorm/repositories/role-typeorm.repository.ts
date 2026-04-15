@@ -2,6 +2,7 @@ import { Role } from '@/core/establishment/role/domain/entities/role.aggregate';
 import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
 import { RoleTypeOrmRepositoryMapper } from '@/core/establishment/role/infra/database/typeorm/repositories/role-typeorm-repository.mapper';
 import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
+import { RoleFunctionalitySchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role_functionality.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsRelations, Repository } from 'typeorm';
@@ -10,6 +11,8 @@ export class RoleTypeOrmRepository implements RoleRepository {
   constructor(
     @InjectRepository(RoleSchema)
     private readonly roleRepository: Repository<RoleSchema>,
+    @InjectRepository(RoleFunctionalitySchema)
+    private readonly roleFunctionalityRepository: Repository<RoleFunctionalitySchema>,
   ) {}
 
   async findById(id: Id, establishmentId: Id): Promise<Role | null> {
@@ -59,17 +62,23 @@ export class RoleTypeOrmRepository implements RoleRepository {
 
   async update(aggregate: Role): Promise<void> {
     const schema = RoleTypeOrmRepositoryMapper.toSchema(aggregate);
+    await this.roleFunctionalityRepository.delete({
+      role: { id: aggregate.id.value },
+    });
     await this.roleRepository.save(schema);
   }
 
   async delete(aggregate: Role): Promise<void> {
     const roleSchema = RoleTypeOrmRepositoryMapper.toSchema(aggregate);
 
+    await this.roleFunctionalityRepository.softDelete({
+      role: { id: roleSchema.id },
+    });
+
     await this.roleRepository.update(
       { id: roleSchema.id },
       { deletedBy: roleSchema.deletedBy },
     );
-
     await this.roleRepository.softRemove(roleSchema);
   }
 
