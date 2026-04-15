@@ -1,4 +1,4 @@
-import { EstablishmentErrorCodeApp } from '@/core/billing/application/errors/code/billing-error-code-app';
+import { BillingErrorCodeApp } from '@/core/billing/application/errors/code/billing-error-code-app';
 import { BillingRepository } from '@/core/billing/domain/repositories/billing.repository';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { InternalServerError } from '@/shared/application/errors/internal-server-error';
@@ -34,9 +34,7 @@ export class InitEstablishmentRegisterCheckoutUseCase implements UseCase<
       );
 
     if (!isEstablishmentActive) {
-      throw new NotFoundError(
-        EstablishmentErrorCodeApp.ESTABLISHMENT_NOT_FOUND,
-      );
+      throw new NotFoundError(BillingErrorCodeApp.ESTABLISHMENT_NOT_FOUND);
     }
 
     const planId = this.envConfigService.getPlanId();

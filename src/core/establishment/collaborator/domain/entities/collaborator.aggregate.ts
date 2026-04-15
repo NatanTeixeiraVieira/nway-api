@@ -34,6 +34,14 @@ type CollaboratorCreateAdminCommand = {
   verifyEmailCode: string;
 };
 
+type CollaboratorCreateCommand = {
+  establishmentId: Id;
+  roleId: Id;
+  name: string;
+  email: string;
+  active: boolean;
+};
+
 export interface Collaborator extends CollaboratorProps {}
 
 export const verifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
@@ -53,6 +61,28 @@ export class Collaborator extends AggregateRoot<
       forgotPasswordEmailVerificationToken: null,
       roleId: props.roleId,
       active: false,
+      audit: {
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        createdBy: null,
+        updatedBy: null,
+        deletedBy: null,
+      },
+    });
+  }
+
+  static create(props: CollaboratorCreateCommand) {
+    return new Collaborator({
+      establishmentId: props.establishmentId,
+      name: props.name,
+      email: new Email(props.email),
+      emailVerified: new Date(),
+      verifyEmailCodeCreatedAt: null,
+      verifyEmailCode: null,
+      forgotPasswordEmailVerificationToken: null,
+      roleId: props.roleId,
+      active: props.active,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),

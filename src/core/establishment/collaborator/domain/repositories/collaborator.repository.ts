@@ -16,4 +16,5 @@ export interface CollaboratorRepository
     establishmentId: Id,
     roleId: Id,
   ): Promise<Collaborator | null>;
+  existsByEmail(email: string): Promise<boolean>;
 }
