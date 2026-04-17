@@ -30,10 +30,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     { provide: RoleProviders.ROLE_QUERY, useClass: RoleTypeOrmQuery },
     {
       provide: RoleProviders.FIND_ROLE_SERVICE,
-      useFactory: (roleRepository: RoleRepository) => {
-        return new FindRoleService(roleRepository);
+      useFactory: (
+        roleRepository: RoleRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindRoleService(roleRepository, loggedUserService);
       },
-      inject: [RoleProviders.ROLE_REPOSITORY],
+      inject: [RoleProviders.ROLE_REPOSITORY, Providers.LOGGED_USER_SERVICE],
     },
     {
       provide: FindRolesPaginatedUseCase,

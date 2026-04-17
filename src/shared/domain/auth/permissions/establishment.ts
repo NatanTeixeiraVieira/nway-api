@@ -6,4 +6,5 @@ export const EstablishmentPermissions = {
   ROLE_CREATE: { action: 'create', resource: 'role' },
   ROLE_UPDATE: { action: 'update', resource: 'role' },
   ROLE_DELETE: { action: 'delete', resource: 'role' },
+  COLLABORATOR_CREATE: { action: 'create', resource: 'collaborator' },
 } as const;

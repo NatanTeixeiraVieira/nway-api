@@ -12,6 +12,10 @@ export class CollaboratorTypeOrmRepository implements CollaboratorRepository {
     private readonly collaboratorRepository: Repository<CollaboratorSchema>,
   ) {}
 
+  async existsByEmail(email: string): Promise<boolean> {
+    return await this.collaboratorRepository.existsBy({ email });
+  }
+
   async findByEstablishmentIdAndRoleId(
     establishmentId: Id,
     roleId: Id,

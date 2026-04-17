@@ -26,7 +26,10 @@ type Input = {
   roleId: string;
 };
 
-export class CheckEmailUseCase implements UseCase<Input, CollaboratorOutput> {
+export class CreateCollaboratorUseCase implements UseCase<
+  Input,
+  CollaboratorOutput
+> {
   constructor(
     private readonly uow: UnitOfWork,
     private readonly collaboratorRepository: CollaboratorRepository,

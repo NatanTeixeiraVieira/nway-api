@@ -5,6 +5,7 @@ import { AuthTokenService } from '@/core/establishment/collaborator/application/
 import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
+import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
@@ -18,6 +19,7 @@ import { RoleProviders } from '@/core/establishment/role/application/constants/p
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
 import { RoleModule } from '@/core/establishment/role/infra/role.module';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { CookiesService } from '@/shared/application/services/cookies.service';
@@ -131,6 +133,34 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.UNIT_OF_WORK,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         CollaboratorOutputMapper,
+        Providers.AUTH_SERVICE,
+      ],
+    },
+    {
+      provide: CreateCollaboratorUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        collaboratorRepository: CollaboratorRepository,
+        collaboratorOutputMapper: CollaboratorOutputMapper,
+        findRoleService: FindRoleService,
+        loggedUserService: LoggedUserService,
+        authService: AuthService,
+      ) => {
+        return new CreateCollaboratorUseCase(
+          uow,
+          collaboratorRepository,
+          collaboratorOutputMapper,
+          findRoleService,
+          loggedUserService,
+          authService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        CollaboratorOutputMapper,
+        RoleProviders.FIND_ROLE_SERVICE,
+        Providers.LOGGED_USER_SERVICE,
         Providers.AUTH_SERVICE,
       ],
     },
