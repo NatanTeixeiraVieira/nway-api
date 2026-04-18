@@ -3,13 +3,16 @@ import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/app
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
+import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorCheckEmailDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-check-email-doc-response.decorator';
 import { CollaboratorCreateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-create-doc-response.decorator';
 import { CollaboratorLoginDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-login-doc-response.decorator';
 import { CollaboratorRefreshTokenDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-refresh-token-doc-response.decorator';
+import { CollaboratorUpdateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-update-doc-response.decorator';
 import { CheckEmailDto } from '@/core/establishment/collaborator/infra/dtos/check-email.dto';
 import { CreateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/create-collaborator.dto';
 import { LoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
+import { UpdateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/update-collaborator.dto';
 import { CreateCollaboratorPresenter } from '@/core/establishment/collaborator/infra/presenters/create-collaborator.presenter';
 import { FindCollaboratorsPaginatedPresenter } from '@/core/establishment/collaborator/infra/presenters/find-collaborators-paginated.presenter';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
@@ -23,7 +26,10 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
+  Put,
   Query,
   Req,
 } from '@nestjs/common';
@@ -37,6 +43,7 @@ export class CollaboratorController {
     private readonly collaboratorLoginUseCase: CollaboratorLoginUseCase,
     private readonly collaboratorRefreshTokenUseCase: CollaboratorRefreshTokenUseCase,
     private readonly createCollaboratorUseCase: CreateCollaboratorUseCase,
+    private readonly updateCollaboratorUseCase: UpdateCollaboratorUseCase,
   ) {}
 
   @Permission(Permissions.COLLABORATOR_FIND_ALL_PAGINATED)
@@ -60,6 +67,19 @@ export class CollaboratorController {
       createCollaboratorDto,
     );
     return new CreateCollaboratorPresenter(output);
+  }
+
+  @CollaboratorUpdateDocResponse()
+  @Permission(Permissions.COLLABORATOR_UPDATE)
+  @Put('/:id')
+  async updateCollaborator(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateCollaboratorDto: UpdateCollaboratorDto,
+  ): Promise<void> {
+    await this.updateCollaboratorUseCase.execute({
+      ...updateCollaboratorDto,
+      id,
+    });
   }
 
   @CollaboratorCheckEmailDocResponse()

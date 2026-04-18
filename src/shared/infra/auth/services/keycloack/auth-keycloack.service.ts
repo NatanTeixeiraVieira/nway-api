@@ -3,6 +3,7 @@ import {
   AuthLoginResponse,
   AuthService,
   CreateAuthUserParams,
+  UpdateAuthUserParams,
 } from '@/shared/application/auth/services/auth.service';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
@@ -50,6 +51,47 @@ export class AuthKeycloackService implements AuthService {
       ],
     };
     await this.httpService.post(url, body, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+
+  // TODO The username is read-only in Keycloak; to make it read-only, replace the email address in the username with another field.
+  async updateAuthUser(user: UpdateAuthUserParams): Promise<void> {
+    const { accessToken } = await this.login({
+      login: this.envConfigService.getPlatformAdminUserLogin(),
+      password: this.envConfigService.getPlatformAdminUserPassword(),
+    });
+
+    const { userId } = await this.findUserByEmail(
+      user.previousEmail,
+      accessToken,
+    );
+
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+
+    const body: Record<string, unknown> = {
+      email: user.email,
+      firstName: user.email,
+      lastName: user.email,
+      enabled: user.enabled,
+      emailVerified: user.emailVerified,
+    };
+
+    if (user.password) {
+      body.credentials = [
+        {
+          type: 'password',
+          value: user.password,
+          temporary: false,
+        },
+      ];
+    }
+
+    await this.httpService.put(updateUrl, body, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',

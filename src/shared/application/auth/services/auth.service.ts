@@ -11,6 +11,14 @@ export type CreateAuthUserParams = {
   password: string;
 };
 
+export type UpdateAuthUserParams = {
+  previousEmail: string;
+  email: string;
+  enabled: boolean;
+  emailVerified: boolean;
+  password: string;
+};
+
 export type AuthLoginResponse = {
   accessToken: string;
   refreshToken: string;
@@ -23,6 +31,7 @@ export type AuthLoginParams = {
 
 export interface AuthService {
   createAuthUser(user: CreateAuthUserParams): Promise<void>;
+  updateAuthUser(user: UpdateAuthUserParams): Promise<void>;
   activateAuthUser(email: string): Promise<void>;
   generateEmailVerificationCode(): Promise<string>;
   checkEmail(email: string): Promise<void>;

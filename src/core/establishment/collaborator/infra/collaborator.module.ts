@@ -10,6 +10,7 @@ import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/app
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
+import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { CollaboratorController } from '@/core/establishment/collaborator/infra/controllers/collaborator.controller';
 import { CollaboratorTypeOrmQuery } from '@/core/establishment/collaborator/infra/database/typeorm/queries/collaborator.query';
@@ -168,6 +169,31 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         CollaboratorOutputMapper,
         RoleProviders.FIND_ROLE_SERVICE,
         Providers.LOGGED_USER_SERVICE,
+        Providers.AUTH_SERVICE,
+      ],
+    },
+    {
+      provide: UpdateCollaboratorUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        collaboratorRepository: CollaboratorRepository,
+        loggedUserService: LoggedUserService,
+        findRoleService: FindRoleService,
+        authService: AuthService,
+      ) => {
+        return new UpdateCollaboratorUseCase(
+          uow,
+          collaboratorRepository,
+          loggedUserService,
+          findRoleService,
+          authService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        RoleProviders.FIND_ROLE_SERVICE,
         Providers.AUTH_SERVICE,
       ],
     },

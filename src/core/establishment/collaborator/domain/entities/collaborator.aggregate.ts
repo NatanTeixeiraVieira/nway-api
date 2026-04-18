@@ -40,6 +40,15 @@ type CollaboratorCreateCommand = {
   name: string;
   email: string;
   active: boolean;
+  createdBy: Id;
+};
+
+type CollaboratorUpdateCommand = {
+  roleId: Id;
+  name: string;
+  email: string;
+  active: boolean;
+  updatedBy: Id;
 };
 
 export interface Collaborator extends CollaboratorProps {}
@@ -50,7 +59,9 @@ export class Collaborator extends AggregateRoot<
   CollaboratorProps,
   CollaboratorAudit
 > {
-  static createCollaboratorAdmin(props: CollaboratorCreateAdminCommand) {
+  static createCollaboratorAdmin(
+    props: CollaboratorCreateAdminCommand,
+  ): Collaborator {
     return new Collaborator({
       establishmentId: props.establishmentId,
       name: props.name,
@@ -72,7 +83,7 @@ export class Collaborator extends AggregateRoot<
     });
   }
 
-  static create(props: CollaboratorCreateCommand) {
+  static create(props: CollaboratorCreateCommand): Collaborator {
     return new Collaborator({
       establishmentId: props.establishmentId,
       name: props.name,
@@ -87,11 +98,21 @@ export class Collaborator extends AggregateRoot<
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
-        createdBy: null,
-        updatedBy: null,
+        createdBy: props.createdBy,
+        updatedBy: props.createdBy,
         deletedBy: null,
       },
     });
+  }
+
+  update(props: CollaboratorUpdateCommand): void {
+    this.props.roleId = props.roleId;
+    this.props.name = props.name;
+    this.props.email = new Email(props.email);
+    this.props.active = props.active;
+    this.props.audit!.updatedAt = new Date();
+    this.props.audit!.updatedBy = props.updatedBy;
+    this.validate();
   }
 
   checkEmail(code: string) {
@@ -136,6 +157,7 @@ export class Collaborator extends AggregateRoot<
 
     this.copyErrors('email');
     this.copyErrors('establishmentId');
+    this.copyErrors('roleId');
   }
 
   private copyErrors(key: NotifiableKeys<CollaboratorProps>) {
