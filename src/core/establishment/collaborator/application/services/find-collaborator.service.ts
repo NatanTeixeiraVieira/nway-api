@@ -34,6 +34,7 @@ export class FindCollaboratorUserByIdService {
         Permissions.ROLE_UPDATE,
         Permissions.ROLE_DELETE,
         Permissions.COLLABORATOR_CREATE,
+        Permissions.COLLABORATOR_FIND_ALL_PAGINATED,
         Permissions.CATEGORY_FIND_ALL_PAGINATED,
         Permissions.CATEGORY_PRODUCTS,
         Permissions.CATEGORY_REORDER_PRODUCTS,

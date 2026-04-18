@@ -1,5 +1,6 @@
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
 import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
+import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
 import { CollaboratorCheckEmailDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-check-email-doc-response.decorator';
@@ -10,22 +11,44 @@ import { CheckEmailDto } from '@/core/establishment/collaborator/infra/dtos/chec
 import { CreateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/create-collaborator.dto';
 import { LoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
 import { CreateCollaboratorPresenter } from '@/core/establishment/collaborator/infra/presenters/create-collaborator.presenter';
+import { FindCollaboratorsPaginatedPresenter } from '@/core/establishment/collaborator/infra/presenters/find-collaborators-paginated.presenter';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
-import { Body, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
+import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
+import {
+  Body,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { FastifyRequest } from 'fastify';
 
 @Controller('collaborator')
 export class CollaboratorController {
   constructor(
+    private readonly findCollaboratorsPaginatedUseCase: FindCollaboratorsPaginatedUseCase,
     private readonly checkEmailUseCase: CheckEmailUseCase,
     private readonly collaboratorLoginUseCase: CollaboratorLoginUseCase,
     private readonly collaboratorRefreshTokenUseCase: CollaboratorRefreshTokenUseCase,
     private readonly createCollaboratorUseCase: CreateCollaboratorUseCase,
   ) {}
+
+  @Permission(Permissions.COLLABORATOR_FIND_ALL_PAGINATED)
+  @Get()
+  async findCollaboratorsPaginated(
+    @Query() paginationQuery: PaginationQueryDto,
+  ): Promise<FindCollaboratorsPaginatedPresenter> {
+    const output = await this.findCollaboratorsPaginatedUseCase.execute({
+      pagination: paginationQuery,
+    });
+    return new FindCollaboratorsPaginatedPresenter(output);
+  }
 
   @CollaboratorCreateDocResponse()
   @Permission(Permissions.COLLABORATOR_CREATE)

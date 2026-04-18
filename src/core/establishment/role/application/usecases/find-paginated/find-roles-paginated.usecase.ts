@@ -34,11 +34,7 @@ export class FindRolesPaginatedUseCase implements UseCase<Input, Output> {
 
     return await this.roleQuery.findAllRolesByEstablishmentId(
       loggedUser?.establishmentId,
-      {
-        ...pagination,
-        orderBy: pagination.orderBy ?? 'position',
-        orderDirection: pagination.orderDirection ?? 'ASC',
-      },
+      pagination,
     );
   }
 }

@@ -1,15 +1,18 @@
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { CollaboratorOutputMapper } from '@/core/establishment/collaborator/application/outputs/collaborator.output';
+import { CollaboratorQuery } from '@/core/establishment/collaborator/application/queries/collaborator.query';
 import { ActivateCollaboratorAdminService } from '@/core/establishment/collaborator/application/services/activate-collaborator.service';
 import { AuthTokenService } from '@/core/establishment/collaborator/application/services/auth-tokens.service';
 import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
 import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
+import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { CollaboratorController } from '@/core/establishment/collaborator/infra/controllers/collaborator.controller';
+import { CollaboratorTypeOrmQuery } from '@/core/establishment/collaborator/infra/database/typeorm/queries/collaborator.query';
 import { CollaboratorTypeOrmRepository } from '@/core/establishment/collaborator/infra/database/typeorm/repositories/collaborator-typeorm.repository';
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
@@ -42,6 +45,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   ],
   controllers: [CollaboratorController],
   providers: [
+    {
+      provide: CollaboratorProviders.COLLABORATOR_QUERY,
+      useClass: CollaboratorTypeOrmQuery,
+    },
     {
       provide: CollaboratorProviders.ACTIVATE_COLLABORATOR_ADMIN_SERVICE,
       useFactory: (
@@ -162,6 +169,22 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         RoleProviders.FIND_ROLE_SERVICE,
         Providers.LOGGED_USER_SERVICE,
         Providers.AUTH_SERVICE,
+      ],
+    },
+    {
+      provide: FindCollaboratorsPaginatedUseCase,
+      useFactory: (
+        collaboratorQuery: CollaboratorQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindCollaboratorsPaginatedUseCase(
+          collaboratorQuery,
+          loggedUserService,
+        );
+      },
+      inject: [
+        CollaboratorProviders.COLLABORATOR_QUERY,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {
