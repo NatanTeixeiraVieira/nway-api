@@ -1,4 +1,8 @@
 import {
+  RolePermissions,
+  RoleQuery,
+} from '@/core/establishment/role/application/queries/role.query';
+import {
   Role,
   RoleAdminName,
 } from '@/core/establishment/role/domain/entities/role.aggregate';
@@ -14,6 +18,7 @@ export class FindRoleService {
   constructor(
     private readonly roleRepository: RoleRepository,
     private readonly loggedUserService: LoggedUserService,
+    private readonly roleQuery: RoleQuery,
   ) {}
 
   async findAdminRole(): Promise<Role> {
@@ -35,5 +40,17 @@ export class FindRoleService {
       Id.ensure(id),
       loggedUser.establishmentId,
     );
+  }
+
+  async findRolePermissions(
+    id: string,
+    establishmentId: string,
+  ): Promise<RolePermissions[]> {
+    const [permissions] = await this.roleQuery.findPermissions(
+      Id.ensure(id),
+      Id.ensure(establishmentId),
+    );
+
+    return permissions;
   }
 }

@@ -1,7 +1,7 @@
 import { RoleProviders } from '@/core/establishment/role/application/constants/providers';
 import { RoleOutputMapper } from '@/core/establishment/role/application/outputs/role.output';
 import { RoleQuery } from '@/core/establishment/role/application/queries/role.query';
-import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { CreateRoleUseCase } from '@/core/establishment/role/application/usecases/create-role/create-role.usecase';
 import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-role.usecase';
 import { FindRolesPaginatedUseCase } from '@/core/establishment/role/application/usecases/find-paginated/find-roles-paginated.usecase';
@@ -33,10 +33,19 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       useFactory: (
         roleRepository: RoleRepository,
         loggedUserService: LoggedUserService,
+        roleQuery: RoleQuery,
       ) => {
-        return new FindRoleService(roleRepository, loggedUserService);
+        return new FindRoleService(
+          roleRepository,
+          loggedUserService,
+          roleQuery,
+        );
       },
-      inject: [RoleProviders.ROLE_REPOSITORY, Providers.LOGGED_USER_SERVICE],
+      inject: [
+        RoleProviders.ROLE_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        RoleProviders.ROLE_QUERY,
+      ],
     },
     {
       provide: FindRolesPaginatedUseCase,

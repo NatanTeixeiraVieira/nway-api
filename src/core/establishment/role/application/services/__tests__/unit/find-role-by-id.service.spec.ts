@@ -1,4 +1,4 @@
-import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { RoleAdminName } from '@/core/establishment/role/domain/entities/role.aggregate';
 import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
 import { AdminRoleDataBuilder } from '@/core/establishment/role/domain/testing/helpers/role-data-builder';

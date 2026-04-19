@@ -6,7 +6,7 @@ import { Collaborator } from '@/core/establishment/collaborator/domain/entities/
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
-import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import {
   Contexts,

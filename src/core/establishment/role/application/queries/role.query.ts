@@ -15,6 +15,10 @@ type FindRoles = {
   }[];
 };
 
+export type RolePermissions = {
+  code: string;
+};
+
 export type FindRolesPaginated = Pagination<FindRoles>;
 
 export interface RoleQuery {
@@ -22,4 +26,8 @@ export interface RoleQuery {
     establishmentId: Id,
     params: PaginationParams,
   ): Promise<FindRolesPaginated>;
+  findPermissions(
+    id: Id,
+    establishmentId: Id,
+  ): Promise<[RolePermissions[], number]>;
 }

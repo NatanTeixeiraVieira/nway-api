@@ -1,7 +1,7 @@
 import { CollaboratorErrorCodeApp } from '@/core/establishment/collaborator/application/error/code/collaborator-error-code-app';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
-import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import {
   Contexts,

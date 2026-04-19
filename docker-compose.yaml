@@ -7,7 +7,7 @@ services:
     ports:
       - '${DB_PORT}:5432'
     volumes:
-      - .docker/dbdata:/var/lib/postgresql
+      - dbdata:/var/lib/postgresql
     environment:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_DB=${DB_NAME}
@@ -47,3 +47,6 @@ services:
     ports:
       - '1025:1025'
       - '8025:8025'
+
+volumes:
+  dbdata:

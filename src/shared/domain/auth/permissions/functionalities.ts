@@ -2,62 +2,112 @@ import { FunctionalityProps } from '@/core/establishment/functionality/domain/fu
 import {
   extractPermission,
   Permissions,
+  PermissionsKeys,
 } from '@/shared/domain/auth/permissions/permissions';
 
-export const FUNCTIONALITIES = [
-  {
+const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
+  CATEGORY_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.CATEGORY_FIND_ALL_PAGINATED),
     name: 'Listar categorias (paginado)',
     description: 'Permite listar categorias de forma paginada',
   },
-  {
+  CATEGORY_PRODUCTS: {
     code: extractPermission(Permissions.CATEGORY_PRODUCTS),
     name: 'Listar produtos da categoria',
     description: 'Permite visualizar os produtos de uma categoria',
   },
-  {
+  CATEGORY_REORDER_PRODUCTS: {
     code: extractPermission(Permissions.CATEGORY_REORDER_PRODUCTS),
     name: 'Reordenar produtos da categoria',
     description: 'Permite alterar a ordem dos produtos dentro de uma categoria',
   },
-  {
+  CATEGORY_CREATE: {
     code: extractPermission(Permissions.CATEGORY_CREATE),
     name: 'Criar categoria',
     description: 'Permite criar categorias',
   },
-  {
+  CATEGORY_UPDATE: {
     code: extractPermission(Permissions.CATEGORY_UPDATE),
     name: 'Atualizar categoria',
     description: 'Permite atualizar categorias',
   },
-  {
+  CATEGORY_REORDER: {
     code: extractPermission(Permissions.CATEGORY_REORDER),
     name: 'Reordenar categorias',
     description: 'Permite alterar a ordem das categorias',
   },
-  {
+  CATEGORY_DELETE: {
     code: extractPermission(Permissions.CATEGORY_DELETE),
     name: 'Deletar categoria',
     description: 'Permite deletar categorias',
   },
-  {
+  PRODUCT_CREATE: {
     code: extractPermission(Permissions.PRODUCT_CREATE),
     name: 'Criar produto',
     description: 'Permite criar produtos',
   },
-  {
+  PRODUCT_UPDATE: {
     code: extractPermission(Permissions.PRODUCT_UPDATE),
     name: 'Atualizar produto',
     description: 'Permite atualizar produtos',
   },
-  {
+  PRODUCT_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.PRODUCT_FIND_ALL_PAGINATED),
     name: 'Listar produtos (paginado)',
     description: 'Permite listar produtos de forma paginada',
   },
-  {
+  PRODUCT_FIND_BY_ID: {
     code: extractPermission(Permissions.PRODUCT_FIND_BY_ID),
     name: 'Buscar produto por ID',
     description: 'Permite buscar um produto específico pelo ID',
   },
-] satisfies FunctionalityProps[];
+  PRODUCT_DELETE: {
+    code: extractPermission(Permissions.PRODUCT_DELETE),
+    name: 'Deletar produto',
+    description: 'Permite deletar produtos',
+  },
+  ROLE_FIND_ALL_PAGINATED: {
+    code: extractPermission(Permissions.ROLE_FIND_ALL_PAGINATED),
+    name: 'Listar cargos (paginado)',
+    description: 'Permite listar cargos de forma paginada',
+  },
+  ROLE_CREATE: {
+    code: extractPermission(Permissions.ROLE_CREATE),
+    name: 'Criar cargo',
+    description: 'Permite criar cargos',
+  },
+  ROLE_UPDATE: {
+    code: extractPermission(Permissions.ROLE_UPDATE),
+    name: 'Atualizar cargo',
+    description: 'Permite atualizar cargos',
+  },
+  ROLE_DELETE: {
+    code: extractPermission(Permissions.ROLE_DELETE),
+    name: 'Deletar cargo',
+    description: 'Permite deletar cargos',
+  },
+  COLLABORATOR_FIND_ALL_PAGINATED: {
+    code: extractPermission(Permissions.COLLABORATOR_FIND_ALL_PAGINATED),
+    name: 'Listar colaboradores (paginado)',
+    description: 'Permite listar colaboradores de forma paginada',
+  },
+  COLLABORATOR_CREATE: {
+    code: extractPermission(Permissions.COLLABORATOR_CREATE),
+    name: 'Criar colaborador',
+    description: 'Permite criar colaboradores',
+  },
+  COLLABORATOR_UPDATE: {
+    code: extractPermission(Permissions.COLLABORATOR_UPDATE),
+    name: 'Atualizar colaborador',
+    description: 'Permite atualizar colaboradores',
+  },
+  COLLABORATOR_DELETE: {
+    code: extractPermission(Permissions.COLLABORATOR_DELETE),
+    name: 'Deletar colaborador',
+    description: 'Permite deletar colaboradores',
+  },
+};
+
+export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(
+  functionalitiesMapper,
+);

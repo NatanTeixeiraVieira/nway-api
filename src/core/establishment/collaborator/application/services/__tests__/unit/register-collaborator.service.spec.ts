@@ -2,7 +2,7 @@ import { RegisterCollaboratorService } from '@/core/establishment/collaborator/a
 import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
-import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';

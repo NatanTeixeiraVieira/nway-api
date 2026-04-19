@@ -21,7 +21,7 @@ import { EstablishmentProviders } from '@/core/establishment/company/application
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
 import { RoleProviders } from '@/core/establishment/role/application/constants/providers';
-import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { RoleModule } from '@/core/establishment/role/infra/role.module';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
@@ -75,15 +75,18 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       useFactory: (
         collaboratorRepository: CollaboratorRepository,
         establishmentRepository: EstablishmentRepository,
+        findRoleService: FindRoleService,
       ) => {
         return new FindCollaboratorUserByIdService(
           collaboratorRepository,
           establishmentRepository,
+          findRoleService,
         );
       },
       inject: [
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        RoleProviders.FIND_ROLE_SERVICE,
       ],
     },
     CollaboratorOutputMapper,

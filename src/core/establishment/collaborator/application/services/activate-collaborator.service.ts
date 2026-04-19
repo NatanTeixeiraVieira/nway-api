@@ -1,6 +1,6 @@
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
-import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
+import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { Id } from '@/shared/domain/vos/id.vo';
