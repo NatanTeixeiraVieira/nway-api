@@ -1,11 +1,13 @@
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
 import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
+import { DeleteCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/delete/delete-collaborator.usecase';
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
 import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorCheckEmailDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-check-email-doc-response.decorator';
 import { CollaboratorCreateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-create-doc-response.decorator';
+import { CollaboratorDeleteDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-delete-doc-response.decorator';
 import { CollaboratorLoginDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-login-doc-response.decorator';
 import { CollaboratorRefreshTokenDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-refresh-token-doc-response.decorator';
 import { CollaboratorUpdateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-update-doc-response.decorator';
@@ -23,6 +25,7 @@ import { Controller } from '@/shared/infra/decorators/http/controller.decorator'
 import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
 import {
   Body,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -44,6 +47,7 @@ export class CollaboratorController {
     private readonly collaboratorRefreshTokenUseCase: CollaboratorRefreshTokenUseCase,
     private readonly createCollaboratorUseCase: CreateCollaboratorUseCase,
     private readonly updateCollaboratorUseCase: UpdateCollaboratorUseCase,
+    private readonly deleteCollaboratorUseCase: DeleteCollaboratorUseCase,
   ) {}
 
   @Permission(Permissions.COLLABORATOR_FIND_ALL_PAGINATED)
@@ -107,5 +111,15 @@ export class CollaboratorController {
       refreshToken:
         req.cookies[CookiesConstants.ESTABLISHMENT_REFRESH_TOKEN] ?? '',
     });
+  }
+
+  @CollaboratorDeleteDocResponse()
+  @Permission(Permissions.COLLABORATOR_DELETE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete('/:id')
+  async deleteCollaborator(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.deleteCollaboratorUseCase.execute({ id });
   }
 }

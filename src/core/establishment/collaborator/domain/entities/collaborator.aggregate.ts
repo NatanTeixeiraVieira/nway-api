@@ -51,6 +51,10 @@ type CollaboratorUpdateCommand = {
   updatedBy: Id;
 };
 
+type CollaboratorDeleteCommand = {
+  deletedBy: Id;
+};
+
 export interface Collaborator extends CollaboratorProps {}
 
 export const verifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
@@ -112,6 +116,12 @@ export class Collaborator extends AggregateRoot<
     this.props.active = props.active;
     this.props.audit!.updatedAt = new Date();
     this.props.audit!.updatedBy = props.updatedBy;
+    this.validate();
+  }
+
+  delete(props: CollaboratorDeleteCommand): void {
+    this.props.audit!.deletedAt = new Date();
+    this.props.audit!.deletedBy = props.deletedBy;
     this.validate();
   }
 

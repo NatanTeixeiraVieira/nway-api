@@ -3,15 +3,15 @@ import { RoleOutputMapper } from '@/core/establishment/role/application/outputs/
 import { RoleQuery } from '@/core/establishment/role/application/queries/role.query';
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role-by-id.service';
 import { CreateRoleUseCase } from '@/core/establishment/role/application/usecases/create-role/create-role.usecase';
-import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-category.usecase';
+import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-role.usecase';
 import { FindRolesPaginatedUseCase } from '@/core/establishment/role/application/usecases/find-paginated/find-roles-paginated.usecase';
 import { UpdateRoleUseCase } from '@/core/establishment/role/application/usecases/update-role/update-role.usecase';
 import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
+import { RoleController } from '@/core/establishment/role/infra/controllers/role.controller';
 import { RoleTypeOrmQuery } from '@/core/establishment/role/infra/database/typeorm/queries/role.query';
 import { RoleTypeOrmRepository } from '@/core/establishment/role/infra/database/typeorm/repositories/role-typeorm.repository';
 import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
 import { RoleFunctionalitySchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role_functionality.schema';
-import { RoleController } from '@/core/establishment/role/infra/role.controller';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';

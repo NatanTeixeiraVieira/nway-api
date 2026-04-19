@@ -7,6 +7,7 @@ import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborat
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
 import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
+import { DeleteCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/delete/delete-collaborator.usecase';
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
@@ -246,6 +247,28 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [
         Providers.AUTH_SERVICE,
         CollaboratorProviders.AUTH_TOKEN_SERVICE,
+      ],
+    },
+    {
+      provide: DeleteCollaboratorUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        collaboratorRepository: CollaboratorRepository,
+        loggedUserService: LoggedUserService,
+        authService: AuthService,
+      ) => {
+        return new DeleteCollaboratorUseCase(
+          uow,
+          collaboratorRepository,
+          loggedUserService,
+          authService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        Providers.AUTH_SERVICE,
       ],
     },
   ],

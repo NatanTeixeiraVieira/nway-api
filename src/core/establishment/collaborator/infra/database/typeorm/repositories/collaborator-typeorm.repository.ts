@@ -65,6 +65,17 @@ export class CollaboratorTypeOrmRepository implements CollaboratorRepository {
     await this.collaboratorRepository.save(schema);
   }
 
+  async delete(aggregate: Collaborator): Promise<void> {
+    const collaboratorSchema =
+      CollaboratorTypeOrmRepositoryMapper.toSchema(aggregate);
+
+    await this.collaboratorRepository.update(
+      { id: collaboratorSchema.id },
+      { deletedBy: collaboratorSchema.deletedBy },
+    );
+    await this.collaboratorRepository.softRemove(collaboratorSchema);
+  }
+
   private getRelations(): FindOptionsRelations<CollaboratorSchema> {
     return {
       role: true,

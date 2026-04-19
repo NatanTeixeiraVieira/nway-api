@@ -8,6 +8,7 @@ export const EstablishmentPermissions = {
   ROLE_DELETE: { action: 'delete', resource: 'role' },
   COLLABORATOR_CREATE: { action: 'create', resource: 'collaborator' },
   COLLABORATOR_UPDATE: { action: 'update', resource: 'collaborator' },
+  COLLABORATOR_DELETE: { action: 'delete', resource: 'collaborator' },
   COLLABORATOR_FIND_ALL_PAGINATED: {
     action: 'findAllPaginated',
     resource: 'collaborator',
