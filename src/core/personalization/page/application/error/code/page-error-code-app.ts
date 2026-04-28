@@ -1,0 +1,5 @@
+export class PageErrorCodeApp {
+  static readonly PAGE_ALREADY_EXISTS = 'PAGE_ALREADY_EXISTS';
+  static readonly PAGE_NOT_FOUND = 'PAGE_NOT_FOUND';
+  static readonly PAGE_NAME_ALREADY_EXISTS = 'PAGE_NAME_ALREADY_EXISTS';
+}

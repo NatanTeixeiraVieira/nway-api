@@ -31,6 +31,7 @@ export interface EnvConfigService {
   getEstablishmentRefreshTokenExpiresIn(): number;
   getSupabaseSecretKey(): string;
   getSupabaseUrl(): string;
+  getMongoUri(): string;
 
   /**
    * Only should be used in test environment.

@@ -152,4 +152,8 @@ export class EnvConfigNestjsService implements EnvConfigService {
   getSupabaseUrl(): string {
     return this.configService.get<string>('SUPABASE_URL') as string;
   }
+
+  getMongoUri(): string {
+    return this.configService.get<string>('MONGO_URI') as string;
+  }
 }

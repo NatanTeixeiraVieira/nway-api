@@ -17,6 +17,7 @@ import { CollaboratorModule } from './core/establishment/collaborator/infra/coll
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
 import { FunctionalityModule } from './core/establishment/functionality/infra/functionality.module';
 import { RoleModule } from './core/establishment/role/infra/role.module';
+import { PageModule } from './core/personalization/page/infra/page.module';
 import { CategoryModule } from './core/product-catalog/category/infra/category.module';
 import { ProductModule } from './core/product-catalog/product/infra/product.module';
 import { ReferenceModule } from './core/reference/infra/reference.module';
@@ -28,6 +29,7 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
 
 @Module({
   imports: [
+    PageModule,
     FunctionalityModule,
     StorageModule,
     ProductModule,

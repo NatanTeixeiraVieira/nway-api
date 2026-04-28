@@ -106,6 +106,11 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     name: 'Deletar colaborador',
     description: 'Permite deletar colaboradores',
   },
+  PAGE_CREATE: {
+    code: extractPermission(Permissions.PAGE_CREATE),
+    name: 'Criar páginas',
+    description: 'Permite criar página estáticas para o estabelecimento',
+  },
 };
 
 export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(

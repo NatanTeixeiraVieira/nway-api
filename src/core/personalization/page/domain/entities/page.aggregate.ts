@@ -1,0 +1,72 @@
+import { PageValidatorFactory } from '@/core/personalization/page/domain/validators/page.validator';
+import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
+import { NotifiableKeys } from '@/shared/domain/validators/notification';
+import { Id } from '@/shared/domain/vos/id.vo';
+
+export type PageAudit = {
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date | null;
+  createdBy: Id;
+  updatedBy: Id;
+  deletedBy: Id | null;
+};
+
+export type PageProps = {
+  establishmentId: Id;
+  title: string;
+  menuLabel: string;
+  menuPosition: number;
+  templateCode: string | null;
+  isActive: boolean;
+  contentId: Id;
+};
+
+type PageCreateCommand = {
+  establishmentId: Id;
+  title: string;
+  menuLabel: string;
+  lastPosition: number | null;
+  // templateCode: string | null;
+  contentId: Id;
+  createdBy: Id;
+};
+
+export interface Page extends PageProps {}
+
+export class Page extends AggregateRoot<PageProps, PageAudit> {
+  static create(props: PageCreateCommand): Page {
+    return new Page({
+      establishmentId: props.establishmentId,
+      title: props.title,
+      menuLabel: props.menuLabel,
+      menuPosition: (props.lastPosition ?? 0) + 1,
+      templateCode: null,
+      // templateCode: props.templateCode,
+      contentId: props.contentId,
+      isActive: false,
+      audit: {
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        createdBy: props.createdBy,
+        updatedBy: props.createdBy,
+        deletedBy: null,
+      },
+    });
+  }
+
+  protected validate(fields?: string[]): void {
+    const validator = PageValidatorFactory.create();
+    validator.validate(this.notification, this, fields);
+
+    this.copyErrors('contentId');
+    this.copyErrors('establishmentId');
+  }
+
+  private copyErrors(key: NotifiableKeys<PageProps>) {
+    if (this[key]) {
+      this.notification.copyErrors(this[key].notification);
+    }
+  }
+}
