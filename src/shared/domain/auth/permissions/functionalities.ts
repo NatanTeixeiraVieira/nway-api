@@ -111,6 +111,12 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     name: 'Criar páginas',
     description: 'Permite criar página estáticas para o estabelecimento',
   },
+  PAGE_FIND_ALL_BY_ESTABLISHMENT: {
+    code: extractPermission(Permissions.PAGE_FIND_ALL_BY_ESTABLISHMENT),
+    name: 'Buscar todas as páginas por estabelecimento',
+    description:
+      'Permite buscar todas as páginas estáticas criados pelo estabelecimento',
+  },
 };
 
 export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(

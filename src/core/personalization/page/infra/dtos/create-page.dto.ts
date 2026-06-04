@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsObject, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class CreatePageDto {
   @ApiProperty({ description: 'Page title' })
@@ -20,6 +20,6 @@ export class CreatePageDto {
   // @MaxLength(50)
   // templateCode: string | null;
 
-  @IsObject()
-  content: Record<string, unknown>;
+  // @IsObject()
+  // content: Record<string, unknown>;
 }

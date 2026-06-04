@@ -1,8 +1,11 @@
 import { PageProviders } from '@/core/personalization/page/application/constants/providers';
 import { PageOutputMapper } from '@/core/personalization/page/application/outputs/page.output';
+import { PageQuery } from '@/core/personalization/page/application/queries/page.query';
 import { PageContentService } from '@/core/personalization/page/application/services/page-content.service';
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
+import { FindAllEstablishmentPagesUseCase } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
 import { PageRepository } from '@/core/personalization/page/domain/repositories/page.repository';
+import { PageTypeOrmQuery } from '@/core/personalization/page/infra/database/typeorm/query/page-typeorm.query';
 import { PageTypeOrmRepository } from '@/core/personalization/page/infra/database/typeorm/repositories/page-typeorm.repository';
 import { PageSchema } from '@/core/personalization/page/infra/database/typeorm/schemas/page.schema';
 import { PageContentMongodbService } from '@/core/personalization/page/infra/services/page-content/mongodb/page-content-mongodb.service';
@@ -27,10 +30,6 @@ import { PageController } from './controllers/page.controller';
     MongooseModule.forRootAsync({
       inject: [Providers.ENV_CONFIG_SERVICE],
       useFactory: (configService: EnvConfigService) => ({
-        // auth: {
-        //   username: 'root',
-        //   password: 'root',
-        // },
         uri: configService.getMongoUri(),
       }),
     }),
@@ -44,6 +43,10 @@ import { PageController } from './controllers/page.controller';
     {
       provide: PageProviders.PAGE_REPOSITORY,
       useClass: PageTypeOrmRepository,
+    },
+    {
+      provide: PageProviders.PAGE_QUERY,
+      useClass: PageTypeOrmQuery,
     },
     {
       provide: PageProviders.PAGE_CONTENT_SERVICE,
@@ -73,6 +76,19 @@ import { PageController } from './controllers/page.controller';
         Providers.LOGGED_USER_SERVICE,
         PageOutputMapper,
       ],
+    },
+    {
+      provide: FindAllEstablishmentPagesUseCase,
+      useFactory: (
+        pageQuery: PageQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindAllEstablishmentPagesUseCase(
+          pageQuery,
+          loggedUserService,
+        );
+      },
+      inject: [PageProviders.PAGE_QUERY, Providers.LOGGED_USER_SERVICE],
     },
   ],
 })

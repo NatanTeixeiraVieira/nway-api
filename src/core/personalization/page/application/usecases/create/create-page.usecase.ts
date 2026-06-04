@@ -3,10 +3,7 @@ import {
   PageOutput,
   PageOutputMapper,
 } from '@/core/personalization/page/application/outputs/page.output';
-import {
-  Content,
-  PageContentService,
-} from '@/core/personalization/page/application/services/page-content.service';
+import { PageContentService } from '@/core/personalization/page/application/services/page-content.service';
 import { Page } from '@/core/personalization/page/domain/entities/page.aggregate';
 import { PageRepository } from '@/core/personalization/page/domain/repositories/page.repository';
 import {
@@ -26,7 +23,7 @@ type Input = {
   title: string;
   menuLabel: string;
   // templateCode: string | null;
-  content: Content;
+  // content: Content;
 };
 
 export class CreatePageUseCase implements UseCase<Input, PageOutput> {
@@ -80,7 +77,7 @@ export class CreatePageUseCase implements UseCase<Input, PageOutput> {
 
     const contentId = Id.ensure();
 
-    await this.pageContentService.validate(input.content);
+    // await this.pageContentService.validate(input.content);
 
     const page = Page.create({
       title: input.title,
@@ -96,7 +93,7 @@ export class CreatePageUseCase implements UseCase<Input, PageOutput> {
     }
 
     await this.uow.do(async () => {
-      await this.pageContentService.save(input.content);
+      await this.pageContentService.save({});
       await this.pageRepository.create(page);
     });
 
