@@ -4,6 +4,7 @@ import { PageQuery } from '@/core/personalization/page/application/queries/page.
 import { PageContentService } from '@/core/personalization/page/application/services/page-content.service';
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
 import { FindAllEstablishmentPagesUseCase } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
+import { FindOneEstablishmentPageUseCase } from '@/core/personalization/page/application/usecases/find-one/find-one.usecase';
 import { PageRepository } from '@/core/personalization/page/domain/repositories/page.repository';
 import { PageTypeOrmQuery } from '@/core/personalization/page/infra/database/typeorm/query/page-typeorm.query';
 import { PageTypeOrmRepository } from '@/core/personalization/page/infra/database/typeorm/repositories/page-typeorm.repository';
@@ -84,6 +85,19 @@ import { PageController } from './controllers/page.controller';
         loggedUserService: LoggedUserService,
       ) => {
         return new FindAllEstablishmentPagesUseCase(
+          pageQuery,
+          loggedUserService,
+        );
+      },
+      inject: [PageProviders.PAGE_QUERY, Providers.LOGGED_USER_SERVICE],
+    },
+    {
+      provide: FindOneEstablishmentPageUseCase,
+      useFactory: (
+        pageQuery: PageQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindOneEstablishmentPageUseCase(
           pageQuery,
           loggedUserService,
         );

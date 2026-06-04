@@ -21,12 +21,18 @@ class PagePresenter {
   })
   templateCode: string | null;
 
+  @ApiProperty({
+    description: 'Page path in url',
+  })
+  slug: string;
+
   constructor(output: FindAllEstablishmentPagesOutput['items'][number]) {
     this.id = output.id;
     this.title = output.title;
     this.menuLabel = output.menuLabel;
     this.menuPosition = output.menuPosition;
     this.templateCode = output.templateCode;
+    this.slug = output.slug;
   }
 }
 

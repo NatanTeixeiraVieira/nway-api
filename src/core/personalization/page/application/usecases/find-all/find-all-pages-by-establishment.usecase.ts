@@ -16,7 +16,9 @@ import { UseCase } from '@/shared/application/usecases/use-case';
 
 type Input = undefined;
 
-export type FindAllEstablishmentPagesOutput = FindAllOutput<FindPages>;
+export type FindAllEstablishmentPagesOutput = FindAllOutput<
+  FindPages & { slug: string }
+>;
 
 export class FindAllEstablishmentPagesUseCase implements UseCase<
   Input,
@@ -40,6 +42,20 @@ export class FindAllEstablishmentPagesUseCase implements UseCase<
       loggedUser.establishmentId,
     );
 
-    return FindAllOutputMapper.toOutput(pages, total);
+    return FindAllOutputMapper.toOutput(
+      pages.map((page) => ({ ...page, slug: this.toSlug(page.title) })),
+      total,
+    );
+  }
+
+  private toSlug(text: string) {
+    return text
+      .normalize('NFD') // separa os acentos das letras
+      .replace(/[\u0300-\u036f]/g, '') // remove os acentos
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '') // remove caracteres especiais
+      .replace(/\s+/g, '-') // espaços -> hífen
+      .replace(/-+/g, '-'); // evita hífens duplicados
   }
 }
