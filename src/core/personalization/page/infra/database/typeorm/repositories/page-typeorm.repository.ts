@@ -12,6 +12,17 @@ export class PageTypeOrmRepository implements PageRepository {
     private readonly pageRepository: Repository<PageSchema>,
   ) {}
 
+  async findById(id: Id, establishmentId: Id): Promise<Page | null> {
+    const schema = await this.pageRepository.findOne({
+      relations: this.getRelations(),
+      where: { id: id.value, establishmentId: establishmentId.value },
+    });
+
+    if (!schema) return null;
+
+    return PageTypeOrmRepositoryMapper.toEntity(schema);
+  }
+
   async existsByLabelAndEstablishmentId(
     menuLabel: string,
     establishmentId: Id,
@@ -40,6 +51,23 @@ export class PageTypeOrmRepository implements PageRepository {
     const pageSchema = PageTypeOrmRepositoryMapper.toSchema(aggregate);
 
     await this.pageRepository.save(pageSchema);
+  }
+
+  async update(aggregate: Page): Promise<void> {
+    const pageSchema = PageTypeOrmRepositoryMapper.toSchema(aggregate);
+
+    await this.pageRepository.save(pageSchema);
+  }
+
+  async delete(aggregate: Page): Promise<void> {
+    const pageSchema = PageTypeOrmRepositoryMapper.toSchema(aggregate);
+
+    await this.pageRepository.update(
+      { id: pageSchema.id },
+      { deletedBy: pageSchema.deletedBy },
+    );
+
+    await this.pageRepository.softRemove(pageSchema);
   }
 
   private getRelations(): FindOptionsRelations<PageSchema> {

@@ -32,6 +32,12 @@ type PageCreateCommand = {
   createdBy: Id;
 };
 
+type PageUpdateCommand = {
+  title: string;
+  menuLabel: string;
+  updatedBy: Id;
+};
+
 export interface Page extends PageProps {}
 
 export class Page extends AggregateRoot<PageProps, PageAudit> {
@@ -54,6 +60,14 @@ export class Page extends AggregateRoot<PageProps, PageAudit> {
         deletedBy: null,
       },
     });
+  }
+
+  update(props: PageUpdateCommand): void {
+    this.props.title = props.title;
+    this.props.menuLabel = props.menuLabel;
+    this.props.audit!.updatedBy = props.updatedBy;
+    this.props.audit!.updatedAt = new Date();
+    this.validate();
   }
 
   protected validate(fields?: string[]): void {

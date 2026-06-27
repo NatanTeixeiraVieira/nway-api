@@ -77,8 +77,6 @@ export class CreatePageUseCase implements UseCase<Input, PageOutput> {
 
     const contentId = Id.ensure();
 
-    // await this.pageContentService.validate(input.content);
-
     const page = Page.create({
       title: input.title,
       menuLabel: input.menuLabel,

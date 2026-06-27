@@ -1,22 +1,26 @@
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
 import { FindAllEstablishmentPagesUseCase } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
 import { FindOneEstablishmentPageUseCase } from '@/core/personalization/page/application/usecases/find-one/find-one.usecase';
+import { UpdatePageUseCase } from '@/core/personalization/page/application/usecases/update/update-page.usecase';
 import { FindEstablishmentPagesDocResponse } from '@/core/personalization/page/infra/decorator/find-establishment-pages-doc-response.decorator';
 import { FindOneEstablishmentPageDocResponse } from '@/core/personalization/page/infra/decorator/find-one-establishment-page-doc-response.decorator';
 import { PageCreateDocResponse } from '@/core/personalization/page/infra/decorator/page-create-doc-response.decorator';
+import { PageUpdateDocResponse } from '@/core/personalization/page/infra/decorator/page-update-doc-response.decorator';
 import { CreatePageDto } from '@/core/personalization/page/infra/dtos/create-page.dto';
+import { UpdatePageDto } from '@/core/personalization/page/infra/dtos/update-page.dto';
 import { CreatePagePresenter } from '@/core/personalization/page/infra/presenters/create-page.presenter';
 import { FindEstablishmentPagesPresenter } from '@/core/personalization/page/infra/presenters/find-all-establishment-pages.presenter';
 import { FindOneEstablishmentPagePresenter } from '@/core/personalization/page/infra/presenters/find-one-establishment-page.presenter';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
-import { Body, Get, Param, Post } from '@nestjs/common';
+import { Body, Get, Param, Post, Put } from '@nestjs/common';
 
 @Controller('page')
 export class PageController {
   constructor(
     private readonly createPageUseCase: CreatePageUseCase,
+    private readonly updatePageUseCase: UpdatePageUseCase,
     private readonly findAllEstablishmentPagesUseCase: FindAllEstablishmentPagesUseCase,
     private readonly findOneEstablishmentPageUseCase: FindOneEstablishmentPageUseCase,
   ) {}
@@ -47,5 +51,15 @@ export class PageController {
   ): Promise<CreatePagePresenter> {
     const output = await this.createPageUseCase.execute(createPageDto);
     return new CreatePagePresenter(output);
+  }
+
+  @PageUpdateDocResponse()
+  @Permission(Permissions.PAGE_UPDATE)
+  @Put(':id')
+  async updatePage(
+    @Param('id') id: string,
+    @Body() updatePageDto: UpdatePageDto,
+  ): Promise<void> {
+    await this.updatePageUseCase.execute({ id, ...updatePageDto });
   }
 }

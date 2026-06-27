@@ -5,6 +5,7 @@ import { PageContentService } from '@/core/personalization/page/application/serv
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
 import { FindAllEstablishmentPagesUseCase } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
 import { FindOneEstablishmentPageUseCase } from '@/core/personalization/page/application/usecases/find-one/find-one.usecase';
+import { UpdatePageUseCase } from '@/core/personalization/page/application/usecases/update/update-page.usecase';
 import { PageRepository } from '@/core/personalization/page/domain/repositories/page.repository';
 import { PageTypeOrmQuery } from '@/core/personalization/page/infra/database/typeorm/query/page-typeorm.query';
 import { PageTypeOrmRepository } from '@/core/personalization/page/infra/database/typeorm/repositories/page-typeorm.repository';
@@ -76,6 +77,28 @@ import { PageController } from './controllers/page.controller';
         PageProviders.PAGE_CONTENT_SERVICE,
         Providers.LOGGED_USER_SERVICE,
         PageOutputMapper,
+      ],
+    },
+    {
+      provide: UpdatePageUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        pageRepository: PageRepository,
+        pageContentService: PageContentService,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new UpdatePageUseCase(
+          uow,
+          pageRepository,
+          pageContentService,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        PageProviders.PAGE_REPOSITORY,
+        PageProviders.PAGE_CONTENT_SERVICE,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {

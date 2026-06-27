@@ -1,5 +1,6 @@
 import {
   Content,
+  PageContentMainInfos,
   PageContentService,
 } from '@/core/personalization/page/application/services/page-content.service';
 import {
@@ -24,6 +25,17 @@ export class PageContentMongodbService implements PageContentService {
 
   async save(id: Id, content: Content): Promise<void> {
     await this.pageContentModel.create({ content, _id: id.value });
+  }
+
+  async update(id: Id, content: Content): Promise<void> {
+    await this.pageContentModel.updateOne({ _id: id.value }, { content });
+  }
+
+  findMainInfos(content: Content): PageContentMainInfos {
+    return {
+      name: content?.pages?.[0]?.name ?? null,
+      title: content?.pages?.[0]?.settings?.title ?? null,
+    };
   }
 
   async validate(content: Content): Promise<void> {}
