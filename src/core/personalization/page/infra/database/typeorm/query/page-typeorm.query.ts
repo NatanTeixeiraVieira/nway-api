@@ -30,6 +30,7 @@ export class PageTypeOrmQuery implements PageQuery {
         'p.menuLabel',
         'p.menuPosition',
         'p.templateCode',
+        'p.isActive',
       ])
       .where('p.establishmentId = :establishmentId', {
         establishmentId: establishmentId.value,

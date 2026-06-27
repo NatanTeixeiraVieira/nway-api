@@ -6,6 +6,7 @@ export type FindPages = {
   title: string;
   menuLabel: string;
   menuPosition: number;
+  isActive: boolean;
   templateCode: string | null;
 };
 

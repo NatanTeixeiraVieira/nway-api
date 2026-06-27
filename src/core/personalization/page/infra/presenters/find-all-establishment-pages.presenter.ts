@@ -26,6 +26,11 @@ class PagePresenter {
   })
   slug: string;
 
+  @ApiProperty({
+    description: 'Page is active',
+  })
+  isActive: boolean;
+
   constructor(output: FindAllEstablishmentPagesOutput['items'][number]) {
     this.id = output.id;
     this.title = output.title;
@@ -33,6 +38,7 @@ class PagePresenter {
     this.menuPosition = output.menuPosition;
     this.templateCode = output.templateCode;
     this.slug = output.slug;
+    this.isActive = output.isActive;
   }
 }
 
