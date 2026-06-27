@@ -93,7 +93,7 @@ export class CreatePageUseCase implements UseCase<Input, PageOutput> {
     }
 
     await this.uow.do(async () => {
-      await this.pageContentService.save({});
+      await this.pageContentService.save(contentId, {});
       await this.pageRepository.create(page);
     });
 

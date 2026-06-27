@@ -6,6 +6,11 @@ export type PageContentDocument = HydratedDocument<PageContent>;
 
 @Schema({ timestamps: true })
 export class PageContent {
+  @Prop({
+    type: String,
+  })
+  _id: string;
+
   @Prop({ required: true, name: 'content', type: mongoose.Schema.Types.Mixed })
   content: TypeContent;
 }

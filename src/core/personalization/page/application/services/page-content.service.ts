@@ -4,6 +4,6 @@ export type Content = Record<string, unknown>;
 
 export interface PageContentService {
   findByContentId(contentId: Id): Promise<Content | null>;
-  save(content: Content): Promise<void>;
+  save(id: Id, content: Content): Promise<void>;
   validate(content: Content): Promise<void>;
 }

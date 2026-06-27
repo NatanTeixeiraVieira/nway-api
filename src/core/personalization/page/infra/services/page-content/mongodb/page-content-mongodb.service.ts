@@ -17,11 +17,13 @@ export class PageContentMongodbService implements PageContentService {
   ) {}
 
   async findByContentId(contentId: Id): Promise<Content | null> {
-    return await this.pageContentModel.findById(contentId);
+    const json = await this.pageContentModel.findById(contentId.value);
+
+    return json?.content ?? null;
   }
 
-  async save(content: Content): Promise<void> {
-    await this.pageContentModel.create({ content });
+  async save(id: Id, content: Content): Promise<void> {
+    await this.pageContentModel.create({ content, _id: id.value });
   }
 
   async validate(content: Content): Promise<void> {}

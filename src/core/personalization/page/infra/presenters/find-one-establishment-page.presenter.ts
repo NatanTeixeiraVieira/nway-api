@@ -1,3 +1,4 @@
+import { Content } from '@/core/personalization/page/application/services/page-content.service';
 import { FindOneEstablishmentPageOutput } from '@/core/personalization/page/application/usecases/find-one/find-one.usecase';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -23,7 +24,7 @@ export class FindOneEstablishmentPagePresenter {
   @ApiProperty({
     description: 'Content of static page',
   })
-  content: string | null;
+  content: Content | null;
 
   constructor(output: FindOneEstablishmentPageOutput) {
     this.id = output.id;
@@ -31,5 +32,6 @@ export class FindOneEstablishmentPagePresenter {
     this.menuLabel = output.menuLabel;
     this.menuPosition = output.menuPosition;
     this.templateCode = output.templateCode;
+    this.content = output.content;
   }
 }
