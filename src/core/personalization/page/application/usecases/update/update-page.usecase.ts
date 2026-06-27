@@ -9,6 +9,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { BadRequestError } from '@/shared/application/errors/bad-request-error';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
@@ -59,10 +60,14 @@ export class UpdatePageUseCase implements UseCase<Input, void> {
       updatedBy: Id.ensure(loggedUser.id),
     });
 
+    if (page.hasErrors()) {
+      throw new EntityValidationError(page.notification.toJSON());
+    }
+
     await this.uow.do(async () => {
       await this.pageContentService.validate(input.content);
-      await this.pageContentService.update(page.contentId, input.content);
       await this.pageRepository.update(page);
+      await this.pageContentService.update(page.contentId, input.content);
     });
   }
 }

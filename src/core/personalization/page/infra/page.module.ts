@@ -3,6 +3,7 @@ import { PageOutputMapper } from '@/core/personalization/page/application/output
 import { PageQuery } from '@/core/personalization/page/application/queries/page.query';
 import { PageContentService } from '@/core/personalization/page/application/services/page-content.service';
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
+import { DeletePageUseCase } from '@/core/personalization/page/application/usecases/delete/delete-page.usecase';
 import { FindAllEstablishmentPagesUseCase } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
 import { FindOneEstablishmentPageUseCase } from '@/core/personalization/page/application/usecases/find-one/find-one.usecase';
 import { UpdatePageUseCase } from '@/core/personalization/page/application/usecases/update/update-page.usecase';
@@ -98,6 +99,21 @@ import { PageController } from './controllers/page.controller';
         Providers.UNIT_OF_WORK,
         PageProviders.PAGE_REPOSITORY,
         PageProviders.PAGE_CONTENT_SERVICE,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+    {
+      provide: DeletePageUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        pageRepository: PageRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new DeletePageUseCase(uow, pageRepository, loggedUserService);
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        PageProviders.PAGE_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
       ],
     },

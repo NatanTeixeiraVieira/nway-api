@@ -61,12 +61,7 @@ export class PageTypeOrmRepository implements PageRepository {
 
   async delete(aggregate: Page): Promise<void> {
     const pageSchema = PageTypeOrmRepositoryMapper.toSchema(aggregate);
-
-    await this.pageRepository.update(
-      { id: pageSchema.id },
-      { deletedBy: pageSchema.deletedBy },
-    );
-
+    await this.pageRepository.save(pageSchema);
     await this.pageRepository.softRemove(pageSchema);
   }
 

@@ -1,10 +1,12 @@
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
+import { DeletePageUseCase } from '@/core/personalization/page/application/usecases/delete/delete-page.usecase';
 import { FindAllEstablishmentPagesUseCase } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
 import { FindOneEstablishmentPageUseCase } from '@/core/personalization/page/application/usecases/find-one/find-one.usecase';
 import { UpdatePageUseCase } from '@/core/personalization/page/application/usecases/update/update-page.usecase';
 import { FindEstablishmentPagesDocResponse } from '@/core/personalization/page/infra/decorator/find-establishment-pages-doc-response.decorator';
 import { FindOneEstablishmentPageDocResponse } from '@/core/personalization/page/infra/decorator/find-one-establishment-page-doc-response.decorator';
 import { PageCreateDocResponse } from '@/core/personalization/page/infra/decorator/page-create-doc-response.decorator';
+import { PageDeleteDocResponse } from '@/core/personalization/page/infra/decorator/page-delete-doc-response.decorator';
 import { PageUpdateDocResponse } from '@/core/personalization/page/infra/decorator/page-update-doc-response.decorator';
 import { CreatePageDto } from '@/core/personalization/page/infra/dtos/create-page.dto';
 import { UpdatePageDto } from '@/core/personalization/page/infra/dtos/update-page.dto';
@@ -14,15 +16,26 @@ import { FindOneEstablishmentPagePresenter } from '@/core/personalization/page/i
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
-import { Body, Get, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
 
 @Controller('page')
 export class PageController {
   constructor(
-    private readonly createPageUseCase: CreatePageUseCase,
-    private readonly updatePageUseCase: UpdatePageUseCase,
     private readonly findAllEstablishmentPagesUseCase: FindAllEstablishmentPagesUseCase,
     private readonly findOneEstablishmentPageUseCase: FindOneEstablishmentPageUseCase,
+    private readonly createPageUseCase: CreatePageUseCase,
+    private readonly updatePageUseCase: UpdatePageUseCase,
+    private readonly deletePageUseCase: DeletePageUseCase,
   ) {}
 
   @FindEstablishmentPagesDocResponse()
@@ -61,5 +74,13 @@ export class PageController {
     @Body() updatePageDto: UpdatePageDto,
   ): Promise<void> {
     await this.updatePageUseCase.execute({ id, ...updatePageDto });
+  }
+
+  @PageDeleteDocResponse()
+  @Permission(Permissions.PAGE_DELETE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete('/:id')
+  async deletePage(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.deletePageUseCase.execute({ id });
   }
 }

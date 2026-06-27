@@ -9,7 +9,8 @@ export class PageRules {
   menuLabel: string;
 
   @Min(1)
-  menuPosition: number;
+  @IsOptional()
+  menuPosition: number | null;
 
   @IsOptional()
   templateCode: string | null;

@@ -36,7 +36,7 @@ export class PageTypeOrmRepositoryMapper {
       establishmentId: aggregate.establishmentId.value,
       isActive: aggregate.isActive,
       menuLabel: aggregate.menuLabel,
-      menuPosition: aggregate.menuPosition,
+      menuPosition: aggregate.menuPosition!, // Only is null when it's deleted
       templateCode: aggregate.templateCode,
       title: aggregate.title,
       createdBy: CollaboratorRefSchema.from({

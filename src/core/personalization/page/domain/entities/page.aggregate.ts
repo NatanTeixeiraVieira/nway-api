@@ -16,7 +16,7 @@ export type PageProps = {
   establishmentId: Id;
   title: string;
   menuLabel: string;
-  menuPosition: number;
+  menuPosition: number | null;
   templateCode: string | null;
   isActive: boolean;
   contentId: Id;
@@ -36,6 +36,10 @@ type PageUpdateCommand = {
   title: string;
   menuLabel: string;
   updatedBy: Id;
+};
+
+type PageDeleteCommand = {
+  deletedBy: Id;
 };
 
 export interface Page extends PageProps {}
@@ -67,6 +71,13 @@ export class Page extends AggregateRoot<PageProps, PageAudit> {
     this.props.menuLabel = props.menuLabel;
     this.props.audit!.updatedBy = props.updatedBy;
     this.props.audit!.updatedAt = new Date();
+    this.validate();
+  }
+
+  delete(props: PageDeleteCommand): void {
+    this.props.audit!.deletedAt = new Date();
+    this.props.audit!.deletedBy = props.deletedBy;
+    this.props.menuPosition = null;
     this.validate();
   }
 
