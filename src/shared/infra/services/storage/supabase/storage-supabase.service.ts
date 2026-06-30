@@ -3,6 +3,8 @@ import { EnvConfigService } from '@/shared/application/env-config/env-config.ser
 import { InternalServerError } from '@/shared/application/errors/internal-server-error';
 import {
   StorageService,
+  UploadFaviconImageResponse,
+  UploadLogoImageResponse,
   UploadProductImagesResponse,
 } from '@/shared/application/services/storage.service';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -33,6 +35,31 @@ export class StorageSupabaseService implements StorageService {
     );
 
     return paths;
+  }
+
+  async uploadLogo(
+    file: Buffer,
+    establishmetId: Id,
+  ): Promise<UploadLogoImageResponse> {
+    return await this.uploadImage(file, 'logos', establishmetId.value);
+  }
+
+  async uploadFavicon(
+    file: Buffer,
+    establishmetId: Id,
+  ): Promise<UploadFaviconImageResponse> {
+    return await this.uploadImage(file, 'favicons', establishmetId.value);
+  }
+
+  async delete(path: string): Promise<void> {
+    const { error } = await this.supabase.storage
+      .from(path.split('/')[0])
+      .remove([path]);
+
+    if (error)
+      throw new InternalServerError(
+        `Failed to upload images: ${error.message}`,
+      );
   }
 
   async deleteProductImages(filePath: string[]): Promise<void> {

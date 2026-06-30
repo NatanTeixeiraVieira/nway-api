@@ -127,6 +127,12 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     description:
       'Permite buscar todas as páginas estáticas criados pelo estabelecimento',
   },
+  COMPANY_CONFIGURE_PERSONALIZATION: {
+    code: extractPermission(Permissions.COMPANY_CONFIGURE_PERSONALIZATION),
+    name: 'Personalizar estabelecimentos',
+    description:
+      'Permite alterar as cores, fontes, logo, favicon, nome da loja e se vai mostrar produtos relacionados nos detalhes dos produtos',
+  },
 };
 
 export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(

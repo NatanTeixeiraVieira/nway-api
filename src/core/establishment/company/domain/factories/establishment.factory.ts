@@ -100,6 +100,7 @@ export class EstablishmentFactory {
       showRelatedProducts: false,
       slug,
       logoImagePath: null,
+      faviconImagePath: null,
       theme,
       audit: {
         createdAt: new Date(),

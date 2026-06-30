@@ -13,4 +13,8 @@ export const EstablishmentPermissions = {
     action: 'findAllPaginated',
     resource: 'collaborator',
   },
+  COMPANY_CONFIGURE_PERSONALIZATION: {
+    action: 'configurePersonalization',
+    resource: 'company',
+  },
 } as const;

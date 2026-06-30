@@ -68,6 +68,7 @@ export class EstablishmentTypeOrmRepositoryMapper {
       slug,
       theme,
       logoImagePath: schema.logoImagePath,
+      faviconImagePath: schema.faviconImagePath,
       audit: {
         createdAt: schema.createdAt!,
         updatedAt: schema.updatedAt!,
@@ -116,6 +117,7 @@ export class EstablishmentTypeOrmRepositoryMapper {
       payerEmail: aggregate.payer?.email.value ?? null,
       theme: themeSchema,
       logoImagePath: aggregate.logoImagePath,
+      faviconImagePath: aggregate.faviconImagePath,
       plan: PlanSchema.from({ id: aggregate.planId.value }),
     });
 

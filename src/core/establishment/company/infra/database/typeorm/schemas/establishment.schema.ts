@@ -170,6 +170,14 @@ export class EstablishmentSchema extends EstablishmentRefSchema<EstablishmentSch
   logoImagePath: string | null;
 
   @Column({
+    name: 'favicon_image_path',
+    type: 'varchar',
+    length: 254,
+    nullable: true,
+  })
+  faviconImagePath: string | null;
+
+  @Column({
     name: 'description',
     type: 'text',
     nullable: true,

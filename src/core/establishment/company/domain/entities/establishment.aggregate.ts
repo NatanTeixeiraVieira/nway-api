@@ -3,6 +3,7 @@ import {
   EstablishmentRegisterCommand,
 } from '@/core/establishment/company/domain/factories/establishment.factory';
 import { EstablishmentValidatorFactory } from '@/core/establishment/company/domain/validators/establishment.validator';
+import { Color } from '@/core/establishment/company/domain/vos/color.vo';
 import { Payer } from '@/core/establishment/company/domain/vos/payer.vo';
 import { Responsible } from '@/core/establishment/company/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/company/domain/vos/slug.vo';
@@ -39,15 +40,35 @@ export type EstablishmentProps = {
   planId: Id;
   theme: Theme;
   logoImagePath: string | null;
+  faviconImagePath: string | null;
 };
-
-export interface Establishment extends EstablishmentProps {}
 
 type ActivateCommand = {
   payerName: string;
   payerEmail: string;
   nextDueDate: Date;
 };
+
+type ConfigurePersonalizationCommand = {
+  name: string;
+  logoImagePath: string | null;
+  faviconImagePath: string | null;
+  description: string | null;
+  showRelatedProducts: boolean;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  surfaceColor: string;
+  textPrimaryColor: string;
+  textSecondaryColor: string;
+  font: {
+    name: string;
+    size: number;
+  };
+};
+
+export interface Establishment extends EstablishmentProps {}
 
 export class Establishment extends AggregateRoot<
   EstablishmentProps,
@@ -77,6 +98,25 @@ export class Establishment extends AggregateRoot<
 
   isEnabled(): boolean {
     return !!this.active;
+  }
+
+  configurePersonalization(command: ConfigurePersonalizationCommand): void {
+    this.props.name = command.name;
+    this.props.description = command.description;
+    this.props.logoImagePath = command.logoImagePath;
+    this.props.faviconImagePath = command.faviconImagePath;
+    this.props.showRelatedProducts = command.showRelatedProducts;
+    this.props.theme = EstablishmentFactory.createTheme({
+      primaryColor: new Color(command.primaryColor),
+      secondaryColor: new Color(command.secondaryColor),
+      accentColor: new Color(command.accentColor),
+      backgroundColor: new Color(command.backgroundColor),
+      surfaceColor: new Color(command.surfaceColor),
+      textPrimaryColor: new Color(command.textPrimaryColor),
+      textSecondaryColor: new Color(command.textSecondaryColor),
+      font: command.font,
+    });
+    this.validate();
   }
 
   // private onEstablishmentRegistered() {}

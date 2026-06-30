@@ -63,6 +63,7 @@ export function EstablishmentSchemaDataBuilder(
       font: FontSchemaDataBuilder(),
     }),
     logoImagePath: '/path/to/logo.png',
+    faviconImagePath: '/path/to/favicon.png',
     plan: new PlanSchema({
       id: Id.ensure().value,
       description: 'description test',

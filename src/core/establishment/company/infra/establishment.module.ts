@@ -7,6 +7,8 @@ import { PublishEstablishmentRegisteredInQueueHandler } from '@/core/establishme
 import { EstablishmentOutputMapper } from '@/core/establishment/company/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
+import { CongiguraPersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
+import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentController } from '@/core/establishment/company/infra/controllers/establishment.controller';
@@ -15,16 +17,19 @@ import { EstablishmentTypeOrmRepository } from '@/core/establishment/company/inf
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { CityQuery } from '@/shared/application/queries/city.query';
 import { PlanQuery } from '@/shared/application/queries/plan.query';
 import { CnpjService } from '@/shared/application/services/cnpj.service';
 import { PostalCodeService } from '@/shared/application/services/postal-code.service';
+import { StorageService } from '@/shared/application/services/storage.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { EventsModule } from '@/shared/infra/events/events.module';
 import { CnpjModule } from '@/shared/infra/services/cnpj/cnpj-service.module';
 import { PostalCodeModule } from '@/shared/infra/services/postal-code/postal-code.module';
+import { StorageModule } from '@/shared/infra/services/storage/storage.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -37,6 +42,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     ]),
     DatabaseModule,
     PostalCodeModule,
+    StorageModule,
     CnpjModule,
     EventsModule,
     CollaboratorModule,
@@ -100,6 +106,38 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.CNPJ_SERVICE,
         CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
       ],
+    },
+    {
+      provide: CongiguraPersonalizationUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        loggedUserService: LoggedUserService,
+        storageService: StorageService,
+        establishmentRepository: EstablishmentRepository,
+        establishmentQuery: EstablishmentQuery,
+      ) => {
+        return new CongiguraPersonalizationUseCase(
+          uow,
+          loggedUserService,
+          storageService,
+          establishmentRepository,
+          establishmentQuery,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        Providers.LOGGED_USER_SERVICE,
+        Providers.STORAGE_SERVICE,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+      ],
+    },
+    {
+      provide: FindAllFontsUseCase,
+      useFactory: (establishmentQuery: EstablishmentQuery) => {
+        return new FindAllFontsUseCase(establishmentQuery);
+      },
+      inject: [EstablishmentProviders.ESTABLISHMENT_QUERY],
     },
     {
       provide: EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
