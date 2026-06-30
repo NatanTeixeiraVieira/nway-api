@@ -2,6 +2,7 @@ import {
   EstablishmentQuery,
   FindAllFonts,
   FindFontById,
+  PersonalizationSettings,
 } from '@/core/establishment/company/application/queries/establishment.query';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
@@ -12,17 +13,17 @@ import { Repository } from 'typeorm';
 export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
   constructor(
     @InjectRepository(EstablishmentSchema)
-    private readonly establEstablishmentQuery: Repository<EstablishmentSchema>,
+    private readonly establishmentQuery: Repository<EstablishmentSchema>,
     @InjectRepository(FontSchema)
     private readonly fontQuery: Repository<FontSchema>,
   ) {}
 
   async cnpjExists(cnpj: string): Promise<boolean> {
-    return await this.establEstablishmentQuery.existsBy({ cnpj, active: true });
+    return await this.establishmentQuery.existsBy({ cnpj, active: true });
   }
 
   async slugExists(slug: string): Promise<boolean> {
-    return await this.establEstablishmentQuery.existsBy({ slug, active: true });
+    return await this.establishmentQuery.existsBy({ slug, active: true });
   }
 
   async findFontById(fontId: Id): Promise<FindFontById | null> {
@@ -42,5 +43,39 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
     });
 
     return [fonts, total];
+  }
+
+  async findPersonalizationSettings(
+    establishmentId: Id,
+  ): Promise<PersonalizationSettings | null> {
+    const personalizationSettings = await this.establishmentQuery.findOne({
+      relations: {
+        theme: {
+          font: true,
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        logoImagePath: true,
+        description: true,
+        faviconImagePath: true,
+        showRelatedProducts: true,
+        theme: {
+          primaryColor: true,
+          secondaryColor: true,
+          accentColor: true,
+          backgroundColor: true,
+          surfaceColor: true,
+          textPrimaryColor: true,
+          textSecondaryColor: true,
+          font: { id: true, name: true },
+          baseFontSize: true,
+        },
+      },
+      where: { id: establishmentId.value },
+    });
+
+    return personalizationSettings;
   }
 }

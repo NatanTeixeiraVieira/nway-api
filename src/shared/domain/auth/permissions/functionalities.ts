@@ -133,6 +133,12 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     description:
       'Permite alterar as cores, fontes, logo, favicon, nome da loja e se vai mostrar produtos relacionados nos detalhes dos produtos',
   },
+  COMPANY_VIEW_PERSONALIZATION: {
+    code: extractPermission(Permissions.COMPANY_VIEW_PERSONALIZATION),
+    name: 'Visaulizar as configurações da personalização',
+    description:
+      'Permite visaulizar as cores, fontes, logo, favicon, nome da loja e se vai mostrar produtos relacionados nos detalhes dos produtos',
+  },
 };
 
 export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(

@@ -9,6 +9,7 @@ import { EstablishmentQuery } from '@/core/establishment/company/application/que
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
 import { CongiguraPersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
+import { FindPersonalizationSettingsUseCase } from '@/core/establishment/company/application/usecases/find-personalization-settings/find-personalization-settings.usecase';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentController } from '@/core/establishment/company/infra/controllers/establishment.controller';
@@ -130,6 +131,25 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.STORAGE_SERVICE,
         EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
         EstablishmentProviders.ESTABLISHMENT_QUERY,
+      ],
+    },
+    {
+      provide: FindPersonalizationSettingsUseCase,
+      useFactory: (
+        loggedUserService: LoggedUserService,
+        establishmentQuery: EstablishmentQuery,
+        storageService: StorageService,
+      ) => {
+        return new FindPersonalizationSettingsUseCase(
+          loggedUserService,
+          establishmentQuery,
+          storageService,
+        );
+      },
+      inject: [
+        Providers.LOGGED_USER_SERVICE,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+        Providers.STORAGE_SERVICE,
       ],
     },
     {

@@ -17,4 +17,8 @@ export const EstablishmentPermissions = {
     action: 'configurePersonalization',
     resource: 'company',
   },
+  COMPANY_VIEW_PERSONALIZATION: {
+    action: 'viewPersonalization',
+    resource: 'company',
+  },
 } as const;
