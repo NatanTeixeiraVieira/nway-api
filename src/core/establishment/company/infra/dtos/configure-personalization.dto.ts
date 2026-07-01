@@ -144,11 +144,11 @@ export class CongiguraPersonalizationMultipartDto {
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => FileDto)
-  logoImage: FileDto | null;
+  logoImage: FileDto[] | null;
 
   @ApiProperty({ description: 'Establishment favicon image' })
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => FileDto)
-  faviconImage: FileDto | null;
+  faviconImage: FileDto[] | null;
 }

@@ -48,8 +48,8 @@ export class EstablishmentController {
   ): Promise<void> {
     return await this.congiguraPersonalizationUseCase.execute({
       ...configurePersonalizationDto.dto,
-      faviconImage: configurePersonalizationDto.faviconImage,
-      logoImage: configurePersonalizationDto.logoImage,
+      faviconImage: configurePersonalizationDto.faviconImage?.[0] ?? null,
+      logoImage: configurePersonalizationDto.logoImage?.[0] ?? null,
     });
   }
 
