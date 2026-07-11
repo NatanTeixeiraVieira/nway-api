@@ -139,6 +139,26 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     description:
       'Permite visaulizar as cores, fontes, logo, favicon, nome da loja e se vai mostrar produtos relacionados nos detalhes dos produtos',
   },
+  STATUS_FIND_ALL_PAGINATED: {
+    code: extractPermission(Permissions.STATUS_FIND_ALL_PAGINATED),
+    name: 'Listar status (paginado)',
+    description: 'Permite listar status de forma paginada',
+  },
+  STATUS_CREATE: {
+    code: extractPermission(Permissions.STATUS_CREATE),
+    name: 'Criar categoria',
+    description: 'Permite criar status',
+  },
+  STATUS_UPDATE: {
+    code: extractPermission(Permissions.STATUS_UPDATE),
+    name: 'Atualizar categoria',
+    description: 'Permite atualizar status',
+  },
+  STATUS_DELETE: {
+    code: extractPermission(Permissions.STATUS_DELETE),
+    name: 'Deletar categoria',
+    description: 'Permite deletar status',
+  },
 };
 
 export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(

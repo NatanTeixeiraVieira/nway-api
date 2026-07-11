@@ -1,4 +1,5 @@
 import { EstablishmentPermissions } from '@/shared/domain/auth/permissions/establishment';
+import { OrderPermissions } from '@/shared/domain/auth/permissions/order';
 import { PersonalizationPermissions } from '@/shared/domain/auth/permissions/personalization';
 import { ProductCatalogPermissions } from '@/shared/domain/auth/permissions/product';
 
@@ -29,4 +30,5 @@ export const Permissions = {
   ...EstablishmentPermissions,
   ...ProductCatalogPermissions,
   ...PersonalizationPermissions,
+  ...OrderPermissions,
 } satisfies Perm;
