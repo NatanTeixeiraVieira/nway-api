@@ -1,0 +1,164 @@
+import { PaymentMethodProviders } from '@/core/order/payment-method/application/constants/providers';
+import { PaymentMethodOutputMapper } from '@/core/order/payment-method/application/outputs/payment-method.output';
+import { PaymentMethodQuery } from '@/core/order/payment-method/application/queries/payment-method.query';
+import { ChangePaymentMethodActivationUseCase } from '@/core/order/payment-method/application/usecases/change-activation/change-payment-method-activation.usecase';
+import { CreatePaymentMethodUseCase } from '@/core/order/payment-method/application/usecases/create-payment-method/create-payment-method.usecase';
+import { DeletePaymentMethodUseCase } from '@/core/order/payment-method/application/usecases/delete-status/delete-payment-method.usecase';
+import { FindPaymentMethodsPaginatedUseCase } from '@/core/order/payment-method/application/usecases/find-paginated/find-payment-method-paginated.usecase';
+import { FindPaymentMethodsDefaultUseCase } from '@/core/order/payment-method/application/usecases/find-payment-methods-default/find-payment-methods-default.usecase';
+import { UpdatePaymentMethodUseCase } from '@/core/order/payment-method/application/usecases/update-payment-method/update-payment-method.usecase';
+import { PaymentMethodRepository } from '@/core/order/payment-method/domain/repositories/payment-method.repository';
+import { PaymentMethodController } from '@/core/order/payment-method/infra/controllers/payment-method.controller';
+import { PaymentMethodTypeOrmQuery } from '@/core/order/payment-method/infra/database/typeorm/queries/payment-method.query';
+import { PaymentMethodTypeOrmRepository } from '@/core/order/payment-method/infra/database/typeorm/repositories/payment-method-typeorm.repository';
+import { EstablishmentPaymentMethodsSchema } from '@/core/order/payment-method/infra/database/typeorm/schemas/establishment-payment-methods.schema';
+import { PaymentMethodsSchema } from '@/core/order/payment-method/infra/database/typeorm/schemas/payment-method.schema';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
+import { Providers } from '@/shared/application/constants/providers';
+import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
+import { DatabaseModule } from '@/shared/infra/database/database.module';
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      PaymentMethodsSchema,
+      EstablishmentPaymentMethodsSchema,
+    ]),
+    DatabaseModule,
+  ],
+  controllers: [PaymentMethodController],
+  providers: [
+    PaymentMethodOutputMapper,
+    {
+      provide: PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
+      useClass: PaymentMethodTypeOrmRepository,
+    },
+    {
+      provide: PaymentMethodProviders.PAYMENT_METHOD_QUERY,
+      useClass: PaymentMethodTypeOrmQuery,
+    },
+    {
+      provide: CreatePaymentMethodUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        paymentMethodRepository: PaymentMethodRepository,
+        loggedUserService: LoggedUserService,
+        paymentMethodOutputMapper: PaymentMethodOutputMapper,
+      ) => {
+        return new CreatePaymentMethodUseCase(
+          uow,
+          paymentMethodRepository,
+          loggedUserService,
+          paymentMethodOutputMapper,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        PaymentMethodOutputMapper,
+      ],
+    },
+    {
+      provide: UpdatePaymentMethodUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        paymentMethodRepository: PaymentMethodRepository,
+        loggedUserService: LoggedUserService,
+        paymentMethodOutputMapper: PaymentMethodOutputMapper,
+      ) => {
+        return new UpdatePaymentMethodUseCase(
+          uow,
+          paymentMethodRepository,
+          loggedUserService,
+          paymentMethodOutputMapper,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        PaymentMethodOutputMapper,
+      ],
+    },
+    {
+      provide: ChangePaymentMethodActivationUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        paymentMethodRepository: PaymentMethodRepository,
+        loggedUserService: LoggedUserService,
+        paymentMethodQuery: PaymentMethodQuery,
+        paymentMethodOutputMapper: PaymentMethodOutputMapper,
+      ) => {
+        return new ChangePaymentMethodActivationUseCase(
+          uow,
+          paymentMethodRepository,
+          loggedUserService,
+          paymentMethodQuery,
+          paymentMethodOutputMapper,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        PaymentMethodProviders.PAYMENT_METHOD_QUERY,
+        PaymentMethodOutputMapper,
+      ],
+    },
+    {
+      provide: DeletePaymentMethodUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        paymentMethodRepository: PaymentMethodRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new DeletePaymentMethodUseCase(
+          uow,
+          paymentMethodRepository,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+    {
+      provide: FindPaymentMethodsPaginatedUseCase,
+      useFactory: (
+        paymentMethodQuery: PaymentMethodQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindPaymentMethodsPaginatedUseCase(
+          paymentMethodQuery,
+          loggedUserService,
+        );
+      },
+      inject: [
+        PaymentMethodProviders.PAYMENT_METHOD_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+    {
+      provide: FindPaymentMethodsDefaultUseCase,
+      useFactory: (
+        paymentMethodQuery: PaymentMethodQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindPaymentMethodsDefaultUseCase(
+          paymentMethodQuery,
+          loggedUserService,
+        );
+      },
+      inject: [
+        PaymentMethodProviders.PAYMENT_METHOD_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+  ],
+})
+export class PaymentMethodModule {}

@@ -6,4 +6,15 @@ export const OrderPermissions = {
   STATUS_CREATE: { action: 'create', resource: 'status' },
   STATUS_UPDATE: { action: 'update', resource: 'status' },
   STATUS_DELETE: { action: 'delete', resource: 'status' },
+  PAYMENT_METHOD_FIND_ALL_PAGINATED: {
+    action: 'findAllPaginated',
+    resource: 'paymentMethod',
+  },
+  PAYMENT_METHOD_CREATE: { action: 'create', resource: 'paymentMethod' },
+  PAYMENT_METHOD_UPDATE: { action: 'update', resource: 'paymentMethod' },
+  PAYMENT_METHOD_DELETE: { action: 'delete', resource: 'paymentMethod' },
+  PAYMENT_METHOD_CHANGE_ACTIVATION: {
+    action: 'changeActivation',
+    resource: 'paymentMethod',
+  },
 } as const;

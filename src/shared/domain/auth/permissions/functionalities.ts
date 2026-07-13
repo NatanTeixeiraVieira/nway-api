@@ -159,6 +159,31 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     name: 'Deletar categoria',
     description: 'Permite deletar status',
   },
+  PAYMENT_METHOD_FIND_ALL_PAGINATED: {
+    code: extractPermission(Permissions.PAYMENT_METHOD_FIND_ALL_PAGINATED),
+    name: 'Listar métodos de pagamento (paginado)',
+    description: 'Permite listar métodos de pagamento de forma paginada',
+  },
+  PAYMENT_METHOD_CREATE: {
+    code: extractPermission(Permissions.PAYMENT_METHOD_CREATE),
+    name: 'Criar categoria',
+    description: 'Permite criar métodos de pagamento',
+  },
+  PAYMENT_METHOD_UPDATE: {
+    code: extractPermission(Permissions.PAYMENT_METHOD_UPDATE),
+    name: 'Atualizar categoria',
+    description: 'Permite atualizar métodos de pagamento',
+  },
+  PAYMENT_METHOD_DELETE: {
+    code: extractPermission(Permissions.PAYMENT_METHOD_DELETE),
+    name: 'Deletar categoria',
+    description: 'Permite deletar métodos de pagamento',
+  },
+  PAYMENT_METHOD_CHANGE_ACTIVATION: {
+    code: extractPermission(Permissions.PAYMENT_METHOD_CHANGE_ACTIVATION),
+    name: 'Alterar status de ativação',
+    description: 'Muda o status de ativo de um método de pagamento',
+  },
 };
 
 export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(
