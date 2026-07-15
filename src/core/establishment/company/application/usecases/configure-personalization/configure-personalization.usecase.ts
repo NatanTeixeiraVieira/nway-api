@@ -38,7 +38,7 @@ type Input = {
   };
 };
 
-export class CongiguraPersonalizationUseCase implements UseCase<Input, void> {
+export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
   private loggedUser: CollaboratorContext;
 
   constructor(

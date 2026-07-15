@@ -204,6 +204,11 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     name: 'Deletar preço do frete',
     description: 'Permite deletar preço do frete',
   },
+  COMPANY_UPDATE_SETTINGS: {
+    code: extractPermission(Permissions.COMPANY_UPDATE_SETTINGS),
+    name: 'Atualizar configurações',
+    description: 'Atualizar as configurações do estabelecimento',
+  },
 };
 
 export const FUNCTIONALITIES: FunctionalityProps[] = Object.values(

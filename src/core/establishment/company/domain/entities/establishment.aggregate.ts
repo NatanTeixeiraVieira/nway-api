@@ -68,6 +68,13 @@ type ConfigurePersonalizationCommand = {
   };
 };
 
+type UpdateSettings = {
+  updatedBy: Id;
+  name: string;
+  description: string | null;
+  slug: string;
+};
+
 export interface Establishment extends EstablishmentProps {}
 
 export class Establishment extends AggregateRoot<
@@ -117,6 +124,12 @@ export class Establishment extends AggregateRoot<
       font: command.font,
     });
     this.validate();
+  }
+
+  updateSettings(props: UpdateSettings) {
+    this.props.name = props.name;
+    this.props.description = props.description;
+    this.props.slug = new Slug(props.slug);
   }
 
   // private onEstablishmentRegistered() {}

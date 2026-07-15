@@ -1,5 +1,6 @@
 import {
   EstablishmentQuery,
+  EstablishmentSettings,
   FindAllFonts,
   FindFontById,
   PersonalizationSettings,
@@ -77,5 +78,21 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
     });
 
     return personalizationSettings;
+  }
+
+  async findEstablishmentSettings(
+    establishmentId: Id,
+  ): Promise<EstablishmentSettings | null> {
+    const establishmentSettings = await this.establishmentQuery.findOne({
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        slug: true,
+      },
+      where: { id: establishmentId.value },
+    });
+
+    return establishmentSettings;
   }
 }

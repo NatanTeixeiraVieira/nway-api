@@ -34,6 +34,13 @@ export type PersonalizationSettings = {
   };
 };
 
+export type EstablishmentSettings = {
+  id: string;
+  name: string;
+  description: string | null;
+  slug: string;
+};
+
 export interface EstablishmentQuery {
   cnpjExists(cnpj: string): Promise<boolean>;
   slugExists(slug: string): Promise<boolean>;
@@ -42,4 +49,7 @@ export interface EstablishmentQuery {
   findPersonalizationSettings(
     establishmentId: Id,
   ): Promise<PersonalizationSettings | null>;
+  findEstablishmentSettings(
+    establishmentId: Id,
+  ): Promise<EstablishmentSettings | null>;
 }

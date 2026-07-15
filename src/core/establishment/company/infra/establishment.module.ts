@@ -7,10 +7,12 @@ import { PublishEstablishmentRegisteredInQueueHandler } from '@/core/establishme
 import { EstablishmentOutputMapper } from '@/core/establishment/company/application/outputs/establishment.output';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
-import { CongiguraPersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
+import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
+import { FindEstablishmentSettingsUseCase } from '@/core/establishment/company/application/usecases/find-establishment-settings/find-establishment-settings.usecase';
 import { FindPersonalizationSettingsUseCase } from '@/core/establishment/company/application/usecases/find-personalization-settings/find-personalization-settings.usecase';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
+import { UpdateSettingsUseCase } from '@/core/establishment/company/application/usecases/update-settings/update-settings.usecase';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentController } from '@/core/establishment/company/infra/controllers/establishment.controller';
 import { EstablishmentTypeOrmQuery } from '@/core/establishment/company/infra/database/typeorm/queries/establishment.query';
@@ -109,7 +111,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       ],
     },
     {
-      provide: CongiguraPersonalizationUseCase,
+      provide: CongigurePersonalizationUseCase,
       useFactory: (
         uow: UnitOfWork,
         loggedUserService: LoggedUserService,
@@ -117,7 +119,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         establishmentRepository: EstablishmentRepository,
         establishmentQuery: EstablishmentQuery,
       ) => {
-        return new CongiguraPersonalizationUseCase(
+        return new CongigurePersonalizationUseCase(
           uow,
           loggedUserService,
           storageService,
@@ -131,6 +133,25 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.STORAGE_SERVICE,
         EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
         EstablishmentProviders.ESTABLISHMENT_QUERY,
+      ],
+    },
+    {
+      provide: UpdateSettingsUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        loggedUserService: LoggedUserService,
+        establishmentRepository: EstablishmentRepository,
+      ) => {
+        return new UpdateSettingsUseCase(
+          uow,
+          loggedUserService,
+          establishmentRepository,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        Providers.LOGGED_USER_SERVICE,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
       ],
     },
     {
@@ -150,6 +171,22 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.LOGGED_USER_SERVICE,
         EstablishmentProviders.ESTABLISHMENT_QUERY,
         Providers.STORAGE_SERVICE,
+      ],
+    },
+    {
+      provide: FindEstablishmentSettingsUseCase,
+      useFactory: (
+        loggedUserService: LoggedUserService,
+        establishmentQuery: EstablishmentQuery,
+      ) => {
+        return new FindEstablishmentSettingsUseCase(
+          loggedUserService,
+          establishmentQuery,
+        );
+      },
+      inject: [
+        Providers.LOGGED_USER_SERVICE,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
       ],
     },
     {
