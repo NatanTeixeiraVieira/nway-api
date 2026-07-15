@@ -1,3 +1,4 @@
+import { DeliveryPriceModule } from '@/core/order/delivery-price/infra/delivery-price-module.module';
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { AuthGuard } from '@/shared/infra/auth/guards/auth.guard';
@@ -31,6 +32,7 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
 
 @Module({
   imports: [
+    DeliveryPriceModule,
     PaymentMethodModule,
     StatusModule,
     PageModule,

@@ -146,17 +146,17 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
   },
   STATUS_CREATE: {
     code: extractPermission(Permissions.STATUS_CREATE),
-    name: 'Criar categoria',
+    name: 'Criar status',
     description: 'Permite criar status',
   },
   STATUS_UPDATE: {
     code: extractPermission(Permissions.STATUS_UPDATE),
-    name: 'Atualizar categoria',
+    name: 'Atualizar status',
     description: 'Permite atualizar status',
   },
   STATUS_DELETE: {
     code: extractPermission(Permissions.STATUS_DELETE),
-    name: 'Deletar categoria',
+    name: 'Deletar status',
     description: 'Permite deletar status',
   },
   PAYMENT_METHOD_FIND_ALL_PAGINATED: {
@@ -183,6 +183,26 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     code: extractPermission(Permissions.PAYMENT_METHOD_CHANGE_ACTIVATION),
     name: 'Alterar status de ativação',
     description: 'Muda o status de ativo de um método de pagamento',
+  },
+  DELIVERY_PRICE_FIND_ALL_PAGINATED: {
+    code: extractPermission(Permissions.DELIVERY_PRICE_FIND_ALL_PAGINATED),
+    name: 'Listar status (paginado)',
+    description: 'Permite listar preço do frete de forma paginada',
+  },
+  DELIVERY_PRICE_CREATE: {
+    code: extractPermission(Permissions.DELIVERY_PRICE_CREATE),
+    name: 'Criar preço do frete',
+    description: 'Permite criar preço do frete',
+  },
+  DELIVERY_PRICE_UPDATE: {
+    code: extractPermission(Permissions.DELIVERY_PRICE_UPDATE),
+    name: 'Atualizar preço do frete',
+    description: 'Permite atualizar preço do frete',
+  },
+  DELIVERY_PRICE_DELETE: {
+    code: extractPermission(Permissions.DELIVERY_PRICE_DELETE),
+    name: 'Deletar preço do frete',
+    description: 'Permite deletar preço do frete',
   },
 };
 

@@ -25,6 +25,9 @@
     "noFallthroughCasesInSwitch": false,
     "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/core/order/delivery-price/infra/controllers/delivery-price.controller.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

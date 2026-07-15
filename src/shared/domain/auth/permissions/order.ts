@@ -17,4 +17,11 @@ export const OrderPermissions = {
     action: 'changeActivation',
     resource: 'paymentMethod',
   },
+  DELIVERY_PRICE_FIND_ALL_PAGINATED: {
+    action: 'findAllPaginated',
+    resource: 'deliveryPrice',
+  },
+  DELIVERY_PRICE_CREATE: { action: 'create', resource: 'deliveryPrice' },
+  DELIVERY_PRICE_UPDATE: { action: 'update', resource: 'deliveryPrice' },
+  DELIVERY_PRICE_DELETE: { action: 'delete', resource: 'deliveryPrice' },
 } as const;
