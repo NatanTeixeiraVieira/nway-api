@@ -1,14 +1,22 @@
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
+import { OpeningHour } from '@/core/establishment/company/domain/entities/opening-hour.entity';
 import { EstablishmentFactory } from '@/core/establishment/company/domain/factories/establishment.factory';
 import { Color } from '@/core/establishment/company/domain/vos/color.vo';
 import { Payer } from '@/core/establishment/company/domain/vos/payer.vo';
 import { Theme } from '@/core/establishment/company/domain/vos/theme.vo';
+import {
+  Weekday,
+  WeekdaysMapper,
+} from '@/core/establishment/company/domain/vos/weekday.vo';
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
+import { OpeningHourSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/opening-hour.schema';
+import { WeekdaySchema } from '@/core/establishment/company/infra/database/typeorm/schemas/weekday.schema';
 import { Email } from '@/shared/domain/vos/email.vo';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
+import { CollaboratorRefSchema } from '@/shared/infra/database/typeorm/schemas/collaborator-ref.schema';
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
 
 export class EstablishmentTypeOrmRepositoryMapper {
@@ -56,6 +64,25 @@ export class EstablishmentTypeOrmRepositoryMapper {
       complement: schema.complement,
       cnpj,
       coordinates,
+      openingHours: schema.openingHours.map(
+        (openingHour) =>
+          new OpeningHour({
+            ...openingHour,
+            audit: {
+              createdAt: openingHour.createdAt,
+              updatedAt: openingHour.updatedAt,
+              deletedAt: openingHour.deletedAt,
+              createdBy: Id.ensure(openingHour.createdBy.id),
+              updatedBy: Id.ensure(openingHour.updatedBy.id),
+              deletedBy: openingHour.deletedBy
+                ? Id.ensure(openingHour.deletedBy.id)
+                : null,
+            },
+            endDate: openingHour.endTime,
+            startDate: openingHour.endTime,
+            weekday: new Weekday(WeekdaysMapper[openingHour.weekday.id]),
+          }),
+      ),
       legalName: schema.legalName,
       description: schema.description,
       phoneNumber,
@@ -119,6 +146,31 @@ export class EstablishmentTypeOrmRepositoryMapper {
       logoImagePath: aggregate.logoImagePath,
       faviconImagePath: aggregate.faviconImagePath,
       plan: PlanSchema.from({ id: aggregate.planId.value }),
+      openingHours: aggregate.openingHours.map(
+        (openingHour) =>
+          new OpeningHourSchema({
+            ...openingHour,
+            id: openingHour.id?.value,
+            establishment: EstablishmentSchema.from({ id: aggregate.id.value }),
+            startTime: openingHour.startDate,
+            endTime: openingHour.endDate,
+            weekday: WeekdaySchema.from({ id: openingHour.weekday.id.value }),
+            createdAt: openingHour.audit!.createdAt,
+            updatedAt: openingHour.audit!.updatedAt,
+            deletedAt: openingHour.audit!.deletedAt,
+            createdBy: CollaboratorRefSchema.from({
+              id: openingHour.audit!.createdBy.value,
+            }),
+            updatedBy: CollaboratorRefSchema.from({
+              id: openingHour.audit!.updatedBy.value,
+            }),
+            deletedBy: openingHour.audit!.deletedBy?.value
+              ? CollaboratorRefSchema.from({
+                  id: openingHour.audit!.deletedBy.value,
+                })
+              : null,
+          }),
+      ),
     });
 
     return schema;

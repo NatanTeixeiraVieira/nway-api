@@ -6,6 +6,7 @@ import {
 } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
 
+// TODO Add opening hours validation
 class EstablishmentRules {
   @MinLength(3)
   name: string;

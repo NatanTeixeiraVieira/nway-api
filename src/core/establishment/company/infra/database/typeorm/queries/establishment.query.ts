@@ -2,11 +2,15 @@ import {
   EstablishmentQuery,
   EstablishmentSettings,
   FindAllFonts,
+  FindAllOpeningHours,
+  FindAllOpeningHoursOptions,
   FindFontById,
+  FindWeekday,
   PersonalizationSettings,
 } from '@/core/establishment/company/application/queries/establishment.query';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
+import { WeekdaySchema } from '@/core/establishment/company/infra/database/typeorm/schemas/weekday.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -17,7 +21,47 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
     private readonly establishmentQuery: Repository<EstablishmentSchema>,
     @InjectRepository(FontSchema)
     private readonly fontQuery: Repository<FontSchema>,
+    @InjectRepository(WeekdaySchema)
+    private readonly weekdayQuery: Repository<WeekdaySchema>,
   ) {}
+
+  async findWeekdayById(weekdayId: Id): Promise<FindWeekday | null> {
+    const weekday = await this.weekdayQuery.findOne({
+      select: ['id', 'name', 'shortName'],
+      where: { id: weekdayId.value },
+    });
+
+    if (!weekday) return null;
+
+    return { id: weekday.id, name: weekday.name, shortName: weekday.shortName };
+  }
+
+  async findAllOpeningHours(
+    options: FindAllOpeningHoursOptions,
+  ): Promise<[FindAllOpeningHours[], number]> {
+    const [weekdays, totalItems] = await this.weekdayQuery
+      .createQueryBuilder('w')
+      .leftJoinAndSelect(
+        'w.openingHours',
+        'oh',
+        'oh.establishment.id = :establishmentId',
+        { establishmentId: options.establishmentId.value },
+      )
+      .orderBy('w.createdAt', 'ASC')
+      .getManyAndCount();
+
+    return [
+      weekdays.map(({ openingHours, ...rest }) => ({
+        ...rest,
+        openingHours: openingHours.map(({ startTime, endTime, ...rest }) => ({
+          ...rest,
+          startDate: startTime,
+          endDate: endTime,
+        })),
+      })),
+      totalItems,
+    ];
+  }
 
   async cnpjExists(cnpj: string): Promise<boolean> {
     return await this.establishmentQuery.existsBy({ cnpj, active: true });
@@ -41,6 +85,14 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
   async findAllFonts(): Promise<[FindAllFonts[], number]> {
     const [fonts, total] = await this.fontQuery.findAndCount({
       select: ['id', 'name'],
+    });
+
+    return [fonts, total];
+  }
+
+  async findWeekdays(): Promise<[FindWeekday[], number]> {
+    const [fonts, total] = await this.weekdayQuery.findAndCount({
+      select: ['id', 'name', 'shortName'],
     });
 
     return [fonts, total];

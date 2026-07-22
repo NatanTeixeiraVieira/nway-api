@@ -92,6 +92,12 @@ export class EstablishmentTypeOrmRepository implements EstablishmentRepository {
 
   private getRelations(): FindOptionsRelations<EstablishmentSchema> {
     return {
+      openingHours: {
+        weekday: true,
+        createdBy: true,
+        updatedBy: true,
+        deletedBy: true,
+      },
       city: {
         state: true,
       },

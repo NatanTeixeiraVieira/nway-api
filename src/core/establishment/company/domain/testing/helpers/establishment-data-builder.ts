@@ -56,6 +56,7 @@ export function EstablishmentDataBuilder(
     active: false,
     planId,
     theme,
+    openingHours: [],
     audit: {
       createdAt: new Date(),
       updatedAt: new Date(),

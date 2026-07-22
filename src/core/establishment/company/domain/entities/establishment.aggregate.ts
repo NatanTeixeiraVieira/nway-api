@@ -1,3 +1,5 @@
+import { OpeningHour } from '@/core/establishment/company/domain/entities/opening-hour.entity';
+import { EstablishmentErrorCode } from '@/core/establishment/company/domain/errors/code/establishment-error-code';
 import {
   EstablishmentFactory,
   EstablishmentRegisterCommand,
@@ -8,6 +10,10 @@ import { Payer } from '@/core/establishment/company/domain/vos/payer.vo';
 import { Responsible } from '@/core/establishment/company/domain/vos/responsible.vo';
 import { Slug } from '@/core/establishment/company/domain/vos/slug.vo';
 import { Theme } from '@/core/establishment/company/domain/vos/theme.vo';
+import {
+  Weekday,
+  WeekdaysMapper,
+} from '@/core/establishment/company/domain/vos/weekday.vo';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Address } from '@/shared/domain/vos/address.vo';
@@ -41,6 +47,7 @@ export type EstablishmentProps = {
   theme: Theme;
   logoImagePath: string | null;
   faviconImagePath: string | null;
+  openingHours: OpeningHour[];
 };
 
 type ActivateCommand = {
@@ -73,6 +80,26 @@ type UpdateSettings = {
   name: string;
   description: string | null;
   slug: string;
+};
+
+type AddOpeningHourCommand = {
+  addedBy: Id;
+  startDate: string;
+  endDate: string;
+  weekdayId: string;
+};
+
+export type UpdateOpeningHourCommand = {
+  openingHourId: Id;
+  updatedBy: Id;
+  startDate: string;
+  endDate: string;
+  weekdayId: string;
+};
+
+export type RemoveOpeningHourCommand = {
+  openingHourId: Id;
+  removedBy: Id;
 };
 
 export interface Establishment extends EstablishmentProps {}
@@ -130,6 +157,53 @@ export class Establishment extends AggregateRoot<
     this.props.name = props.name;
     this.props.description = props.description;
     this.props.slug = new Slug(props.slug);
+  }
+
+  addOpeningHour(props: AddOpeningHourCommand): OpeningHour {
+    const openingHours = new OpeningHour({
+      endDate: props.endDate,
+      startDate: props.startDate,
+      weekday: new Weekday(WeekdaysMapper[props.weekdayId]),
+      audit: {
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        createdBy: props.addedBy,
+        updatedBy: props.addedBy,
+        deletedAt: null,
+        deletedBy: null,
+      },
+    });
+    this.openingHours.push(openingHours);
+    this.validate();
+    return openingHours;
+  }
+
+  updateOpeningHour(props: UpdateOpeningHourCommand): void {
+    const openingHour = this.props.openingHours.find((openingHour) =>
+      openingHour.id.equals(props.openingHourId),
+    );
+
+    if (!openingHour) {
+      this.notification.addError(EstablishmentErrorCode.OPENING_HOUR_NOT_FOUND);
+      return;
+    }
+
+    openingHour.update(props);
+    this.validate();
+  }
+
+  removeOpeningHour(props: RemoveOpeningHourCommand): void {
+    const openingHour = this.props.openingHours.find((openingHour) =>
+      openingHour.id.equals(props.openingHourId),
+    );
+
+    if (!openingHour) {
+      this.notification.addError(EstablishmentErrorCode.OPENING_HOUR_NOT_FOUND);
+      return;
+    }
+
+    openingHour.delete(props);
+    this.validate();
   }
 
   // private onEstablishmentRegistered() {}

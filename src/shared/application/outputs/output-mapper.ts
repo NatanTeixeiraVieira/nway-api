@@ -1,8 +1,7 @@
-import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
-import { Audit, BaseProps } from '@/shared/domain/entities/entity';
+import { Audit, BaseProps, Entity } from '@/shared/domain/entities/entity';
 
 export abstract class OutputMapper<
-  E extends AggregateRoot<BaseProps, Audit>,
+  E extends Entity<BaseProps, Audit>,
   Output extends object,
 > {
   toOutput(entity: E): Output {

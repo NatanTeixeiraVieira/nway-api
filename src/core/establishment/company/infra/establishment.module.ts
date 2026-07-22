@@ -5,13 +5,19 @@ import { CollaboratorModule } from '@/core/establishment/collaborator/infra/coll
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
 import { PublishEstablishmentRegisteredInQueueHandler } from '@/core/establishment/company/application/handlers/publish-establishment-registered-in-queue.handler';
 import { EstablishmentOutputMapper } from '@/core/establishment/company/application/outputs/establishment.output';
+import { OpeningHourOutputMapper } from '@/core/establishment/company/application/outputs/opening-hour.output';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
+import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
+import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
+import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';
+import { FindWeekdaysPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-weekdays/find-all-weekdays.usecase';
 import { FindEstablishmentSettingsUseCase } from '@/core/establishment/company/application/usecases/find-establishment-settings/find-establishment-settings.usecase';
 import { FindPersonalizationSettingsUseCase } from '@/core/establishment/company/application/usecases/find-personalization-settings/find-personalization-settings.usecase';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
+import { UpdateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/update-opening-hour/update-opening-hour.usecase';
 import { UpdateSettingsUseCase } from '@/core/establishment/company/application/usecases/update-settings/update-settings.usecase';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentController } from '@/core/establishment/company/infra/controllers/establishment.controller';
@@ -20,6 +26,8 @@ import { EstablishmentTypeOrmRepository } from '@/core/establishment/company/inf
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
+import { OpeningHourSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/opening-hour.schema';
+import { WeekdaySchema } from '@/core/establishment/company/infra/database/typeorm/schemas/weekday.schema';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { CityQuery } from '@/shared/application/queries/city.query';
@@ -42,6 +50,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       EstablishmentSchema,
       FontSchema,
       EstablishmentThemeSchema,
+      WeekdaySchema,
+      OpeningHourSchema,
     ]),
     DatabaseModule,
     PostalCodeModule,
@@ -187,6 +197,105 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [
         Providers.LOGGED_USER_SERVICE,
         EstablishmentProviders.ESTABLISHMENT_QUERY,
+      ],
+    },
+    {
+      provide: FindWeekdaysPaginatedUseCase,
+      useFactory: (
+        loggedUserService: LoggedUserService,
+        establishmentQuery: EstablishmentQuery,
+      ) => {
+        return new FindWeekdaysPaginatedUseCase(
+          loggedUserService,
+          establishmentQuery,
+        );
+      },
+      inject: [
+        Providers.LOGGED_USER_SERVICE,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+      ],
+    },
+    {
+      provide: FindOpeningHoursPaginatedUseCase,
+      useFactory: (
+        loggedUserService: LoggedUserService,
+        establishmentQuery: EstablishmentQuery,
+      ) => {
+        return new FindOpeningHoursPaginatedUseCase(
+          loggedUserService,
+          establishmentQuery,
+        );
+      },
+      inject: [
+        Providers.LOGGED_USER_SERVICE,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+      ],
+    },
+    OpeningHourOutputMapper,
+    {
+      provide: CreateOpeningHourUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        establishmentRepository: EstablishmentRepository,
+        establishmentQuery: EstablishmentQuery,
+        loggedUserService: LoggedUserService,
+        openingHourOutputMapper: OpeningHourOutputMapper,
+      ) => {
+        return new CreateOpeningHourUseCase(
+          uow,
+          establishmentRepository,
+          establishmentQuery,
+          loggedUserService,
+          openingHourOutputMapper,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+        OpeningHourOutputMapper,
+      ],
+    },
+    {
+      provide: UpdateOpeningHourUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        establishmentRepository: EstablishmentRepository,
+        establishmentQuery: EstablishmentQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new UpdateOpeningHourUseCase(
+          uow,
+          establishmentRepository,
+          establishmentQuery,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+    {
+      provide: DeleteOpeningHourUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        establishmentRepository: EstablishmentRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new DeleteOpeningHourUseCase(
+          uow,
+          establishmentRepository,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {

@@ -1,16 +1,26 @@
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
+import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
+import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
+import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';
+import { FindWeekdaysPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-weekdays/find-all-weekdays.usecase';
 import { FindEstablishmentSettingsUseCase } from '@/core/establishment/company/application/usecases/find-establishment-settings/find-establishment-settings.usecase';
 import { FindPersonalizationSettingsUseCase } from '@/core/establishment/company/application/usecases/find-personalization-settings/find-personalization-settings.usecase';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
+import { UpdateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/update-opening-hour/update-opening-hour.usecase';
 import { UpdateSettingsUseCase } from '@/core/establishment/company/application/usecases/update-settings/update-settings.usecase';
 import { EstablishmentConfigurePersonalizationDocResponse } from '@/core/establishment/company/infra/decorators/establishment-configure-personzalization-doc-response.decorator';
 import { EstablishmentRegisterDocResponse } from '@/core/establishment/company/infra/decorators/establishment-register-doc-response.decorator';
 import { ReferenceFindAllFontsDocResponse } from '@/core/establishment/company/infra/decorators/reference-find-all-states-doc-response.decorator';
 import { CongiguraPersonalizationMultipartDto } from '@/core/establishment/company/infra/dtos/configure-personalization.dto';
+import { CreateOpeningHourDto } from '@/core/establishment/company/infra/dtos/create-opening-hour.dto';
 import { RegisterEstablishmentDto } from '@/core/establishment/company/infra/dtos/register-establishment.dto';
+import { UpdateOpeningHourDto } from '@/core/establishment/company/infra/dtos/update-opening-hour.dto';
 import { UpdateSettingsDto } from '@/core/establishment/company/infra/dtos/update-settings.dto';
+import { CreateOpeningHourPresenter } from '@/core/establishment/company/infra/presenters/create-opening-hour.presenter';
 import { FindAllFontsPresenter } from '@/core/establishment/company/infra/presenters/find-all-fonts.presenter';
+import { FindAllOpeningHoursPresenter } from '@/core/establishment/company/infra/presenters/find-all-opening-hours.presenter';
+import { FindAllWeekdaysPresenter } from '@/core/establishment/company/infra/presenters/find-all-weekdays.presenter';
 import { FindEstablishmentSettingsPresenter } from '@/core/establishment/company/infra/presenters/find-establishment-settings.presenter';
 import { FindPersonalizationSettingsPresenter } from '@/core/establishment/company/infra/presenters/find-personalization-settings.presenter';
 import { RegisterEstablishmentPresenter } from '@/core/establishment/company/infra/presenters/register-establishment.presenter';
@@ -19,7 +29,15 @@ import { Public } from '@/shared/infra/auth/decorators/authentication.decorator'
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Multipart } from '@/shared/infra/decorators/common/multipart.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
-import { Body, Get, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
 
 @Controller('establishment')
 export class EstablishmentController {
@@ -30,6 +48,11 @@ export class EstablishmentController {
     private readonly findPersonalizationSettingsUseCase: FindPersonalizationSettingsUseCase,
     private readonly updateSettingsUseCase: UpdateSettingsUseCase,
     private readonly findEstablishmentSettingsUseCase: FindEstablishmentSettingsUseCase,
+    private readonly createOpeningHourUseCase: CreateOpeningHourUseCase,
+    private readonly updateOpeningHourUseCase: UpdateOpeningHourUseCase,
+    private readonly deleteOpeningHourUseCase: DeleteOpeningHourUseCase,
+    private readonly findWeekdaysPaginatedUseCase: FindWeekdaysPaginatedUseCase,
+    private readonly findOpeningHoursPaginatedUseCase: FindOpeningHoursPaginatedUseCase,
   ) {}
 
   @EstablishmentRegisterDocResponse()
@@ -83,10 +106,55 @@ export class EstablishmentController {
     return new FindPersonalizationSettingsPresenter(output);
   }
 
+  @Permission(Permissions.COMPANY_VIEW_OPENING_HOUR)
+  @Get('/weekday')
+  async findAllWeekdays(): Promise<FindAllWeekdaysPresenter> {
+    const output = await this.findWeekdaysPaginatedUseCase.execute();
+    return new FindAllWeekdaysPresenter(output);
+  }
+
+  @Permission(Permissions.COMPANY_VIEW_OPENING_HOUR)
+  @Get('/opening-hour')
+  async findAllOpeningHours(): Promise<FindAllOpeningHoursPresenter> {
+    const output = await this.findOpeningHoursPaginatedUseCase.execute();
+    return new FindAllOpeningHoursPresenter(output);
+  }
+
   @Permission(Permissions.COMPANY_UPDATE_SETTINGS)
   @Get('/settings')
   async findEstablishmentSettings(): Promise<FindEstablishmentSettingsPresenter> {
     const output = await this.findEstablishmentSettingsUseCase.execute();
     return new FindEstablishmentSettingsPresenter(output);
+  }
+
+  @Permission(Permissions.COMPANY_CREATE_OPENING_HOUR)
+  @Post('/opening-hour')
+  async createOpeningHour(
+    @Body() createOpeningHourDto: CreateOpeningHourDto,
+  ): Promise<CreateOpeningHourPresenter> {
+    const output =
+      await this.createOpeningHourUseCase.execute(createOpeningHourDto);
+
+    return new CreateOpeningHourPresenter(output);
+  }
+
+  @Permission(Permissions.COMPANY_UPDATE_OPENING_HOUR)
+  @Put('/opening-hour/:openingHourId')
+  async updateOpeningHour(
+    @Param('openingHourId', ParseUUIDPipe) openingHourId: string,
+    @Body() updateOpeningHourDto: UpdateOpeningHourDto,
+  ): Promise<void> {
+    return await this.updateOpeningHourUseCase.execute({
+      ...updateOpeningHourDto,
+      openingHourId,
+    });
+  }
+
+  @Permission(Permissions.COMPANY_DELETE_OPENING_HOUR)
+  @Delete('/opening-hour/:openingHourId')
+  async deleteOpeningHour(
+    @Param('openingHourId', ParseUUIDPipe) openingHourId: string,
+  ): Promise<void> {
+    return await this.deleteOpeningHourUseCase.execute({ openingHourId });
   }
 }

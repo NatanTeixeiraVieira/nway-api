@@ -12,6 +12,7 @@ export function EstablishmentSchemaDataBuilder(
   const defaults = {
     id: Id.ensure().value,
     name: 'Test Establishment',
+    openingHours: [],
     responsibleName: 'John Responsible',
     responsibleCpf: '12345678900',
     responsiblePhoneNumber: '11999999999',

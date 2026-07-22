@@ -1,4 +1,5 @@
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
+import { OpeningHourSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/opening-hour.schema';
 import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
 import { EstablishmentRefSchema } from '@/shared/infra/database/typeorm/schemas/establishment-ref.schema';
 import { PlanSchema } from '@/shared/infra/database/typeorm/schemas/plan.schema';
@@ -8,6 +9,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   OneToOne,
 } from 'typeorm';
 
@@ -236,4 +238,11 @@ export class EstablishmentSchema extends EstablishmentRefSchema<EstablishmentSch
     cascade: ['insert', 'update'],
   })
   theme: EstablishmentThemeSchema;
+
+  @OneToMany(
+    () => OpeningHourSchema,
+    (openingHours) => openingHours.establishment,
+    { cascade: ['insert', 'update', 'soft-remove'] },
+  )
+  openingHours: OpeningHourSchema[];
 }

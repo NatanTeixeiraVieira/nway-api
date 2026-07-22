@@ -8,4 +8,5 @@ export class EstablishmentErrorCode {
   static readonly FONT_SIZE_TOO_SMALL = 'FONT_SIZE_TOO_SMALL';
   static readonly FONT_SIZE_TOO_LARGE = 'FONT_SIZE_TOO_LARGE';
   static readonly INVALID_FONT = 'INVALID_FONT';
+  static readonly OPENING_HOUR_NOT_FOUND = 'OPENING_HOUR_NOT_FOUND';
 }

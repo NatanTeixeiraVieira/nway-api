@@ -139,6 +139,24 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     description:
       'Permite visaulizar as cores, fontes, logo, favicon, nome da loja e se vai mostrar produtos relacionados nos detalhes dos produtos',
   },
+  COMPANY_CREATE_OPENING_HOUR: {
+    code: extractPermission(Permissions.COMPANY_CREATE_OPENING_HOUR),
+    name: 'Cadastrar horário de funcionamento',
+    description:
+      'Permite cadastrar os horários de funcionamento do estabelecimento',
+  },
+  COMPANY_UPDATE_OPENING_HOUR: {
+    code: extractPermission(Permissions.COMPANY_UPDATE_OPENING_HOUR),
+    name: 'Atualizar horário de funcionamento',
+    description:
+      'Permite atualizar os horários de funcionamento do estabelecimento',
+  },
+  COMPANY_DELETE_OPENING_HOUR: {
+    code: extractPermission(Permissions.COMPANY_DELETE_OPENING_HOUR),
+    name: 'Delete horário de funcionamento',
+    description:
+      'Permite delete os horários de funcionamento do estabelecimento',
+  },
   STATUS_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.STATUS_FIND_ALL_PAGINATED),
     name: 'Listar status (paginado)',
@@ -208,6 +226,12 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     code: extractPermission(Permissions.COMPANY_UPDATE_SETTINGS),
     name: 'Atualizar configurações',
     description: 'Atualizar as configurações do estabelecimento',
+  },
+  COMPANY_VIEW_OPENING_HOUR: {
+    code: extractPermission(Permissions.COMPANY_VIEW_OPENING_HOUR),
+    name: 'Visaulizar os horários de funcionamento',
+    description:
+      'Permite visaulizar os horários de funcionamento de um estabelecimento',
   },
 };
 

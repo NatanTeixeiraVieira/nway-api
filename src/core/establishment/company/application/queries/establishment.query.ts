@@ -41,6 +41,26 @@ export type EstablishmentSettings = {
   slug: string;
 };
 
+export type FindWeekday = {
+  id: string;
+  name: string;
+  shortName: string;
+};
+
+export type FindAllOpeningHours = {
+  id: string;
+  name: string;
+  openingHours: {
+    id: string;
+    startDate: string;
+    endDate: string;
+  }[];
+};
+
+export type FindAllOpeningHoursOptions = {
+  establishmentId: Id;
+};
+
 export interface EstablishmentQuery {
   cnpjExists(cnpj: string): Promise<boolean>;
   slugExists(slug: string): Promise<boolean>;
@@ -52,4 +72,9 @@ export interface EstablishmentQuery {
   findEstablishmentSettings(
     establishmentId: Id,
   ): Promise<EstablishmentSettings | null>;
+  findWeekdayById(weekdayId: Id): Promise<FindWeekday | null>;
+  findWeekdays(): Promise<[FindWeekday[], number]>;
+  findAllOpeningHours(
+    options: FindAllOpeningHoursOptions,
+  ): Promise<[FindAllOpeningHours[], number]>;
 }

@@ -25,4 +25,20 @@ export const EstablishmentPermissions = {
     action: 'viewPersonalization',
     resource: 'company',
   },
+  COMPANY_VIEW_OPENING_HOUR: {
+    action: 'viewOpeningHour',
+    resource: 'company',
+  },
+  COMPANY_CREATE_OPENING_HOUR: {
+    action: 'createOpeningHour',
+    resource: 'company',
+  },
+  COMPANY_UPDATE_OPENING_HOUR: {
+    action: 'updateOpeningHour',
+    resource: 'company',
+  },
+  COMPANY_DELETE_OPENING_HOUR: {
+    action: 'deleteOpeningHour',
+    resource: 'company',
+  },
 } as const;
