@@ -29,6 +29,17 @@ export class RoleTypeOrmRepository implements RoleRepository {
     return RoleTypeOrmRepositoryMapper.toEntity(roleSchema);
   }
 
+  async findByCollaboratorId(collaboratorId: Id): Promise<Role | null> {
+    const roleSchema = await this.roleRepository.findOne({
+      relations: this.getRelations(),
+      where: { collaborator: { id: collaboratorId.value } },
+    });
+
+    if (!roleSchema) return null;
+
+    return RoleTypeOrmRepositoryMapper.toEntity(roleSchema);
+  }
+
   async findByName(name: string): Promise<Role | null> {
     const roleSchema = await this.roleRepository.findOne({
       where: { name },

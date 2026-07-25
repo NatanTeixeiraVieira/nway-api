@@ -9,6 +9,7 @@ type BaseUserContext = {
 export type CollaboratorContext = BaseUserContext & {
   context: 'collaborator';
   establishmentId: Id;
+  roleName: string;
 };
 
 export type CustomerContext = BaseUserContext & {

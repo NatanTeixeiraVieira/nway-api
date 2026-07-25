@@ -10,6 +10,7 @@ import { EstablishmentQuery } from '@/core/establishment/company/application/que
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
 import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
+import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
 import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
 import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';
@@ -33,12 +34,14 @@ import { Providers } from '@/shared/application/constants/providers';
 import { CityQuery } from '@/shared/application/queries/city.query';
 import { PlanQuery } from '@/shared/application/queries/plan.query';
 import { CnpjService } from '@/shared/application/services/cnpj.service';
+import { PaymentService } from '@/shared/application/services/payment.service';
 import { PostalCodeService } from '@/shared/application/services/postal-code.service';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { EventsModule } from '@/shared/infra/events/events.module';
 import { CnpjModule } from '@/shared/infra/services/cnpj/cnpj-service.module';
+import { PaymentModule } from '@/shared/infra/services/payment/payment.module';
 import { PostalCodeModule } from '@/shared/infra/services/postal-code/postal-code.module';
 import { StorageModule } from '@/shared/infra/services/storage/storage.module';
 import { Module } from '@nestjs/common';
@@ -53,6 +56,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       WeekdaySchema,
       OpeningHourSchema,
     ]),
+    PaymentModule,
     DatabaseModule,
     PostalCodeModule,
     StorageModule,
@@ -213,6 +217,28 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [
         Providers.LOGGED_USER_SERVICE,
         EstablishmentProviders.ESTABLISHMENT_QUERY,
+      ],
+    },
+    {
+      provide: DeactivateAccountUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        establishmentRepository: EstablishmentRepository,
+        paymentService: PaymentService,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new DeactivateAccountUseCase(
+          uow,
+          establishmentRepository,
+          paymentService,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        Providers.PAYMENT_SERVICE,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {

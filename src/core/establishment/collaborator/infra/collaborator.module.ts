@@ -148,6 +148,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.AUTH_SERVICE,
       ],
     },
+
     {
       provide: CreateCollaboratorUseCase,
       useFactory: (

@@ -1,4 +1,5 @@
 import { RoleErrorCode } from '@/core/establishment/role/domain/errors/code/role-error-code';
+import { Role as RoleMapper } from '@/shared/domain/auth/roles/roles';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -38,7 +39,7 @@ type RoleDeleteCommand = {
   deletedBy: Id;
 };
 
-export const RoleAdminName = 'ESTABLISHMENT_ADMIN';
+export const RoleAdminName = RoleMapper.ESTABLISHMENT_ADMIN;
 
 export interface Role extends RoleProps {}
 

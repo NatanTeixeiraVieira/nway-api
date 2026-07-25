@@ -47,6 +47,7 @@ export type EstablishmentProps = {
   theme: Theme;
   logoImagePath: string | null;
   faviconImagePath: string | null;
+  subscriptionId: string | null;
   openingHours: OpeningHour[];
 };
 
@@ -54,6 +55,7 @@ type ActivateCommand = {
   payerName: string;
   payerEmail: string;
   nextDueDate: Date;
+  subscriptionId: string;
 };
 
 type ConfigurePersonalizationCommand = {
@@ -127,6 +129,15 @@ export class Establishment extends AggregateRoot<
       email: new Email(command.payerEmail),
     });
     this.props.nextDueDate = command.nextDueDate;
+    this.props.subscriptionId = command.subscriptionId;
+    this.validate();
+  }
+
+  deactivate(): void {
+    this.props.active = false;
+    this.props.payer = null;
+    this.props.nextDueDate = null;
+    this.props.subscriptionId = null;
     this.validate();
   }
 

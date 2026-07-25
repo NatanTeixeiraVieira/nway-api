@@ -27,6 +27,9 @@ export class RoleSchema extends Schema<RoleSchema> {
   @ManyToOne(() => EstablishmentSchema)
   establishment: EstablishmentSchema | null;
 
+  @OneToMany(() => CollaboratorSchema, (collaborator) => collaborator.role)
+  collaborator: CollaboratorSchema[];
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

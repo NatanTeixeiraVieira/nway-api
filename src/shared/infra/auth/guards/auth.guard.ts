@@ -7,8 +7,10 @@ import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ForbiddenError } from '@/shared/application/errors/forbidden-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { PermissionsType } from '@/shared/domain/auth/permissions/permissions';
+import { RolesDefinition } from '@/shared/domain/auth/roles/roles';
 import { IS_PUBLIC_KEY } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { PERMISSIONS_KEY } from '@/shared/infra/auth/decorators/permission.decorator';
+import { ROLES_KEY } from '@/shared/infra/auth/decorators/role.decorator';
 import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
 import { TokenPayload } from '@/shared/infra/auth/types/token-payload';
 import {
@@ -71,6 +73,19 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedError(ErrorCodeApp.FORBIDDEN);
     }
 
+    const roles = this.reflector.getAllAndOverride<RolesDefinition[]>(
+      ROLES_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (roles && roles.length > 0) {
+      const hasRole = roles.some((role) => userContext.roleName === role);
+
+      if (!hasRole) {
+        throw new ForbiddenError(ErrorCodeApp.FORBIDDEN);
+      }
+    }
+
     const permissions = this.reflector.getAllAndOverride<
       PermissionsType[] | undefined
     >(PERMISSIONS_KEY, [context.getHandler(), context.getClass()]);
@@ -80,6 +95,7 @@ export class AuthGuard implements CanActivate {
         id: userContext.id,
         isEnabled: userContext.isEnabled,
         permissions: userContext.permissions,
+        roleName: userContext.roleName,
         context: 'collaborator',
         establishmentId: userContext.establishmentId,
       });

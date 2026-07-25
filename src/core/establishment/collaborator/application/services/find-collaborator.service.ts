@@ -26,11 +26,16 @@ export class FindCollaboratorUserByIdService {
       collaborator.establishmentId.value,
     );
 
+    const collaboratorRole = await this.findRoleService.findCollaboratorRole(
+      collaborator.id.value,
+    );
+
     return {
       id: collaborator.id.value,
       context: 'collaborator',
       establishmentId: collaborator.establishmentId,
       isEnabled: collaborator.isEnabled() && establishment.isEnabled(),
+      roleName: collaboratorRole.name,
       permissions: permissions.map(({ code }) => code),
     };
   }

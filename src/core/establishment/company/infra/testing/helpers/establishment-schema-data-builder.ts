@@ -12,6 +12,8 @@ export function EstablishmentSchemaDataBuilder(
   const defaults = {
     id: Id.ensure().value,
     name: 'Test Establishment',
+    aggregate: Id.ensure(),
+    subscriptionId: Id.ensure().value,
     openingHours: [],
     responsibleName: 'John Responsible',
     responsibleCpf: '12345678900',
@@ -43,6 +45,7 @@ export function EstablishmentSchemaDataBuilder(
     nextDueDate: new Date('2024-12-31'),
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-02'),
+
     payerName: 'Payer Name',
     payerDocument: '98765432100',
     payerDocumentType: 'CPF',

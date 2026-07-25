@@ -239,6 +239,14 @@ export class EstablishmentSchema extends EstablishmentRefSchema<EstablishmentSch
   })
   theme: EstablishmentThemeSchema;
 
+  @Column({
+    name: 'subscription_id',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  subscriptionId: string | null;
+
   @OneToMany(
     () => OpeningHourSchema,
     (openingHours) => openingHours.establishment,

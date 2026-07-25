@@ -39,12 +39,14 @@ export class EstablishmentRegisterWebhookUseCase implements UseCase<
     metadata,
     payer,
     nextDueDate,
+    subscriptionId,
   }: OnSubscriptionSuccessParams<SuccessMetadata>) {
     await this.establishmentPaymentCompletedService.activate({
       establishmentId: metadata.id,
       payerEmail: payer.email!,
       payerName: payer.name!,
       nextDueDate,
+      subscriptionId,
     });
   }
 

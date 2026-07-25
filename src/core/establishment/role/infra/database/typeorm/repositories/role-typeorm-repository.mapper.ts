@@ -46,6 +46,7 @@ export class RoleTypeOrmRepositoryMapper {
             id: aggregate.establishmentId.value,
           })
         : null,
+      collaborator: [],
       createdAt: aggregate.audit!.createdAt,
       updatedAt: aggregate.audit!.updatedAt,
       deletedAt: aggregate.audit!.deletedAt,

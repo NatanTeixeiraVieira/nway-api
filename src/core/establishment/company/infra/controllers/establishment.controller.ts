@@ -1,5 +1,6 @@
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
 import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
+import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
 import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
 import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';
@@ -25,8 +26,10 @@ import { FindEstablishmentSettingsPresenter } from '@/core/establishment/company
 import { FindPersonalizationSettingsPresenter } from '@/core/establishment/company/infra/presenters/find-personalization-settings.presenter';
 import { RegisterEstablishmentPresenter } from '@/core/establishment/company/infra/presenters/register-establishment.presenter';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
+import { Role } from '@/shared/domain/auth/roles/roles';
 import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
+import { Roles } from '@/shared/infra/auth/decorators/role.decorator';
 import { Multipart } from '@/shared/infra/decorators/common/multipart.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
 import {
@@ -53,6 +56,7 @@ export class EstablishmentController {
     private readonly deleteOpeningHourUseCase: DeleteOpeningHourUseCase,
     private readonly findWeekdaysPaginatedUseCase: FindWeekdaysPaginatedUseCase,
     private readonly findOpeningHoursPaginatedUseCase: FindOpeningHoursPaginatedUseCase,
+    private readonly deactivateAccountUseCase: DeactivateAccountUseCase,
   ) {}
 
   @EstablishmentRegisterDocResponse()
@@ -74,6 +78,12 @@ export class EstablishmentController {
     @Body() updateSettingsDto: UpdateSettingsDto,
   ): Promise<void> {
     return await this.updateSettingsUseCase.execute(updateSettingsDto);
+  }
+
+  @Put('/deactivate')
+  @Roles(Role.ESTABLISHMENT_ADMIN)
+  async deactivateAccount(): Promise<void> {
+    return await this.deactivateAccountUseCase.execute();
   }
 
   @EstablishmentConfigurePersonalizationDocResponse()

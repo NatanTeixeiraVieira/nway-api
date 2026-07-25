@@ -87,6 +87,7 @@ export class EstablishmentFactory {
       active: false,
       address,
       complement: command.complement ?? null,
+      subscriptionId: null,
       cnpj,
       coordinates,
       legalName: command.legalName,

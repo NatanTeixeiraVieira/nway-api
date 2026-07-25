@@ -20,6 +20,7 @@ export function RoleSchemaDataBuilder(props?: Partial<RoleSchema>): RoleSchema {
     createdBy: { id: createdById } as CollaboratorSchema,
     updatedBy: { id: updatedById } as CollaboratorSchema,
     deletedBy: null,
+    collaborator: [],
     ...props,
   });
 }

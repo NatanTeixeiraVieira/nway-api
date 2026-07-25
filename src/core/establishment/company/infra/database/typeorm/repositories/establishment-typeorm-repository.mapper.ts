@@ -62,6 +62,7 @@ export class EstablishmentTypeOrmRepositoryMapper {
       active: schema.active ?? false,
       address,
       complement: schema.complement,
+      subscriptionId: schema.subscriptionId,
       cnpj,
       coordinates,
       openingHours: schema.openingHours.map(
@@ -125,6 +126,7 @@ export class EstablishmentTypeOrmRepositoryMapper {
       postalCode: aggregate.address.postalCode.value,
       neighborhood: aggregate.address.neighborhood,
       street: aggregate.address.street,
+      subscriptionId: aggregate.subscriptionId,
       streetNumber: aggregate.address.streetNumber,
       city: CitySchema.from({ id: aggregate.address.cityId.value }),
       complement: aggregate.complement,

@@ -13,6 +13,7 @@ type SuccessMetadataBase = Record<string, string> | null;
 
 export type OnSubscriptionSuccessParams<SuccessMetadata> = {
   metadata: SuccessMetadata;
+  subscriptionId: string;
   payer: {
     email?: string | null;
     name?: string | null;
@@ -32,10 +33,16 @@ export type CompleteSubscriptionParams<
   signature: string;
 };
 
+export type CancelSubscriptionParams = {
+  subscriptionId: string;
+};
+
 export interface PaymentService {
   createSubscription(
     params: CreateSubscriptionParams,
   ): Promise<CreateSubscriptionResponse>;
+
+  cancelSubscription(params: CancelSubscriptionParams): Promise<void>;
 
   event<SuccessMetadata extends SuccessMetadataBase = SuccessMetadataBase>(
     params: CompleteSubscriptionParams<SuccessMetadata>,

@@ -1,5 +1,6 @@
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import {
+  CancelSubscriptionParams,
   CompleteSubscriptionParams,
   CreateSubscriptionParams,
   CreateSubscriptionResponse,
@@ -42,6 +43,14 @@ export class PaymentStripeService implements PaymentService {
     };
   }
 
+  async cancelSubscription({
+    subscriptionId,
+  }: CancelSubscriptionParams): Promise<void> {
+    await this.stripe.subscriptions.update(subscriptionId, {
+      cancel_at_period_end: true,
+    });
+  }
+
   async event({
     body,
     signature,
@@ -75,6 +84,7 @@ export class PaymentStripeService implements PaymentService {
               email: customer_details?.email,
               name: customer_details?.name,
             },
+            subscriptionId: subscriptionId as string,
             nextDueDate: new Date(
               subscription.items.data[0].current_period_end * 1000,
             ),

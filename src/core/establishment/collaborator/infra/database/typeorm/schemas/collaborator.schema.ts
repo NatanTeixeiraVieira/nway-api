@@ -48,7 +48,7 @@ export class CollaboratorSchema extends CollaboratorRefSchema<CollaboratorSchema
   active: boolean;
 
   @JoinColumn({ name: 'role_id' })
-  @ManyToOne(() => RoleSchema)
+  @ManyToOne(() => RoleSchema, (role) => role.collaborator)
   role: RoleSchema;
 
   @JoinColumn({ name: 'establishment_id' })

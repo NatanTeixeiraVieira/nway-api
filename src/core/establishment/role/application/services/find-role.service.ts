@@ -21,6 +21,18 @@ export class FindRoleService {
     private readonly roleQuery: RoleQuery,
   ) {}
 
+  async findCollaboratorRole(collaboratorId: string): Promise<Role> {
+    const role = await this.roleRepository.findByCollaboratorId(
+      Id.ensure(collaboratorId),
+    );
+
+    if (!role) {
+      throw new InternalServerError('Role not found');
+    }
+
+    return role;
+  }
+
   async findAdminRole(): Promise<Role> {
     const adminRole = await this.roleRepository.findByName(RoleAdminName);
 

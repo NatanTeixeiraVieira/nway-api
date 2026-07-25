@@ -10,6 +10,7 @@ type Params = {
   payerEmail: string;
   payerName: string;
   nextDueDate: Date;
+  subscriptionId: string;
 };
 
 export class ActivateEstablishmentService {
@@ -35,6 +36,7 @@ export class ActivateEstablishmentService {
       nextDueDate: params.nextDueDate,
       payerName: params.payerName,
       payerEmail: params.payerEmail,
+      subscriptionId: params.subscriptionId,
     });
 
     return await this.uow.do(async () => {

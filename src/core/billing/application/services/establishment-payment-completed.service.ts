@@ -3,6 +3,7 @@ export type ActivateParams = {
   payerEmail: string;
   payerName: string;
   nextDueDate: Date;
+  subscriptionId: string;
 };
 
 export interface EstablishmentPaymentCompletedService {

@@ -45,6 +45,7 @@ export function EstablishmentDataBuilder(
     responsible,
     address,
     coordinates,
+    subscriptionId: null,
     cnpj,
     legalName: 'My Corporate Reason',
     phoneNumber,
