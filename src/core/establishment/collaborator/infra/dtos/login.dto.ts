@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
-export class LoginDto {
+export class CollaboratorLoginDto {
   @ApiProperty({
     description: 'Establishment collaborator email, used in login',
   })

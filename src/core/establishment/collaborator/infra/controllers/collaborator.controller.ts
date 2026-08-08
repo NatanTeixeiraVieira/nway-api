@@ -13,7 +13,7 @@ import { CollaboratorRefreshTokenDocResponse } from '@/core/establishment/collab
 import { CollaboratorUpdateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-update-doc-response.decorator';
 import { CheckEmailDto } from '@/core/establishment/collaborator/infra/dtos/check-email.dto';
 import { CreateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/create-collaborator.dto';
-import { LoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
+import { CollaboratorLoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
 import { UpdateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/update-collaborator.dto';
 import { CreateCollaboratorPresenter } from '@/core/establishment/collaborator/infra/presenters/create-collaborator.presenter';
 import { FindCollaboratorsPaginatedPresenter } from '@/core/establishment/collaborator/infra/presenters/find-collaborators-paginated.presenter';
@@ -98,7 +98,7 @@ export class CollaboratorController {
   @HttpCode(HttpStatus.OK)
   @Public()
   @Post('/login')
-  async login(@Body() loginDto: LoginDto): Promise<void> {
+  async login(@Body() loginDto: CollaboratorLoginDto): Promise<void> {
     return await this.collaboratorLoginUseCase.execute(loginDto);
   }
 

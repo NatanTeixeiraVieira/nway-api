@@ -1,5 +1,5 @@
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
-import { LoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
+import { CollaboratorLoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
 import { CollaboratorSchemaDataBuilder } from '@/core/establishment/collaborator/infra/testing/helpers/collaborator-schema-data-builder';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
 import { EstablishmentTypeOrmRepositoryMapper } from '@/core/establishment/company/infra/database/typeorm/repositories/establishment-typeorm-repository.mapper';
@@ -28,7 +28,7 @@ import { Repository } from 'typeorm';
 
 describe('CollaboratorController login e2e tests', () => {
   let app: NestFastifyApplication;
-  let body: LoginDto;
+  let body: CollaboratorLoginDto;
   let stateRepository: Repository<StateSchema>;
   let cityRepository: Repository<CitySchema>;
   let fontRepository: Repository<FontSchema>;
@@ -77,7 +77,7 @@ describe('CollaboratorController login e2e tests', () => {
       PlanSchema,
     ]);
 
-    authService = module.get(Providers.AUTH_SERVICE);
+    authService = module.get(Providers.AUTH_SERVICE_ESTABLISHMENT);
     envConfigService = module.get(Providers.ENV_CONFIG_SERVICE);
   });
 

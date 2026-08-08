@@ -25,6 +25,10 @@ export class AuthKeycloackService implements AuthService {
   constructor(
     private readonly httpService: HttpService,
     private readonly envConfigService: EnvConfigService,
+    // Realm e clientId fixos por instância: 'establishment' | 'customer'.
+    // Não são dado de request, são configuração — por isso vivem aqui e não nos métodos.
+    private readonly realm: string,
+    private readonly clientId: string,
   ) {}
 
   async createAuthUser(user: CreateAuthUserParams): Promise<void> {
@@ -34,7 +38,7 @@ export class AuthKeycloackService implements AuthService {
     });
 
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const url = `${baseUrl}/admin/realms/nway/users`;
+    const url = `${baseUrl}/admin/realms/${this.realm}/users`;
     const body = {
       username: user.email,
       email: user.email,
@@ -71,7 +75,7 @@ export class AuthKeycloackService implements AuthService {
     );
 
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+    const updateUrl = `${baseUrl}/admin/realms/${this.realm}/users/${userId}`;
 
     const body: Record<string, unknown> = {
       email: user.email,
@@ -108,7 +112,7 @@ export class AuthKeycloackService implements AuthService {
     const { userId } = await this.findUserByEmail(email, accessToken);
 
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+    const updateUrl = `${baseUrl}/admin/realms/${this.realm}/users/${userId}`;
 
     await this.httpService.put(
       updateUrl,
@@ -132,7 +136,7 @@ export class AuthKeycloackService implements AuthService {
 
     const { userId } = await this.findUserByEmail(email, accessToken);
 
-    const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+    const updateUrl = `${baseUrl}/admin/realms/${this.realm}/users/${userId}`;
 
     const body = {
       emailVerified: true,
@@ -156,7 +160,7 @@ export class AuthKeycloackService implements AuthService {
 
     const { userId } = await this.findUserByEmail(email, accessToken);
 
-    const updateUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+    const updateUrl = `${baseUrl}/admin/realms/${this.realm}/users/${userId}`;
 
     const body = {
       enabled: true,
@@ -172,12 +176,11 @@ export class AuthKeycloackService implements AuthService {
 
   async login(params: AuthLoginParams): Promise<AuthLoginResponse> {
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const clientId = this.envConfigService.getAuthServiceClientId();
-    const url = `${baseUrl}/realms/nway/protocol/openid-connect/token`;
+    const url = `${baseUrl}/realms/${this.realm}/protocol/openid-connect/token`;
 
     const body = new URLSearchParams({
       grant_type: 'password',
-      client_id: clientId,
+      client_id: this.clientId,
       username: params.login,
       password: params.password,
     });
@@ -200,12 +203,11 @@ export class AuthKeycloackService implements AuthService {
 
   async refresh(refreshToken: string): Promise<AuthLoginResponse> {
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const clientId = this.envConfigService.getAuthServiceClientId();
-    const url = `${baseUrl}/realms/nway/protocol/openid-connect/token`;
+    const url = `${baseUrl}/realms/${this.realm}/protocol/openid-connect/token`;
 
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
-      client_id: clientId,
+      client_id: this.clientId,
       refresh_token: refreshToken,
     });
 
@@ -241,7 +243,7 @@ export class AuthKeycloackService implements AuthService {
     accessToken: string,
   ): Promise<{ userId: string }> {
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const url = `${baseUrl}/admin/realms/nway/users?email=${encodeURIComponent(email)}&exact=true`;
+    const url = `${baseUrl}/admin/realms/${this.realm}/users?email=${encodeURIComponent(email)}&exact=true`;
 
     const user = await this.httpService.get<{ id: string }[]>(url, {
       headers: {
@@ -270,9 +272,42 @@ export class AuthKeycloackService implements AuthService {
     const { userId } = await this.findUserByEmail(email, accessToken);
 
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-    const deleteUrl = `${baseUrl}/admin/realms/nway/users/${userId}`;
+    const deleteUrl = `${baseUrl}/admin/realms/${this.realm}/users/${userId}`;
 
     await this.httpService.delete(deleteUrl, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+
+  async sendVerificationEmail(
+    email: string,
+    options?: { redirectUri?: string; lifespan?: number },
+  ): Promise<void> {
+    const { accessToken } = await this.login({
+      login: this.envConfigService.getPlatformAdminUserLogin(),
+      password: this.envConfigService.getPlatformAdminUserPassword(),
+    });
+
+    const { userId } = await this.findUserByEmail(email, accessToken);
+
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+
+    const queryParams = new URLSearchParams({ client_id: this.clientId });
+
+    // if (options?.redirectUri) {
+    //   queryParams.append('redirect_uri', options.redirectUri);
+    // }
+
+    if (options?.lifespan) {
+      queryParams.append('lifespan', options.lifespan.toString());
+    }
+
+    const url = `${baseUrl}/admin/realms/${this.realm}/users/${userId}/send-verify-email?${queryParams.toString()}`;
+
+    await this.httpService.put(url, undefined, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',

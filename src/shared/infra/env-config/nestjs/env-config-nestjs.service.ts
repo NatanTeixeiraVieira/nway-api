@@ -85,8 +85,16 @@ export class EnvConfigNestjsService implements EnvConfigService {
     return this.configService.get<string>('KEYCLOACK_URL') as string;
   }
 
-  getAuthServiceClientId(): string {
-    return this.configService.get<string>('KEYCLOACK_CLIENT_ID') as string;
+  getAuthServiceCustomerClientId(): string {
+    return this.configService.get<string>(
+      'KEYCLOACK_CUSTOMER_CLIENT_ID',
+    ) as string;
+  }
+
+  getAuthServiceEstablishmentClientId(): string {
+    return this.configService.get<string>(
+      'KEYCLOACK_ESTABLISHMENT_CLIENT_ID',
+    ) as string;
   }
 
   getJwtPrivateKey(): string {
@@ -135,13 +143,33 @@ export class EnvConfigNestjsService implements EnvConfigService {
 
   getEstablishmentAccessTokenExpiresIn(): number {
     return Number(
-      this.configService.get<string>('ACCESS_TOKEN_EXPIRES_IN') as string,
+      this.configService.get<string>(
+        'ESTABLISHMENT_ACCESS_TOKEN_EXPIRES_IN',
+      ) as string,
     );
   }
 
   getEstablishmentRefreshTokenExpiresIn(): number {
     return Number(
-      this.configService.get<string>('REFRESH_TOKEN_EXPIRES_IN') as string,
+      this.configService.get<string>(
+        'ESTABLISHMENT_REFRESH_TOKEN_EXPIRES_IN',
+      ) as string,
+    );
+  }
+
+  getCustomerAccessTokenExpiresIn(): number {
+    return Number(
+      this.configService.get<string>(
+        'CUSTOMER_ACCESS_TOKEN_EXPIRES_IN',
+      ) as string,
+    );
+  }
+
+  getCustomerRefreshTokenExpiresIn(): number {
+    return Number(
+      this.configService.get<string>(
+        'CUSTOMER_REFRESH_TOKEN_EXPIRES_IN',
+      ) as string,
     );
   }
 

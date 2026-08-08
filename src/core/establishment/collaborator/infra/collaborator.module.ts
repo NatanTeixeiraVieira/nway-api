@@ -67,7 +67,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         RoleProviders.FIND_ROLE_SERVICE,
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
       ],
     },
     {
@@ -107,7 +107,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       },
       inject: [
         RoleProviders.FIND_ROLE_SERVICE,
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
         Providers.MAIL_SERVICE,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
       ],
@@ -145,7 +145,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.UNIT_OF_WORK,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         CollaboratorOutputMapper,
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
       ],
     },
 
@@ -174,7 +174,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         CollaboratorOutputMapper,
         RoleProviders.FIND_ROLE_SERVICE,
         Providers.LOGGED_USER_SERVICE,
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
       ],
     },
     {
@@ -199,7 +199,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         RoleProviders.FIND_ROLE_SERVICE,
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
       ],
     },
     {
@@ -232,7 +232,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         );
       },
       inject: [
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         CollaboratorProviders.AUTH_TOKEN_SERVICE,
       ],
@@ -249,7 +249,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         );
       },
       inject: [
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
         CollaboratorProviders.AUTH_TOKEN_SERVICE,
       ],
     },
@@ -272,7 +272,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.UNIT_OF_WORK,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
-        Providers.AUTH_SERVICE,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
       ],
     },
   ],

@@ -84,7 +84,7 @@ describe('EstablishmentController registerEstablishment e2e tests', () => {
       PlanSchema,
     ]);
     httpService = module.get(Providers.HTTP_SERVICE);
-    authService = module.get(Providers.AUTH_SERVICE);
+    authService = module.get(Providers.AUTH_SERVICE_ESTABLISHMENT);
   });
 
   beforeEach(async () => {

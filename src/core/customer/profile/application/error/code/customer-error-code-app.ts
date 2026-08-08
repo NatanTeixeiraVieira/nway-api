@@ -1,0 +1,6 @@
+export class CustomerErrorCodeApp {
+  static readonly CUSTOMER_ALREADY_EXISTS = 'CUSTOMER_ALREADY_EXISTS';
+  static readonly CUSTOMER_NOT_FOUND = 'CUSTOMER_NOT_FOUND';
+  static readonly EMAIL_ALREADY_IN_USE = 'EMAIL_ALREADY_IN_USE';
+  static readonly INVALID_EMAIL_OR_PASSWORD = 'INVALID_EMAIL_OR_PASSWORD';
+}

@@ -21,7 +21,8 @@ export interface EnvConfigService {
   getRabbitMQPassword(): string;
   getJwtPublicKey(): string;
   getAuthServiceBaseUrl(): string;
-  getAuthServiceClientId(): string;
+  getAuthServiceCustomerClientId(): string;
+  getAuthServiceEstablishmentClientId(): string;
   getPlatformAdminUserLogin(): string;
   getPlatformAdminUserPassword(): string;
   getOrigin(): string;
@@ -29,6 +30,8 @@ export interface EnvConfigService {
   getCookiesSecret(): string;
   getEstablishmentAccessTokenExpiresIn(): number;
   getEstablishmentRefreshTokenExpiresIn(): number;
+  getCustomerAccessTokenExpiresIn(): number;
+  getCustomerRefreshTokenExpiresIn(): number;
   getSupabaseSecretKey(): string;
   getSupabaseUrl(): string;
   getMongoUri(): string;

@@ -36,17 +36,42 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     AuthGuard,
     { provide: Providers.ABILITY_SERVICE, useClass: CaslAbilityService },
     {
-      provide: Providers.AUTH_SERVICE,
+      provide: Providers.AUTH_SERVICE_CUSTOMER,
       useFactory: (
         httpService: HttpService,
         envConfigService: EnvConfigService,
       ) => {
-        return new AuthKeycloackService(httpService, envConfigService);
+        return new AuthKeycloackService(
+          httpService,
+          envConfigService,
+          'customer',
+          envConfigService.getAuthServiceCustomerClientId(),
+        );
+      },
+      inject: [Providers.HTTP_SERVICE, Providers.ENV_CONFIG_SERVICE],
+    },
+    {
+      provide: Providers.AUTH_SERVICE_ESTABLISHMENT,
+      useFactory: (
+        httpService: HttpService,
+        envConfigService: EnvConfigService,
+      ) => {
+        return new AuthKeycloackService(
+          httpService,
+          envConfigService,
+          'establishment',
+          envConfigService.getAuthServiceEstablishmentClientId(),
+        );
       },
       inject: [Providers.HTTP_SERVICE, Providers.ENV_CONFIG_SERVICE],
     },
     FunctionalitySync,
   ],
-  exports: [AuthGuard, Providers.ABILITY_SERVICE, Providers.AUTH_SERVICE],
+  exports: [
+    AuthGuard,
+    Providers.ABILITY_SERVICE,
+    Providers.AUTH_SERVICE_CUSTOMER,
+    Providers.AUTH_SERVICE_ESTABLISHMENT,
+  ],
 })
 export class AuthModule {}

@@ -107,7 +107,7 @@ describe('EnvConfigService unit tests', () => {
   });
 
   it('should return the variable KEYCLOACK_CLIENT_ID', () => {
-    expect(sut.getAuthServiceClientId()).toBe('nway-web');
+    expect(sut.getAuthServiceCustomerClientId()).toBe('nway-web');
   });
 
   it('should return the variable JWT_PRIVATE_KEY', () => {

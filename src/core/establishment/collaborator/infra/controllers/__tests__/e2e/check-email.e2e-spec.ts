@@ -80,7 +80,7 @@ describe('CollaboratorController checkEmail e2e tests', () => {
     ]);
 
     httpService = module.get(Providers.HTTP_SERVICE);
-    authService = module.get(Providers.AUTH_SERVICE);
+    authService = module.get(Providers.AUTH_SERVICE_ESTABLISHMENT);
     envConfigService = module.get(Providers.ENV_CONFIG_SERVICE);
   });
 
