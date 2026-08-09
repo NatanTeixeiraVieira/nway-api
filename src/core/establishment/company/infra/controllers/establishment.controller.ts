@@ -8,6 +8,7 @@ import { FindWeekdaysPaginatedUseCase } from '@/core/establishment/company/appli
 import { FindEstablishmentSettingsUseCase } from '@/core/establishment/company/application/usecases/find-establishment-settings/find-establishment-settings.usecase';
 import { FindPersonalizationSettingsUseCase } from '@/core/establishment/company/application/usecases/find-personalization-settings/find-personalization-settings.usecase';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
+import { SearchEstablishmentsUseCase } from '@/core/establishment/company/application/usecases/search-establishments/search-establishments.usecase';
 import { UpdateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/update-opening-hour/update-opening-hour.usecase';
 import { UpdateSettingsUseCase } from '@/core/establishment/company/application/usecases/update-settings/update-settings.usecase';
 import { EstablishmentConfigurePersonalizationDocResponse } from '@/core/establishment/company/infra/decorators/establishment-configure-personzalization-doc-response.decorator';
@@ -16,6 +17,7 @@ import { ReferenceFindAllFontsDocResponse } from '@/core/establishment/company/i
 import { CongiguraPersonalizationMultipartDto } from '@/core/establishment/company/infra/dtos/configure-personalization.dto';
 import { CreateOpeningHourDto } from '@/core/establishment/company/infra/dtos/create-opening-hour.dto';
 import { RegisterEstablishmentDto } from '@/core/establishment/company/infra/dtos/register-establishment.dto';
+import { SearchEstablishmentsQueryDto } from '@/core/establishment/company/infra/dtos/search-establishments.dto';
 import { UpdateOpeningHourDto } from '@/core/establishment/company/infra/dtos/update-opening-hour.dto';
 import { UpdateSettingsDto } from '@/core/establishment/company/infra/dtos/update-settings.dto';
 import { CreateOpeningHourPresenter } from '@/core/establishment/company/infra/presenters/create-opening-hour.presenter';
@@ -25,6 +27,7 @@ import { FindAllWeekdaysPresenter } from '@/core/establishment/company/infra/pre
 import { FindEstablishmentSettingsPresenter } from '@/core/establishment/company/infra/presenters/find-establishment-settings.presenter';
 import { FindPersonalizationSettingsPresenter } from '@/core/establishment/company/infra/presenters/find-personalization-settings.presenter';
 import { RegisterEstablishmentPresenter } from '@/core/establishment/company/infra/presenters/register-establishment.presenter';
+import { SearchEstablishmentsPresenter } from '@/core/establishment/company/infra/presenters/search-establishments.presenter';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Role } from '@/shared/domain/auth/roles/roles';
 import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';
@@ -40,6 +43,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 
 @Controller('establishment')
@@ -57,7 +61,23 @@ export class EstablishmentController {
     private readonly findWeekdaysPaginatedUseCase: FindWeekdaysPaginatedUseCase,
     private readonly findOpeningHoursPaginatedUseCase: FindOpeningHoursPaginatedUseCase,
     private readonly deactivateAccountUseCase: DeactivateAccountUseCase,
+    private readonly searchEstablishmentsUseCase: SearchEstablishmentsUseCase,
   ) {}
+
+  @Public()
+  @Get('/search')
+  async searchEstablishments(
+    @Query() dto: SearchEstablishmentsQueryDto,
+  ): Promise<SearchEstablishmentsPresenter> {
+    const output = await this.searchEstablishmentsUseCase.execute({
+      pagination: dto,
+      search: dto.search,
+      stateId: dto.stateId,
+      cityId: dto.cityId,
+    });
+
+    return new SearchEstablishmentsPresenter(output);
+  }
 
   @EstablishmentRegisterDocResponse()
   @Post('/register')

@@ -18,6 +18,7 @@ import { FindWeekdaysPaginatedUseCase } from '@/core/establishment/company/appli
 import { FindEstablishmentSettingsUseCase } from '@/core/establishment/company/application/usecases/find-establishment-settings/find-establishment-settings.usecase';
 import { FindPersonalizationSettingsUseCase } from '@/core/establishment/company/application/usecases/find-personalization-settings/find-personalization-settings.usecase';
 import { RegisterEstablishmentUseCase } from '@/core/establishment/company/application/usecases/register/register-establishment.usecase';
+import { SearchEstablishmentsUseCase } from '@/core/establishment/company/application/usecases/search-establishments/search-establishments.usecase';
 import { UpdateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/update-opening-hour/update-opening-hour.usecase';
 import { UpdateSettingsUseCase } from '@/core/establishment/company/application/usecases/update-settings/update-settings.usecase';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
@@ -330,6 +331,22 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         return new FindAllFontsUseCase(establishmentQuery);
       },
       inject: [EstablishmentProviders.ESTABLISHMENT_QUERY],
+    },
+    {
+      provide: SearchEstablishmentsUseCase,
+      useFactory: (
+        establishmentQuery: EstablishmentQuery,
+        storageService: StorageService,
+      ) => {
+        return new SearchEstablishmentsUseCase(
+          establishmentQuery,
+          storageService,
+        );
+      },
+      inject: [
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+        Providers.STORAGE_SERVICE,
+      ],
     },
     {
       provide: EstablishmentProviders.ESTABLISHMENT_REPOSITORY,

@@ -1,0 +1,64 @@
+// NOTE (RF020): nenhum lugar do projeto define um timezone explícito hoje;
+// assumimos America/Sao_Paulo por ser o único locale suportado (br) e por
+// os nomes de weekday já estarem em português.
+export const ESTABLISHMENT_TIMEZONE = 'America/Sao_Paulo';
+
+export type OpeningHourWindow = {
+  weekdayId: string;
+  startTime: string;
+  endTime: string;
+};
+
+// Mesma ordem/UUIDs de WeekdaysMapper em domain/vos/weekday.vo.ts, indexado
+// pelo índice de weekday em inglês (Sunday=0..Saturday=6).
+const WEEKDAY_ID_BY_ENGLISH_WEEKDAY_INDEX: readonly string[] = [
+  'f8c6d8c9-6d35-46d7-9c5e-0e3e56d3b2a1', // Sunday    -> Domingo
+  '1f2f5b61-2cf7-4473-aab5-2db96d0f8a87', // Monday    -> Segunda-feira
+  'd7c95973-22dd-4b68-8c85-4c0c72d48a4d', // Tuesday   -> Terça-feira
+  '6a4a28bc-cdd2-4f8b-a95d-8f56d5c1e4d2', // Wednesday -> Quarta-feira
+  '9d3b8df5-14a7-4a8b-a8f8-6a5ef5d32d9f', // Thursday  -> Quinta-feira
+  '4cb2d7d4-95d9-470d-a35d-4d2e6df8b5d1', // Friday    -> Sexta-feira
+  'b95e4e88-8f5d-46db-a6b7-2fd9ef9f4c5f', // Saturday  -> Sábado
+];
+
+const ENGLISH_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+// NOTE: não trata janelas que cruzam meia-noite (ex.: 22:00-02:00) — se
+// startTime > endTime a janela nunca casa. Fora do escopo da RF020.
+export function computeIsOpenNow(
+  openingHours: OpeningHourWindow[],
+  referenceDate: Date = new Date(),
+): boolean {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: ESTABLISHMENT_TIMEZONE,
+    weekday: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(referenceDate);
+
+  const weekdayName = parts.find((part) => part.type === 'weekday')!.value;
+  const hour = parts.find((part) => part.type === 'hour')!.value;
+  const minute = parts.find((part) => part.type === 'minute')!.value;
+  const second = parts.find((part) => part.type === 'second')!.value;
+  const nowTime = `${hour}:${minute}:${second}`;
+
+  const todayWeekdayId =
+    WEEKDAY_ID_BY_ENGLISH_WEEKDAY_INDEX[ENGLISH_WEEKDAYS.indexOf(weekdayName)];
+
+  return openingHours.some(
+    (window) =>
+      window.weekdayId === todayWeekdayId &&
+      window.startTime <= nowTime &&
+      nowTime <= window.endTime,
+  );
+}

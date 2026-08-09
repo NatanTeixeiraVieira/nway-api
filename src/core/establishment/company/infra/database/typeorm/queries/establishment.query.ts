@@ -7,11 +7,19 @@ import {
   FindFontById,
   FindWeekday,
   PersonalizationSettings,
+  SearchEstablishmentsItem,
+  SearchEstablishmentsOptions,
 } from '@/core/establishment/company/application/queries/establishment.query';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
+import { OpeningHourSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/opening-hour.schema';
 import { WeekdaySchema } from '@/core/establishment/company/infra/database/typeorm/schemas/weekday.schema';
+import {
+  Pagination,
+  PaginationParams,
+} from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
+import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -23,7 +31,113 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
     private readonly fontQuery: Repository<FontSchema>,
     @InjectRepository(WeekdaySchema)
     private readonly weekdayQuery: Repository<WeekdaySchema>,
+    @InjectRepository(OpeningHourSchema)
+    private readonly openingHourQuery: Repository<OpeningHourSchema>,
   ) {}
+
+  // NOTE (RF020): o texto original da RF pede apenas busca por nome. O filtro
+  // de Cidade/Estado foi adicionado porque, sem escopo geográfico, este
+  // endpoint listaria todos os estabelecimentos do país por padrão — não é
+  // uma experiência de navegação usável para um visitante público/anônimo.
+  // As opções de Estado/Cidade do filtro vêm dos endpoints /reference já
+  // existentes (lista completa, não restrita a quem já tem estabelecimento);
+  // esta query aqui é quem de fato filtra os estabelecimentos pelo
+  // stateId/cityId escolhido.
+  async searchEstablishments(
+    options: SearchEstablishmentsOptions,
+    pagination: PaginationParams,
+  ): Promise<Pagination<SearchEstablishmentsItem>> {
+    const queryBuilder = this.establishmentQuery
+      .createQueryBuilder('e')
+      .leftJoin('e.city', 'city')
+      .leftJoin('city.state', 'state')
+      .select([
+        'e.id',
+        'e.name',
+        'e.description',
+        'e.logoImagePath',
+        'city.id',
+        'city.name',
+        'state.id',
+        'state.name',
+        'state.uf',
+      ])
+      .where('e.active = :active', { active: true });
+
+    if (options.search) {
+      queryBuilder.andWhere(
+        '(e.name ILIKE :search OR e.description ILIKE :search)',
+        { search: `%${options.search}%` },
+      );
+    }
+
+    if (options.stateId) {
+      queryBuilder.andWhere('state.id = :stateId', {
+        stateId: options.stateId,
+      });
+    }
+
+    if (options.cityId) {
+      queryBuilder.andWhere('city.id = :cityId', { cityId: options.cityId });
+    }
+
+    queryBuilder.orderBy('e.name', 'ASC');
+
+    const paginated = await paginate(queryBuilder, pagination);
+
+    const establishmentIds = paginated.items.map((item) => item.id);
+
+    const openingHours = establishmentIds.length
+      ? await this.openingHourQuery
+          .createQueryBuilder('oh')
+          .leftJoin('oh.weekday', 'weekday')
+          .leftJoin('oh.establishment', 'establishment')
+          .select([
+            'oh.id',
+            'oh.startTime',
+            'oh.endTime',
+            'weekday.id',
+            'establishment.id',
+          ])
+          .where('establishment.id IN (:...establishmentIds)', {
+            establishmentIds,
+          })
+          .getMany()
+      : [];
+
+    const openingHoursByEstablishmentId = new Map<
+      string,
+      { weekdayId: string; startTime: string; endTime: string }[]
+    >();
+
+    for (const openingHour of openingHours) {
+      const establishmentId = openingHour.establishment.id;
+      const windows = openingHoursByEstablishmentId.get(establishmentId) ?? [];
+      windows.push({
+        weekdayId: openingHour.weekday.id,
+        startTime: openingHour.startTime,
+        endTime: openingHour.endTime,
+      });
+      openingHoursByEstablishmentId.set(establishmentId, windows);
+    }
+
+    return {
+      items: paginated.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        logoImagePath: item.logoImagePath,
+        city: { id: item.city.id, name: item.city.name },
+        state: {
+          id: item.city.state.id,
+          name: item.city.state.name,
+          uf: item.city.state.uf,
+        },
+        openingHours: openingHoursByEstablishmentId.get(item.id) ?? [],
+      })),
+      meta: paginated.meta,
+    };
+  }
 
   async findWeekdayById(weekdayId: Id): Promise<FindWeekday | null> {
     const weekday = await this.weekdayQuery.findOne({

@@ -1,3 +1,7 @@
+import {
+  Pagination,
+  PaginationParams,
+} from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 export type GetInactiveUserIdByEmail = {
@@ -61,6 +65,22 @@ export type FindAllOpeningHoursOptions = {
   establishmentId: Id;
 };
 
+export type SearchEstablishmentsOptions = {
+  search?: string;
+  stateId?: string;
+  cityId?: string;
+};
+
+export type SearchEstablishmentsItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  logoImagePath: string | null;
+  city: { id: string; name: string };
+  state: { id: string; name: string; uf: string };
+  openingHours: { weekdayId: string; startTime: string; endTime: string }[];
+};
+
 export interface EstablishmentQuery {
   cnpjExists(cnpj: string): Promise<boolean>;
   slugExists(slug: string): Promise<boolean>;
@@ -77,4 +97,8 @@ export interface EstablishmentQuery {
   findAllOpeningHours(
     options: FindAllOpeningHoursOptions,
   ): Promise<[FindAllOpeningHours[], number]>;
+  searchEstablishments(
+    options: SearchEstablishmentsOptions,
+    pagination: PaginationParams,
+  ): Promise<Pagination<SearchEstablishmentsItem>>;
 }
