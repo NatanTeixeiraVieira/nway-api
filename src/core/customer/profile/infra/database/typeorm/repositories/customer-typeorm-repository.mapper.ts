@@ -11,8 +11,10 @@ export class CustomerTypeOrmRepositoryMapper {
       name: customerSchema.name,
       active: customerSchema.active,
       email: Email.ensure(customerSchema.email),
-      cpf: Cpf.ensure(customerSchema.cpf),
-      phoneNumber: PhoneNumber.ensure(customerSchema.phoneNumber),
+      cpf: customerSchema.cpf ? Cpf.ensure(customerSchema.cpf) : null,
+      phoneNumber: customerSchema.phoneNumber
+        ? PhoneNumber.ensure(customerSchema.phoneNumber)
+        : null,
       audit: {
         createdAt: customerSchema.createdAt,
         updatedAt: customerSchema.updatedAt,

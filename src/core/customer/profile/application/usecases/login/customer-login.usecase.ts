@@ -31,6 +31,12 @@ export class CustomerLoginUseCase implements UseCase<Input, Output> {
       );
     }
 
+    if (!customer.active) {
+      throw new UnauthorizedError(
+        CustomerErrorCodeApp.INVALID_EMAIL_OR_PASSWORD,
+      );
+    }
+
     let accessToken: string;
     let refreshToken: string;
 
