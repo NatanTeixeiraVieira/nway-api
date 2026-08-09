@@ -3,6 +3,7 @@ import {
   EstablishmentQuery,
   FindEstablishmentBySlug,
 } from '@/core/establishment/company/application/queries/establishment.query';
+import { computeNextOpeningBoundary } from '@/core/establishment/company/application/services/compute-is-open-now';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -11,7 +12,14 @@ type Input = {
   slug: string;
 };
 
-export type FindEstablishmentBySlugOutput = FindEstablishmentBySlug;
+export type FindEstablishmentBySlugOutput = Omit<
+  FindEstablishmentBySlug,
+  'openingHours'
+> & {
+  isOpenNow: boolean;
+  nextBoundaryType: 'opens' | 'closes' | null;
+  nextBoundaryTime: string | null;
+};
 
 export class FindEstablishmentBySlugUseCase implements UseCase<
   Input,
@@ -31,11 +39,17 @@ export class FindEstablishmentBySlugUseCase implements UseCase<
       );
     }
 
+    const { openingHours, ...rest } = establishment;
+    const boundary = computeNextOpeningBoundary(openingHours);
+
     return {
-      ...establishment,
+      ...rest,
       logoImagePath: establishment.logoImagePath
         ? this.storageService.getUrl(establishment.logoImagePath)
         : null,
+      isOpenNow: boundary.isOpenNow,
+      nextBoundaryType: boundary.nextBoundaryType,
+      nextBoundaryTime: boundary.nextBoundaryTime,
     };
   }
 }

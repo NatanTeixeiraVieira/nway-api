@@ -2,6 +2,7 @@ import {
   CategoryQuery,
   FindCategoriesPaginated,
   FindCategoryProducts,
+  FindPublicCategory,
 } from '@/core/product-catalog/category/application/queries/category.query';
 import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
 import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
@@ -83,5 +84,19 @@ export class CategoryTypeOrmQuery implements CategoryQuery {
       })) as FindCategoryProducts[],
       total,
     ];
+  }
+
+  async findPublicByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<FindPublicCategory[]> {
+    return await this.categoryRepository
+      .createQueryBuilder('c')
+      .select(['c.id', 'c.name'])
+      .where('c.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .orderBy('c.position', 'ASC')
+      .addOrderBy('c.name', 'ASC')
+      .getMany();
   }
 }

@@ -7,7 +7,9 @@ import { ProductOutputMapper } from '@/core/product-catalog/product/application/
 import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
 import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
 import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
+import { FindPriceRangeUseCase } from '@/core/product-catalog/product/application/usecases/find-price-range/find-price-range.usecase';
 import { FindProductsPaginatedUseCase } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
+import { SearchPublishedProductsUseCase } from '@/core/product-catalog/product/application/usecases/search-published-products/search-published-products.usecase';
 import { UpdateProductUseCase } from '@/core/product-catalog/product/application/usecases/update/update-product.usecase';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { ProductTypeOrmQuery } from '@/core/product-catalog/product/infra/database/typeorm/queries/product-typeorm.query';
@@ -123,6 +125,23 @@ import { ProductController } from './controllers/product.controller';
         Providers.LOGGED_USER_SERVICE,
         Providers.STORAGE_SERVICE,
       ],
+    },
+    {
+      provide: SearchPublishedProductsUseCase,
+      useFactory: (
+        productQuery: ProductQuery,
+        storageService: StorageService,
+      ) => {
+        return new SearchPublishedProductsUseCase(productQuery, storageService);
+      },
+      inject: [ProductProviders.PRODUCT_QUERY, Providers.STORAGE_SERVICE],
+    },
+    {
+      provide: FindPriceRangeUseCase,
+      useFactory: (productQuery: ProductQuery) => {
+        return new FindPriceRangeUseCase(productQuery);
+      },
+      inject: [ProductProviders.PRODUCT_QUERY],
     },
     {
       provide: FindProductByIdUseCase,

@@ -1,0 +1,65 @@
+import { SearchPublishedProductsOutput } from '@/core/product-catalog/product/application/usecases/search-published-products/search-published-products.usecase';
+import { PaginationPresenter } from '@/shared/infra/presenters/pagination.presenter';
+import { ApiProperty } from '@nestjs/swagger';
+
+class PublishedProductCategoryPresenter {
+  @ApiProperty({ description: 'Category ID' })
+  id: string;
+
+  @ApiProperty({ description: 'Category name' })
+  name: string;
+}
+
+class PublishedProductPresenter {
+  @ApiProperty({ description: 'Product ID' })
+  id: string;
+
+  @ApiProperty({ description: 'Product name' })
+  name: string;
+
+  @ApiProperty({ description: 'Product description' })
+  description: string | null;
+
+  @ApiProperty({ description: 'Product original price' })
+  price: number;
+
+  @ApiProperty({
+    description:
+      'Product effective price, considering an active promotion if any (equal to price when there is none)',
+  })
+  finalPrice: number;
+
+  @ApiProperty({
+    description:
+      'Discount percent of the currently active promotion, null when there is none',
+  })
+  discountPercent: number | null;
+
+  @ApiProperty({
+    description: 'Product main image URL, null when there is no image',
+  })
+  mainImageUrl: string | null;
+
+  @ApiProperty({ description: 'Categories infos' })
+  categories: PublishedProductCategoryPresenter[];
+
+  constructor(output: SearchPublishedProductsOutput['items'][number]) {
+    this.id = output.id;
+    this.name = output.name;
+    this.description = output.description;
+    this.price = output.price;
+    this.finalPrice = output.finalPrice;
+    this.discountPercent = output.discountPercent;
+    this.mainImageUrl = output.mainImageUrl;
+    this.categories = output.categories;
+  }
+}
+
+export class SearchPublishedProductsPresenter extends PaginationPresenter<
+  PublishedProductPresenter,
+  SearchPublishedProductsOutput
+> {
+  constructor(output: SearchPublishedProductsOutput) {
+    super(output, PublishedProductPresenter);
+  }
+}

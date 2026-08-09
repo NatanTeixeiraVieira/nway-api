@@ -1,16 +1,36 @@
 import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
 import {
+  FindPriceRange,
   FindProductById,
   FindProductImageByIds,
   FindProductsPaginated,
   ProductQuery,
+  SearchPublishedProductsItem,
+  SearchPublishedProductsOptions,
 } from '@/core/product-catalog/product/application/queries/product.query';
 import { ProductImagesSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-images.schema';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
-import { PaginationParams } from '@/shared/application/outputs/pagination';
+import {
+  Pagination,
+  PaginationParams,
+} from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
+
+const EFFECTIVE_PRICE_SQL = `
+  CASE
+    WHEN p.promotion_active = true
+     AND p.promotion_start_at IS NOT NULL
+     AND p.promotion_end_at IS NOT NULL
+     AND :now BETWEEN p.promotion_start_at AND p.promotion_end_at
+    THEN CASE
+      WHEN p.promotion_type = 'percent' THEN p.price * (1 - p.promotion_value / 100)
+      ELSE GREATEST(p.price - p.promotion_value, 0)
+    END
+    ELSE p.price
+  END
+`;
 
 export class ProductTypeOrmQuery implements ProductQuery {
   constructor(
@@ -146,5 +166,122 @@ export class ProductTypeOrmQuery implements ProductQuery {
     });
 
     return productImages;
+  }
+
+  async searchPublishedProducts(
+    establishmentId: Id,
+    options: SearchPublishedProductsOptions,
+    pagination: PaginationParams,
+  ): Promise<Pagination<SearchPublishedProductsItem>> {
+    const now = new Date();
+
+    const queryBuilder = this.productRepository
+      .createQueryBuilder('p')
+      .select([
+        'p.id',
+        'p.name',
+        'p.description',
+        'p.price',
+        'p.promotionType',
+        'p.createdAt',
+        'p.promotionValue',
+        'p.promotionActive',
+        'p.promotionStartAt',
+        'p.promotionEndAt',
+        'c.id',
+        'c.name',
+      ])
+      .leftJoinAndSelect('p.categoryProducts', 'cp')
+      .leftJoinAndSelect('cp.category', 'c')
+      .leftJoinAndMapOne(
+        'p.mainImage',
+        'p.images',
+        'img',
+        `img.position = (
+          SELECT MIN(img2.position)
+          FROM product_images img2
+          WHERE img2.product_id = p.id
+        )`,
+      )
+      .addSelect(EFFECTIVE_PRICE_SQL, 'effectivePrice')
+      .where('p.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .andWhere('p.active = :active', { active: true })
+      .setParameter('now', now);
+
+    if (options.search) {
+      queryBuilder.andWhere(
+        '(p.name ILIKE :search OR p.description ILIKE :search)',
+        { search: `%${options.search}%` },
+      );
+    }
+
+    if (options.categoryId) {
+      queryBuilder.andWhere('c.id = :categoryId', {
+        categoryId: options.categoryId,
+      });
+    }
+
+    if (options.minPrice != null) {
+      queryBuilder.andWhere(`(${EFFECTIVE_PRICE_SQL}) >= :minPrice`, {
+        minPrice: options.minPrice,
+      });
+    }
+
+    if (options.maxPrice != null) {
+      queryBuilder.andWhere(`(${EFFECTIVE_PRICE_SQL}) <= :maxPrice`, {
+        maxPrice: options.maxPrice,
+      });
+    }
+
+    if (options.sortBy === 'price_asc') {
+      queryBuilder.orderBy('effectivePrice', 'ASC');
+    } else if (options.sortBy === 'price_desc') {
+      queryBuilder.orderBy('effectivePrice', 'DESC');
+    } else {
+      queryBuilder.orderBy('p.createdAt', 'DESC');
+    }
+
+    const productsPaginated = await paginate(queryBuilder, pagination);
+
+    return {
+      ...productsPaginated,
+      items: productsPaginated.items.map(
+        ({ mainImage, categoryProducts, ...rest }) => ({
+          ...rest,
+          categories:
+            categoryProducts?.map(({ category }) => ({
+              id: category.id,
+              name: category.name,
+            })) ?? [],
+          mainImagePath: mainImage?.imagePath,
+        }),
+      ),
+    } as Pagination<SearchPublishedProductsItem>;
+  }
+
+  async findPriceRangeByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<FindPriceRange | null> {
+    const now = new Date();
+
+    const result = await this.productRepository
+      .createQueryBuilder('p')
+      .select(`MIN(${EFFECTIVE_PRICE_SQL})`, 'min')
+      .addSelect(`MAX(${EFFECTIVE_PRICE_SQL})`, 'max')
+      .where('p.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .andWhere('p.active = :active', { active: true })
+      .setParameter('now', now)
+      .getRawOne<{ min: string | null; max: string | null }>();
+
+    if (!result || result.min == null || result.max == null) return null;
+
+    return {
+      min: Number.parseFloat(result.min),
+      max: Number.parseFloat(result.max),
+    };
   }
 }

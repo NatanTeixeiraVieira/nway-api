@@ -53,6 +53,36 @@ export type FindProductImageByIds = {
   position: number;
 }[];
 
+export type SearchPublishedProductsOptions = {
+  search?: string;
+  categoryId?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sortBy?: 'price_asc' | 'price_desc';
+};
+
+export type SearchPublishedProductsItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  promotionType: PromotionType | null;
+  promotionValue: number | null;
+  promotionActive: boolean;
+  promotionStartAt: Date | null;
+  promotionEndAt: Date | null;
+  mainImagePath: string;
+  categories: {
+    id: string;
+    name: string;
+  }[];
+};
+
+export type FindPriceRange = {
+  min: number;
+  max: number;
+};
+
 export interface ProductQuery {
   findProductsByEstablishmentPaginated(
     establishmentId: Id,
@@ -68,4 +98,14 @@ export interface ProductQuery {
     establishmentId: Id,
     ids: Id[],
   ): Promise<FindProductImageByIds | null>;
+
+  searchPublishedProducts(
+    establishmentId: Id,
+    options: SearchPublishedProductsOptions,
+    pagination: PaginationParams,
+  ): Promise<Pagination<SearchPublishedProductsItem>>;
+
+  findPriceRangeByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<FindPriceRange | null>;
 }

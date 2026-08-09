@@ -31,12 +31,12 @@ const ENGLISH_WEEKDAYS = [
   'Saturday',
 ];
 
-// NOTE: não trata janelas que cruzam meia-noite (ex.: 22:00-02:00) — se
-// startTime > endTime a janela nunca casa. Fora do escopo da RF020.
-export function computeIsOpenNow(
-  openingHours: OpeningHourWindow[],
-  referenceDate: Date = new Date(),
-): boolean {
+type ReferenceContext = {
+  weekdayIndex: number;
+  time: string;
+};
+
+function getReferenceContext(referenceDate: Date): ReferenceContext {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: ESTABLISHMENT_TIMEZONE,
     weekday: 'long',
@@ -50,15 +50,96 @@ export function computeIsOpenNow(
   const hour = parts.find((part) => part.type === 'hour')!.value;
   const minute = parts.find((part) => part.type === 'minute')!.value;
   const second = parts.find((part) => part.type === 'second')!.value;
-  const nowTime = `${hour}:${minute}:${second}`;
 
-  const todayWeekdayId =
-    WEEKDAY_ID_BY_ENGLISH_WEEKDAY_INDEX[ENGLISH_WEEKDAYS.indexOf(weekdayName)];
+  return {
+    weekdayIndex: ENGLISH_WEEKDAYS.indexOf(weekdayName),
+    time: `${hour}:${minute}:${second}`,
+  };
+}
+
+// NOTE: não trata janelas que cruzam meia-noite (ex.: 22:00-02:00) — se
+// startTime > endTime a janela nunca casa. Fora do escopo da RF020.
+export function computeIsOpenNow(
+  openingHours: OpeningHourWindow[],
+  referenceDate: Date = new Date(),
+): boolean {
+  const { weekdayIndex, time } = getReferenceContext(referenceDate);
+  const todayWeekdayId = WEEKDAY_ID_BY_ENGLISH_WEEKDAY_INDEX[weekdayIndex];
 
   return openingHours.some(
     (window) =>
       window.weekdayId === todayWeekdayId &&
-      window.startTime <= nowTime &&
-      nowTime <= window.endTime,
+      window.startTime <= time &&
+      time <= window.endTime,
   );
+}
+
+export type OpeningHoursBoundary = {
+  isOpenNow: boolean;
+  nextBoundaryType: 'opens' | 'closes' | null;
+  nextBoundaryTime: string | null;
+};
+
+function truncateToMinutes(time: string): string {
+  return time.slice(0, 5);
+}
+
+// Mesma limitação de computeIsOpenNow: não trata janelas que cruzam meia-noite.
+export function computeNextOpeningBoundary(
+  openingHours: OpeningHourWindow[],
+  referenceDate: Date = new Date(),
+): OpeningHoursBoundary {
+  const { weekdayIndex: todayIndex, time: nowTime } =
+    getReferenceContext(referenceDate);
+
+  const isOpenNow = computeIsOpenNow(openingHours, referenceDate);
+
+  if (isOpenNow) {
+    const todayWeekdayId = WEEKDAY_ID_BY_ENGLISH_WEEKDAY_INDEX[todayIndex];
+
+    const matchingWindows = openingHours.filter(
+      (window) =>
+        window.weekdayId === todayWeekdayId &&
+        window.startTime <= nowTime &&
+        nowTime <= window.endTime,
+    );
+
+    const closesAt = matchingWindows.reduce(
+      (latest, window) => (window.endTime > latest ? window.endTime : latest),
+      matchingWindows[0].endTime,
+    );
+
+    return {
+      isOpenNow: true,
+      nextBoundaryType: 'closes',
+      nextBoundaryTime: truncateToMinutes(closesAt),
+    };
+  }
+
+  for (let dayOffset = 0; dayOffset <= 6; dayOffset++) {
+    const weekdayIndex = (todayIndex + dayOffset) % 7;
+    const weekdayId = WEEKDAY_ID_BY_ENGLISH_WEEKDAY_INDEX[weekdayIndex];
+
+    const candidates = openingHours.filter(
+      (window) =>
+        window.weekdayId === weekdayId &&
+        (dayOffset > 0 || window.startTime > nowTime),
+    );
+
+    if (candidates.length === 0) continue;
+
+    const opensAt = candidates.reduce(
+      (earliest, window) =>
+        window.startTime < earliest ? window.startTime : earliest,
+      candidates[0].startTime,
+    );
+
+    return {
+      isOpenNow: false,
+      nextBoundaryType: 'opens',
+      nextBoundaryTime: truncateToMinutes(opensAt),
+    };
+  }
+
+  return { isOpenNow: false, nextBoundaryType: null, nextBoundaryTime: null };
 }

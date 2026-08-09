@@ -194,10 +194,25 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
 
     if (!establishment || !establishment.active) return null;
 
+    const openingHours = await this.openingHourQuery
+      .createQueryBuilder('oh')
+      .leftJoin('oh.weekday', 'weekday')
+      .leftJoin('oh.establishment', 'establishment')
+      .select(['oh.id', 'oh.startTime', 'oh.endTime', 'weekday.id'])
+      .where('establishment.id = :establishmentId', {
+        establishmentId: establishment.id,
+      })
+      .getMany();
+
     return {
       id: establishment.id,
       name: establishment.name,
       logoImagePath: establishment.logoImagePath,
+      openingHours: openingHours.map((window) => ({
+        weekdayId: window.weekday.id,
+        startTime: window.startTime,
+        endTime: window.endTime,
+      })),
     };
   }
 

@@ -6,6 +6,7 @@ import { CreateCategoryUseCase } from '@/core/product-catalog/category/applicati
 import { DeleteCategoryUseCase } from '@/core/product-catalog/category/application/usecases/delete-category/delete-category.usecase';
 import { FindCategoryProductsUseCase } from '@/core/product-catalog/category/application/usecases/find-category-products/find-category-products.usecase';
 import { FindCategoriesPaginatedUseCase } from '@/core/product-catalog/category/application/usecases/find-paginated/find-categories-paginated.usecase';
+import { FindPublicCategoriesUseCase } from '@/core/product-catalog/category/application/usecases/find-public-categories/find-public-categories.usecase';
 import { ReorderCategoryUseCase } from '@/core/product-catalog/category/application/usecases/reorder-categories/reorder-categories.usecase';
 import { ReorderCategoryProductsUseCase } from '@/core/product-catalog/category/application/usecases/reorder-products/reorder-products.usecase';
 import { UpdateCategoryUseCase } from '@/core/product-catalog/category/application/usecases/update-category/update-category.usecase';
@@ -178,6 +179,13 @@ import { CategoryController } from './controllers/category.controller';
         );
       },
       inject: [CategoryProviders.CATEGORY_QUERY, Providers.LOGGED_USER_SERVICE],
+    },
+    {
+      provide: FindPublicCategoriesUseCase,
+      useFactory: (categoryQuery: CategoryQuery) => {
+        return new FindPublicCategoriesUseCase(categoryQuery);
+      },
+      inject: [CategoryProviders.CATEGORY_QUERY],
     },
     {
       provide: CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE,

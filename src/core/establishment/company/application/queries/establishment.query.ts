@@ -85,6 +85,7 @@ export type FindEstablishmentBySlug = {
   id: string;
   name: string;
   logoImagePath: string | null;
+  openingHours: { weekdayId: string; startTime: string; endTime: string }[];
 };
 
 export interface EstablishmentQuery {

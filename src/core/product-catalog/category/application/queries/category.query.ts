@@ -21,6 +21,11 @@ export type FindCategoryProducts = {
   potision: number;
 };
 
+export type FindPublicCategory = {
+  id: string;
+  name: string;
+};
+
 export interface CategoryQuery {
   findCategoriesByEstablishmentIdPaginated(
     establishmentId: Id,
@@ -31,4 +36,8 @@ export interface CategoryQuery {
     establishmentId: Id,
     categoryId: Id,
   ): Promise<[FindCategoryProducts[], number]>;
+
+  findPublicByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<FindPublicCategory[]>;
 }
