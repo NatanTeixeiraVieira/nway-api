@@ -42,6 +42,11 @@ type PageDeleteCommand = {
   deletedBy: Id;
 };
 
+type PageActivationCommand = {
+  isActive: boolean;
+  updatedBy: Id;
+};
+
 export interface Page extends PageProps {}
 
 export class Page extends AggregateRoot<PageProps, PageAudit> {
@@ -78,6 +83,13 @@ export class Page extends AggregateRoot<PageProps, PageAudit> {
     this.props.audit!.deletedAt = new Date();
     this.props.audit!.deletedBy = props.deletedBy;
     this.props.menuPosition = null;
+    this.validate();
+  }
+
+  setActive(props: PageActivationCommand): void {
+    this.props.isActive = props.isActive;
+    this.props.audit!.updatedBy = props.updatedBy;
+    this.props.audit!.updatedAt = new Date();
     this.validate();
   }
 

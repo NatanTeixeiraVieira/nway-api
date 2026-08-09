@@ -13,6 +13,7 @@ import { CreateOpeningHourUseCase } from '@/core/establishment/company/applicati
 import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
 import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
+import { FindEstablishmentBySlugUseCase } from '@/core/establishment/company/application/usecases/find-by-slug/find-establishment-by-slug.usecase';
 import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';
 import { FindWeekdaysPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-weekdays/find-all-weekdays.usecase';
 import { FindEstablishmentSettingsUseCase } from '@/core/establishment/company/application/usecases/find-establishment-settings/find-establishment-settings.usecase';
@@ -339,6 +340,22 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         storageService: StorageService,
       ) => {
         return new SearchEstablishmentsUseCase(
+          establishmentQuery,
+          storageService,
+        );
+      },
+      inject: [
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
+        Providers.STORAGE_SERVICE,
+      ],
+    },
+    {
+      provide: FindEstablishmentBySlugUseCase,
+      useFactory: (
+        establishmentQuery: EstablishmentQuery,
+        storageService: StorageService,
+      ) => {
+        return new FindEstablishmentBySlugUseCase(
           establishmentQuery,
           storageService,
         );

@@ -4,6 +4,7 @@ import {
   FindAllFonts,
   FindAllOpeningHours,
   FindAllOpeningHoursOptions,
+  FindEstablishmentBySlug,
   FindFontById,
   FindWeekday,
   PersonalizationSettings,
@@ -183,6 +184,21 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
 
   async slugExists(slug: string): Promise<boolean> {
     return await this.establishmentQuery.existsBy({ slug, active: true });
+  }
+
+  async findBySlug(slug: string): Promise<FindEstablishmentBySlug | null> {
+    const establishment = await this.establishmentQuery.findOne({
+      select: { id: true, name: true, logoImagePath: true, active: true },
+      where: { slug },
+    });
+
+    if (!establishment || !establishment.active) return null;
+
+    return {
+      id: establishment.id,
+      name: establishment.name,
+      logoImagePath: establishment.logoImagePath,
+    };
   }
 
   async findFontById(fontId: Id): Promise<FindFontById | null> {

@@ -3,6 +3,7 @@ import { CreateOpeningHourUseCase } from '@/core/establishment/company/applicati
 import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
 import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
+import { FindEstablishmentBySlugUseCase } from '@/core/establishment/company/application/usecases/find-by-slug/find-establishment-by-slug.usecase';
 import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';
 import { FindWeekdaysPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-weekdays/find-all-weekdays.usecase';
 import { FindEstablishmentSettingsUseCase } from '@/core/establishment/company/application/usecases/find-establishment-settings/find-establishment-settings.usecase';
@@ -13,6 +14,7 @@ import { UpdateOpeningHourUseCase } from '@/core/establishment/company/applicati
 import { UpdateSettingsUseCase } from '@/core/establishment/company/application/usecases/update-settings/update-settings.usecase';
 import { EstablishmentConfigurePersonalizationDocResponse } from '@/core/establishment/company/infra/decorators/establishment-configure-personzalization-doc-response.decorator';
 import { EstablishmentRegisterDocResponse } from '@/core/establishment/company/infra/decorators/establishment-register-doc-response.decorator';
+import { FindEstablishmentBySlugDocResponse } from '@/core/establishment/company/infra/decorators/find-establishment-by-slug-doc-response.decorator';
 import { ReferenceFindAllFontsDocResponse } from '@/core/establishment/company/infra/decorators/reference-find-all-states-doc-response.decorator';
 import { CongiguraPersonalizationMultipartDto } from '@/core/establishment/company/infra/dtos/configure-personalization.dto';
 import { CreateOpeningHourDto } from '@/core/establishment/company/infra/dtos/create-opening-hour.dto';
@@ -24,6 +26,7 @@ import { CreateOpeningHourPresenter } from '@/core/establishment/company/infra/p
 import { FindAllFontsPresenter } from '@/core/establishment/company/infra/presenters/find-all-fonts.presenter';
 import { FindAllOpeningHoursPresenter } from '@/core/establishment/company/infra/presenters/find-all-opening-hours.presenter';
 import { FindAllWeekdaysPresenter } from '@/core/establishment/company/infra/presenters/find-all-weekdays.presenter';
+import { FindEstablishmentBySlugPresenter } from '@/core/establishment/company/infra/presenters/find-establishment-by-slug.presenter';
 import { FindEstablishmentSettingsPresenter } from '@/core/establishment/company/infra/presenters/find-establishment-settings.presenter';
 import { FindPersonalizationSettingsPresenter } from '@/core/establishment/company/infra/presenters/find-personalization-settings.presenter';
 import { RegisterEstablishmentPresenter } from '@/core/establishment/company/infra/presenters/register-establishment.presenter';
@@ -62,6 +65,7 @@ export class EstablishmentController {
     private readonly findOpeningHoursPaginatedUseCase: FindOpeningHoursPaginatedUseCase,
     private readonly deactivateAccountUseCase: DeactivateAccountUseCase,
     private readonly searchEstablishmentsUseCase: SearchEstablishmentsUseCase,
+    private readonly findEstablishmentBySlugUseCase: FindEstablishmentBySlugUseCase,
   ) {}
 
   @Public()
@@ -77,6 +81,19 @@ export class EstablishmentController {
     });
 
     return new SearchEstablishmentsPresenter(output);
+  }
+
+  @FindEstablishmentBySlugDocResponse()
+  @Public()
+  @Get('/by-slug/:slug')
+  async findBySlug(
+    @Param('slug') slug: string,
+  ): Promise<FindEstablishmentBySlugPresenter> {
+    const output = await this.findEstablishmentBySlugUseCase.execute({
+      slug,
+    });
+
+    return new FindEstablishmentBySlugPresenter(output);
   }
 
   @EstablishmentRegisterDocResponse()

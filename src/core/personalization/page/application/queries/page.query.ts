@@ -19,6 +19,11 @@ export type FindPage = {
   content: Content;
 };
 
+export type FindPublishedPage = {
+  menuLabel: string;
+  slug: string;
+};
+
 export interface PageQuery {
   findAllPagesByEstablishmentId(
     establishmentId: Id,
@@ -26,5 +31,12 @@ export interface PageQuery {
   findOneByIdAndEstablishmentId(
     id: Id,
     establishmentId: Id,
+  ): Promise<FindPage | null>;
+  findAllPublishedPagesByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<FindPublishedPage[]>;
+  findOnePublishedByEstablishmentIdAndSlug(
+    establishmentId: Id,
+    slug: string,
   ): Promise<FindPage | null>;
 }

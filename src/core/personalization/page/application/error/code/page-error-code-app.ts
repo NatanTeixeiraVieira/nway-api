@@ -4,4 +4,5 @@ export class PageErrorCodeApp {
   static readonly PAGE_NAME_ALREADY_EXISTS = 'PAGE_NAME_ALREADY_EXISTS';
   static readonly INVALID_NAME = 'INVALID_NAME';
   static readonly INVALID_TITLE = 'INVALID_TITLE';
+  static readonly PAGE_CONTENT_EMPTY = 'PAGE_CONTENT_EMPTY';
 }

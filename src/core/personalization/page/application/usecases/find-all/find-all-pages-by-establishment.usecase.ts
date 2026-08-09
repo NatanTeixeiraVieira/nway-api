@@ -2,6 +2,7 @@ import {
   FindPages,
   PageQuery,
 } from '@/core/personalization/page/application/queries/page.query';
+import { toPageSlug } from '@/core/personalization/page/application/services/page-slug.util';
 import {
   Contexts,
   LoggedUserService,
@@ -43,19 +44,8 @@ export class FindAllEstablishmentPagesUseCase implements UseCase<
     );
 
     return FindAllOutputMapper.toOutput(
-      pages.map((page) => ({ ...page, slug: this.toSlug(page.title) })),
+      pages.map((page) => ({ ...page, slug: toPageSlug(page.title) })),
       total,
     );
-  }
-
-  private toSlug(text: string) {
-    return text
-      .normalize('NFD') // separa os acentos das letras
-      .replace(/[\u0300-\u036f]/g, '') // remove os acentos
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9\s-]/g, '') // remove caracteres especiais
-      .replace(/\s+/g, '-') // espaços -> hífen
-      .replace(/-+/g, '-'); // evita hífens duplicados
   }
 }

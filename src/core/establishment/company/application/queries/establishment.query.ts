@@ -81,9 +81,16 @@ export type SearchEstablishmentsItem = {
   openingHours: { weekdayId: string; startTime: string; endTime: string }[];
 };
 
+export type FindEstablishmentBySlug = {
+  id: string;
+  name: string;
+  logoImagePath: string | null;
+};
+
 export interface EstablishmentQuery {
   cnpjExists(cnpj: string): Promise<boolean>;
   slugExists(slug: string): Promise<boolean>;
+  findBySlug(slug: string): Promise<FindEstablishmentBySlug | null>;
   findFontById(fontId: Id): Promise<FindFontById | null>;
   findAllFonts(): Promise<[FindAllFonts[], number]>;
   findPersonalizationSettings(
