@@ -1,3 +1,4 @@
+import { CustomerErrorCode } from '@/core/customer/profile/domain/errors/code/customer-error-code';
 import { CustomerValidatorFactory } from '@/core/customer/profile/domain/validators/customer.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
@@ -24,6 +25,12 @@ type CustomerRegisterCommand = {
   email: string;
 };
 
+type CustomerUpdateCommand = {
+  name: string;
+  email: string;
+  phoneNumber: string | null;
+};
+
 export interface Customer extends CustomerProps {}
 
 export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
@@ -40,6 +47,27 @@ export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
         disabledAt: null,
       },
     });
+  }
+
+  update(props: CustomerUpdateCommand): void {
+    this.props.name = props.name;
+    this.props.email = new Email(props.email);
+    this.props.phoneNumber = props.phoneNumber
+      ? new PhoneNumber(props.phoneNumber)
+      : null;
+    this.props.audit!.updatedAt = new Date();
+    this.validate();
+  }
+
+  setCpf(cpf: string): void {
+    if (this.props.cpf !== null) {
+      this.notification.addError(CustomerErrorCode.CPF_ALREADY_DEFINED, 'cpf');
+      return;
+    }
+
+    this.props.cpf = new Cpf(cpf);
+    this.props.audit!.updatedAt = new Date();
+    this.validate();
   }
 
   protected validate(fields?: string[]) {

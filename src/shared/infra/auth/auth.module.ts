@@ -1,3 +1,4 @@
+import { CustomerModule } from '@/core/customer/profile/infra/customer.module';
 import { CollaboratorModule } from '@/core/establishment/collaborator/infra/collaborator.module';
 import { FunctionalitySchema } from '@/core/establishment/functionality/infra/database/typeorm/schemas/functionality.schema';
 import { Providers } from '@/shared/application/constants/providers';
@@ -17,10 +18,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   imports: [
     JwtModule.registerAsync({
       global: true,
-      useFactory: async (envConfigService: EnvConfigService) => {
+      useFactory: async () => {
         return {
-          privateKey: envConfigService.getJwtPrivateKey(),
-          publicKey: envConfigService.getJwtPublicKey(),
           signOptions: {
             algorithm: 'RS256',
           },
@@ -30,6 +29,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     }),
     HttpModule,
     CollaboratorModule,
+    CustomerModule,
     TypeOrmModule.forFeature([FunctionalitySchema]),
   ],
   providers: [

@@ -14,6 +14,22 @@ export class CityTypeOrmQuery implements CityQuery {
     private readonly cityQuery: Repository<CitySchema>,
   ) {}
 
+  async findById(id: Id): Promise<City | null> {
+    const schema = await this.cityQuery.findOne({
+      select: ['id', 'name', 'state'],
+      relations: ['state'],
+      where: { id: id.value },
+    });
+
+    if (!schema) return null;
+
+    return new City({
+      id: schema.id,
+      name: schema.name,
+      stateId: Id.ensure(schema.state.id),
+    });
+  }
+
   async findByName(name: string): Promise<City | null> {
     const schema = await this.cityQuery.findOne({
       select: ['id', 'name', 'state'],

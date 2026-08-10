@@ -19,7 +19,8 @@ export interface EnvConfigService {
   getRabbitMQUri(): string;
   getRabbitMQUser(): string;
   getRabbitMQPassword(): string;
-  getJwtPublicKey(): string;
+  getEstablishmentJwtPublicKey(): string;
+  getCustomerJwtPublicKey(): string;
   getAuthServiceBaseUrl(): string;
   getAuthServiceCustomerClientId(): string;
   getAuthServiceEstablishmentClientId(): string;

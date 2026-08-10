@@ -101,8 +101,14 @@ export class EnvConfigNestjsService implements EnvConfigService {
     return this.configService.get<string>('JWT_PRIVATE_KEY') as string;
   }
 
-  getJwtPublicKey(): string {
-    return this.configService.get<string>('JWT_PUBLIC_KEY') as string;
+  getEstablishmentJwtPublicKey(): string {
+    return this.configService.get<string>(
+      'ESTABLISHMENT_JWT_PUBLIC_KEY',
+    ) as string;
+  }
+
+  getCustomerJwtPublicKey(): string {
+    return this.configService.get<string>('CUSTOMER_JWT_PUBLIC_KEY') as string;
   }
 
   getPlatformAdminUserLogin(): string {

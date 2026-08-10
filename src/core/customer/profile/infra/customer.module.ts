@@ -1,12 +1,17 @@
 import { CustomerProviders } from '@/core/customer/profile/application/constants/providers';
 import { CustomerOutputMapper } from '@/core/customer/profile/application/outputs/customer.output';
 import { CustomerAuthTokenService } from '@/core/customer/profile/application/services/auth-tokens.service';
+import { FindCustomerUserByIdService } from '@/core/customer/profile/application/services/find-customer.service';
+import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
 import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecases/login/customer-login.usecase';
+import { CustomerRefreshTokenUseCase } from '@/core/customer/profile/application/usecases/refresh/customer-refresh-token.usecase';
 import { RegisterCustomerUseCase } from '@/core/customer/profile/application/usecases/register-customer/register-customer.usecase';
+import { UpdateCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/update-profile/update-customer-profile.usecase';
 import { CustomerRepository } from '@/core/customer/profile/domain/repositories/customer.repository';
 import { CustomerTypeOrmRepository } from '@/core/customer/profile/infra/database/typeorm/repositories/customer-typeorm.repository';
 import { CustomerSchema } from '@/core/customer/profile/infra/database/typeorm/schemas/customer.schema';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { CookiesService } from '@/shared/application/services/cookies.service';
@@ -84,6 +89,68 @@ import { CustomerController } from './controllers/customer.controller';
       },
       inject: [Providers.ENV_CONFIG_SERVICE, Providers.COOKIES_SERVICE],
     },
+    {
+      provide: CustomerProviders.FIND_CUSTOMER_USER_BY_ID_SERVICE,
+      useFactory: (customerRepository: CustomerRepository) => {
+        return new FindCustomerUserByIdService(customerRepository);
+      },
+      inject: [CustomerProviders.CUSTOMER_REPOSITORY],
+    },
+    {
+      provide: CustomerRefreshTokenUseCase,
+      useFactory: (
+        authService: AuthService,
+        authTokenService: CustomerAuthTokenService,
+      ) => {
+        return new CustomerRefreshTokenUseCase(authService, authTokenService);
+      },
+      inject: [
+        Providers.AUTH_SERVICE_CUSTOMER,
+        CustomerProviders.CUSTOMER_AUTH_TOKEN_SERVICE,
+      ],
+    },
+    {
+      provide: FindCustomerProfileUseCase,
+      useFactory: (
+        customerRepository: CustomerRepository,
+        loggedUserService: LoggedUserService,
+        customerOutputMapper: CustomerOutputMapper,
+      ) => {
+        return new FindCustomerProfileUseCase(
+          customerRepository,
+          loggedUserService,
+          customerOutputMapper,
+        );
+      },
+      inject: [
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        CustomerOutputMapper,
+      ],
+    },
+    {
+      provide: UpdateCustomerProfileUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        customerRepository: CustomerRepository,
+        loggedUserService: LoggedUserService,
+        customerOutputMapper: CustomerOutputMapper,
+      ) => {
+        return new UpdateCustomerProfileUseCase(
+          uow,
+          customerRepository,
+          loggedUserService,
+          customerOutputMapper,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        CustomerOutputMapper,
+      ],
+    },
   ],
+  exports: [CustomerProviders.FIND_CUSTOMER_USER_BY_ID_SERVICE],
 })
 export class CustomerModule {}

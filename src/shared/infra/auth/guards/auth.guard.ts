@@ -1,8 +1,11 @@
+import { CustomerProviders } from '@/core/customer/profile/application/constants/providers';
+import { FindCustomerUserByIdService } from '@/core/customer/profile/application/services/find-customer.service';
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
+import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ForbiddenError } from '@/shared/application/errors/forbidden-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
@@ -33,6 +36,10 @@ export class AuthGuard implements CanActivate {
     private readonly loggedUserService: LoggedUserService,
     @Inject(CollaboratorProviders.FIND_COLLABORATOR_USER_BY_ID_SERVICE)
     private readonly findCollaboratorById: FindCollaboratorUserByIdService,
+    @Inject(CustomerProviders.FIND_CUSTOMER_USER_BY_ID_SERVICE)
+    private readonly findCustomerById: FindCustomerUserByIdService,
+    @Inject(Providers.ENV_CONFIG_SERVICE)
+    private readonly envConfigService: EnvConfigService,
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
   ) {}
@@ -47,18 +54,41 @@ export class AuthGuard implements CanActivate {
 
     if (isPublic) return true;
 
-    const token = this.extractToken(request);
+    const extracted = this.extractToken(request);
 
-    if (!token) {
+    if (!extracted) {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
     }
 
     let payload: TokenPayload;
 
     try {
-      payload = this.jwtService.verify<TokenPayload>(token);
+      payload = this.jwtService.verify<TokenPayload>(extracted.token, {
+        publicKey:
+          extracted.context === 'customer'
+            ? this.envConfigService.getCustomerJwtPublicKey()
+            : this.envConfigService.getEstablishmentJwtPublicKey(),
+      });
     } catch (error) {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
+    }
+
+    if (extracted.context === 'customer') {
+      const customerContext = await this.findCustomerById.findByEmail(
+        payload.email,
+      );
+
+      if (!customerContext) {
+        throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
+      }
+
+      if (!customerContext.isEnabled) {
+        throw new UnauthorizedError(ErrorCodeApp.FORBIDDEN);
+      }
+
+      this.loggedUserService.setLoggedUser(customerContext);
+
+      return true;
     }
 
     const userContext = await this.findCollaboratorById.findByEmail(
@@ -114,9 +144,23 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 
-  private extractToken(request: FastifyRequest) {
-    const token = request.cookies[CookiesConstants.ESTABLISHMENT_ACCESS_TOKEN];
+  private extractToken(
+    request: FastifyRequest,
+  ): { token: string; context: 'collaborator' | 'customer' } | null {
+    const establishmentToken =
+      request.cookies[CookiesConstants.ESTABLISHMENT_ACCESS_TOKEN];
 
-    return token;
+    if (establishmentToken) {
+      return { token: establishmentToken, context: 'collaborator' };
+    }
+
+    const customerToken =
+      request.cookies[CookiesConstants.CUSTOMER_ACCESS_TOKEN];
+
+    if (customerToken) {
+      return { token: customerToken, context: 'customer' };
+    }
+
+    return null;
   }
 }

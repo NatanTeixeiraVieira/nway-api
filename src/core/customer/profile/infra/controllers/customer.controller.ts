@@ -1,17 +1,38 @@
+import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
 import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecases/login/customer-login.usecase';
+import { CustomerRefreshTokenUseCase } from '@/core/customer/profile/application/usecases/refresh/customer-refresh-token.usecase';
 import { RegisterCustomerUseCase } from '@/core/customer/profile/application/usecases/register-customer/register-customer.usecase';
+import { UpdateCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/update-profile/update-customer-profile.usecase';
+import { CustomerRefreshTokenDocResponse } from '@/core/customer/profile/infra/decorators/customer-refresh-token-doc-response.decorator';
+import { FindCustomerProfileDocResponse } from '@/core/customer/profile/infra/decorators/find-customer-profile-doc-response.decorator';
+import { UpdateCustomerProfileDocResponse } from '@/core/customer/profile/infra/decorators/update-customer-profile-doc-response.decorator';
 import { CustomerLoginDto } from '@/core/customer/profile/infra/dtos/login.dto';
 import { RegisterCustomerDto } from '@/core/customer/profile/infra/dtos/register-customer.dto';
+import { UpdateCustomerProfileDto } from '@/core/customer/profile/infra/dtos/update-customer-profile.dto';
+import { CustomerProfilePresenter } from '@/core/customer/profile/infra/presenters/customer-profile.presenter';
 import { CreateCustomerPresenter } from '@/core/customer/profile/infra/presenters/customer.presenter';
+import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
 import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
-import { Body, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Put,
+  Req,
+} from '@nestjs/common';
+import { FastifyRequest } from 'fastify';
 
 @Controller('customer')
 export class CustomerController {
   constructor(
     private readonly registerCustomerUseCase: RegisterCustomerUseCase,
     private readonly customerLoginUseCase: CustomerLoginUseCase,
+    private readonly customerRefreshTokenUseCase: CustomerRefreshTokenUseCase,
+    private readonly findCustomerProfileUseCase: FindCustomerProfileUseCase,
+    private readonly updateCustomerProfileUseCase: UpdateCustomerProfileUseCase,
   ) {}
 
   @Public()
@@ -29,5 +50,33 @@ export class CustomerController {
   @Post('/login')
   async login(@Body() loginDto: CustomerLoginDto): Promise<void> {
     return await this.customerLoginUseCase.execute(loginDto);
+  }
+
+  @CustomerRefreshTokenDocResponse()
+  @HttpCode(HttpStatus.OK)
+  @Public()
+  @Post('/refresh')
+  async refreshToken(@Req() req: FastifyRequest): Promise<void> {
+    return await this.customerRefreshTokenUseCase.execute({
+      refreshToken: req.cookies[CookiesConstants.CUSTOMER_REFRESH_TOKEN] ?? '',
+    });
+  }
+
+  @FindCustomerProfileDocResponse()
+  @Get('/me')
+  async findMe(): Promise<CustomerProfilePresenter> {
+    const output = await this.findCustomerProfileUseCase.execute();
+    return new CustomerProfilePresenter(output);
+  }
+
+  @UpdateCustomerProfileDocResponse()
+  @Put('/me')
+  async updateMe(
+    @Body() updateCustomerProfileDto: UpdateCustomerProfileDto,
+  ): Promise<CustomerProfilePresenter> {
+    const output = await this.updateCustomerProfileUseCase.execute(
+      updateCustomerProfileDto,
+    );
+    return new CustomerProfilePresenter(output);
   }
 }

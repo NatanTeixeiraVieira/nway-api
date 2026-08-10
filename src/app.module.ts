@@ -14,6 +14,7 @@ import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { BillingModule } from './core/billing/infra/billing.module';
+import { CustomerAddressesModule } from './core/customer/customer-addresses/infra/customer-addresses.module';
 import { CustomerModule } from './core/customer/profile/infra/customer.module';
 import { CollaboratorModule } from './core/establishment/collaborator/infra/collaborator.module';
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
@@ -34,6 +35,7 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
 @Module({
   imports: [
     CustomerModule,
+    CustomerAddressesModule,
     DeliveryPriceModule,
     PaymentMethodModule,
     StatusModule,
