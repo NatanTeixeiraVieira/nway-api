@@ -1,4 +1,5 @@
 import {
+  EstablishmentCoordinates,
   EstablishmentQuery,
   EstablishmentSettings,
   FindAllFonts,
@@ -213,6 +214,22 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
         startTime: window.startTime,
         endTime: window.endTime,
       })),
+    };
+  }
+
+  async findLatLngById(
+    establishmentId: Id,
+  ): Promise<EstablishmentCoordinates | null> {
+    const establishment = await this.establishmentQuery.findOne({
+      select: { id: true, latitude: true, longitude: true },
+      where: { id: establishmentId.value },
+    });
+
+    if (!establishment) return null;
+
+    return {
+      latitude: establishment.latitude,
+      longitude: establishment.longitude,
     };
   }
 

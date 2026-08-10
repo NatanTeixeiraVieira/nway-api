@@ -377,6 +377,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   exports: [
     EstablishmentProviders.ACTIVATE_ESTABLISHMENT_SERVICE,
     EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+    EstablishmentProviders.ESTABLISHMENT_QUERY,
   ],
 })
 export class EstablishmentModule {}

@@ -110,5 +110,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       ],
     },
   ],
+  exports: [DeliveryPriceProviders.DELIVERY_PRICE_QUERY],
 })
 export class DeliveryPriceModule {}

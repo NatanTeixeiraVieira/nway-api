@@ -1,4 +1,5 @@
 import {
+  CheapestCoveringRadius,
   DeliveryPriceQuery,
   FindDeliveryPricePaginated,
 } from '@/core/order/delivery-price/application/queries/status.query';
@@ -29,5 +30,25 @@ export class DeliveryPriceTypeOrmQuery implements DeliveryPriceQuery {
     const statuses = await paginate(queryBuilder, pagination);
 
     return statuses;
+  }
+
+  async findCheapestCoveringRadius(
+    establishmentId: Id,
+    distanceKm: number,
+  ): Promise<CheapestCoveringRadius | null> {
+    const tier = await this.statusRepository
+      .createQueryBuilder('c')
+      .select(['c.price'])
+      .where('c.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .andWhere('c.radiusKm >= :distanceKm', { distanceKm })
+      .andWhere('c.deletedAt IS NULL')
+      .orderBy('c.radiusKm', 'ASC')
+      .getOne();
+
+    if (!tier) return null;
+
+    return { price: tier.price };
   }
 }

@@ -134,5 +134,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       ],
     },
   ],
+  exports: [CustomerAddressProviders.CUSTOMER_ADDRESS_REPOSITORY],
 })
 export class CustomerAddressesModule {}

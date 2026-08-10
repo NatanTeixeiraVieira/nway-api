@@ -10,9 +10,17 @@ export type FindDeliveryPricePaginated = Pagination<{
   price: number;
 }>;
 
+export type CheapestCoveringRadius = {
+  price: number;
+};
+
 export interface DeliveryPriceQuery {
   findDeliveriesPricesByEstablishmentIdPaginated(
     establishmentId: Id,
     params: PaginationParams,
   ): Promise<FindDeliveryPricePaginated>;
+  findCheapestCoveringRadius(
+    establishmentId: Id,
+    distanceKm: number,
+  ): Promise<CheapestCoveringRadius | null>;
 }
