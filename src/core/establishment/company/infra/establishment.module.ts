@@ -31,6 +31,9 @@ import { EstablishmentSchema } from '@/core/establishment/company/infra/database
 import { FontSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/font.schema';
 import { OpeningHourSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/opening-hour.schema';
 import { WeekdaySchema } from '@/core/establishment/company/infra/database/typeorm/schemas/weekday.schema';
+import { StatusProviders } from '@/core/order/status/application/constants/providers';
+import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
+import { StatusModule } from '@/core/order/status/infra/status.module';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { CityQuery } from '@/shared/application/queries/city.query';
@@ -65,6 +68,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     CnpjModule,
     EventsModule,
     CollaboratorModule,
+    StatusModule,
   ],
   controllers: [EstablishmentController],
   providers: [
@@ -101,6 +105,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         establishmentOutputMapper: EstablishmentOutputMapper,
         cnpjService: CnpjService,
         registerCollaboratorService: RegisterCollaboratorService,
+        statusRepository: StatusRepository,
       ) => {
         return new RegisterEstablishmentUseCase(
           uow,
@@ -112,6 +117,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
           establishmentOutputMapper,
           cnpjService,
           registerCollaboratorService,
+          statusRepository,
         );
       },
       inject: [
@@ -124,6 +130,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         EstablishmentOutputMapper,
         Providers.CNPJ_SERVICE,
         CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
+        StatusProviders.STATUS_REPOSITORY,
       ],
     },
     {

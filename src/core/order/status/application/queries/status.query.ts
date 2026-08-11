@@ -10,6 +10,7 @@ export type FindStatusesPaginated = Pagination<{
   description: string;
   color: string;
   allowCancellation: boolean;
+  isSystem: boolean;
 }>;
 
 export interface StatusQuery {

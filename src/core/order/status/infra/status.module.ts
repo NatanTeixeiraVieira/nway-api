@@ -104,5 +104,6 @@ import { StatusController } from './controllers/status.controller';
       inject: [StatusProviders.STATUS_QUERY, Providers.LOGGED_USER_SERVICE],
     },
   ],
+  exports: [StatusProviders.STATUS_REPOSITORY],
 })
 export class StatusModule {}

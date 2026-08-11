@@ -5,6 +5,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
@@ -41,6 +42,12 @@ export class DeleteStatusUseCase implements UseCase<Input, void> {
 
     if (!status) {
       throw new NotFoundError(StatusErrorCodeApp.STATUS_NOT_FOUND);
+    }
+
+    if (status.isSystem) {
+      throw new ConflictError(
+        StatusErrorCodeApp.SYSTEM_STATUS_CANNOT_BE_DELETED,
+      );
     }
 
     status.delete({ deletedBy: Id.ensure(loggedUser.id) });

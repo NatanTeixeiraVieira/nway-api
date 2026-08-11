@@ -1,4 +1,5 @@
 import { Color } from '@/core/establishment/company/domain/vos/color.vo';
+import { StatusErrorCode } from '@/core/order/status/domain/errors/code/status-error-code';
 import { StatusValidatorFactory } from '@/core/order/status/domain/validators/status.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
@@ -19,6 +20,7 @@ export type StatusProps = {
   description: string;
   color: Color;
   allowCancellation: boolean;
+  isSystem: boolean;
 };
 
 type StatusCreateCommand = {
@@ -45,13 +47,16 @@ type StatusDeleteCommand = {
 export interface Status extends StatusProps {}
 
 export class Status extends AggregateRoot<StatusProps, StatusAudit> {
-  static create(props: StatusCreateCommand): Status {
+  private static build(
+    props: StatusCreateCommand & { isSystem: boolean },
+  ): Status {
     return new Status({
       establishmentId: props.establishmentId,
       name: props.name,
       description: props.description,
       color: new Color(props.color),
       allowCancellation: props.allowCancellation,
+      isSystem: props.isSystem,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -63,8 +68,23 @@ export class Status extends AggregateRoot<StatusProps, StatusAudit> {
     });
   }
 
+  static create(props: StatusCreateCommand): Status {
+    return this.build({ ...props, isSystem: false });
+  }
+
+  static createSystemStatus(props: StatusCreateCommand): Status {
+    return this.build({ ...props, isSystem: true });
+  }
+
   update(props: StatusUpdateCommand): void {
-    this.props.name = props.name;
+    if (this.props.isSystem && props.name !== this.props.name) {
+      this.notification.addError(
+        StatusErrorCode.SYSTEM_STATUS_NAME_CANNOT_BE_CHANGED,
+        'name',
+      );
+    } else {
+      this.props.name = props.name;
+    }
     this.props.description = props.description;
     this.props.color = new Color(props.color);
     this.props.allowCancellation = props.allowCancellation;

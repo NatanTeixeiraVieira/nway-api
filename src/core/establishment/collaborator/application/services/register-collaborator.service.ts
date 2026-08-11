@@ -23,7 +23,7 @@ export class RegisterCollaboratorService {
     private readonly collaboratorRepository: CollaboratorRepository,
   ) {}
 
-  async register(props: RegisterCollaboratorProps): Promise<void> {
+  async register(props: RegisterCollaboratorProps): Promise<Id> {
     const collaboratorFound = await this.collaboratorRepository.findByEmail(
       props.email,
     );
@@ -69,6 +69,8 @@ export class RegisterCollaboratorService {
       );
       // TODO Log error but do not block the flow
     }
+
+    return collaborator.id;
   }
 
   // TODO Verify send mail message translation

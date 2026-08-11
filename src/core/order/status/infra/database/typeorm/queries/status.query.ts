@@ -27,6 +27,7 @@ export class StatusTypeOrmQuery implements StatusQuery {
         'c.description',
         'c.color',
         'c.allowCancellation',
+        'c.isSystem',
       ])
       .where('c.establishmentId = :establishmentId', {
         establishmentId: establishmentId.value,

@@ -6,6 +6,8 @@ import { RegisterEstablishmentUseCase } from '@/core/establishment/company/appli
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
+import { Status } from '@/core/order/status/domain/entities/status.aggregate';
+import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
@@ -29,6 +31,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
   let establishmentOutputMapper: { toOutput: jest.Mock };
   let cnpjService: jest.Mocked<CnpjService>;
   let registerCollaboratorService: jest.Mocked<RegisterCollaboratorService>;
+  let statusRepository: jest.Mocked<StatusRepository>;
 
   const validInput = () => ({
     postalCode: '01310100',
@@ -108,8 +111,16 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
     } as unknown as jest.Mocked<CnpjService>;
 
     registerCollaboratorService = {
-      register: jest.fn(),
+      register: jest.fn().mockResolvedValue(Id.ensure()),
     } as unknown as jest.Mocked<RegisterCollaboratorService>;
+
+    statusRepository = {
+      create: jest.fn(),
+      findById: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+      existsByNameAndEstablishmentId: jest.fn(),
+    } as unknown as jest.Mocked<StatusRepository>;
 
     sut = new RegisterEstablishmentUseCase(
       uow,
@@ -121,6 +132,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       establishmentOutputMapper as unknown as EstablishmentOutputMapper,
       cnpjService,
       registerCollaboratorService,
+      statusRepository,
     );
   });
 
@@ -191,6 +203,13 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       name: input.responsibleName,
       password: input.password,
     });
+
+    expect(statusRepository.create).toHaveBeenCalledTimes(1);
+    const createdStatus = statusRepository.create.mock.calls[0][0] as Status;
+    expect(createdStatus.isSystem).toBe(true);
+    expect(createdStatus.name).toBe('Pedido Confirmado');
+    expect(createdStatus.establishmentId).toEqual(establishment.id);
+
     expect(result).toEqual(establishment.toJSON());
   });
 });

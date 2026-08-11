@@ -7,6 +7,8 @@ import {
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
+import { Status } from '@/core/order/status/domain/entities/status.aggregate';
+import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
@@ -54,6 +56,7 @@ export class RegisterEstablishmentUseCase implements UseCase<
     private readonly establishmentOutputMapper: EstablishmentOutputMapper,
     private readonly cnpjService: CnpjService,
     private readonly registerCollaboratorService: RegisterCollaboratorService,
+    private readonly statusRepository: StatusRepository,
   ) {}
 
   async execute(input: Input): Promise<EstablishmentOutput> {
@@ -67,12 +70,28 @@ export class RegisterEstablishmentUseCase implements UseCase<
 
     await this.uow.do(async () => {
       await this.establishmentRepository.create(establishment);
-      await this.registerCollaboratorService.register({
+
+      const collaboratorId = await this.registerCollaboratorService.register({
         email: input.email,
         establishmentId: establishment.id,
         name: input.responsibleName,
         password: input.password,
       });
+
+      const systemStatus = Status.createSystemStatus({
+        establishmentId: establishment.id,
+        createdBy: collaboratorId,
+        name: 'Pedido Confirmado',
+        description: 'Seu pedido foi confirmado',
+        color: '#22C55E',
+        allowCancellation: true,
+      });
+
+      if (systemStatus.hasErrors()) {
+        throw new EntityValidationError(systemStatus.notification.toJSON());
+      }
+
+      await this.statusRepository.create(systemStatus);
     });
 
     return this.establishmentOutputMapper.toOutput(establishment);

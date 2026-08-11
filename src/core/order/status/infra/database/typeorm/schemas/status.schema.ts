@@ -29,6 +29,14 @@ export class StatusSchema extends Schema<StatusSchema> {
   @Column({ name: 'allow_cancellation', type: 'boolean', nullable: false })
   allowCancellation: boolean;
 
+  @Column({
+    name: 'is_system',
+    type: 'boolean',
+    nullable: false,
+    default: false,
+  })
+  isSystem: boolean;
+
   @Column({ name: 'establishment_id', type: 'uuid', nullable: false })
   establishmentId: string;
 

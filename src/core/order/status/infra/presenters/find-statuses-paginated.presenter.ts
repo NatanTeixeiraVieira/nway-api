@@ -18,12 +18,19 @@ class StatusesPresenter {
   @ApiProperty({ description: 'Should allow order cancelation in this status' })
   allowCancellation: boolean;
 
+  @ApiProperty({
+    description:
+      'Whether this status is system-protected and cannot be deleted or renamed',
+  })
+  isSystem: boolean;
+
   constructor(output: FindStatusesPaginated['items'][number]) {
     this.id = output.id;
     this.name = output.name;
     this.description = output.description;
     this.color = output.color;
     this.allowCancellation = output.allowCancellation;
+    this.isSystem = output.isSystem;
   }
 }
 
