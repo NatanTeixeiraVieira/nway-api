@@ -12,7 +12,6 @@ import {
 export class GlobalErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalErrorFilter.name);
   catch(exception: unknown, host: ArgumentsHost) {
-    console.log('GlobalErrorFilter');
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
 

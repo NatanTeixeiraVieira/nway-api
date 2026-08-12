@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddDeliveryAddressSnapshotToOrders1786496345935
-  implements MigrationInterface
-{
+export class AddDeliveryAddressSnapshotToOrders1786496345935 implements MigrationInterface {
   name = 'AddDeliveryAddressSnapshotToOrders1786496345935';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

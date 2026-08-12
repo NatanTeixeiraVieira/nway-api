@@ -160,12 +160,14 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
   ORDER_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.ORDER_FIND_ALL_PAGINATED),
     name: 'Listar pedidos (paginado)',
-    description: 'Permite listar os pedidos do estabelecimento de forma paginada',
+    description:
+      'Permite listar os pedidos do estabelecimento de forma paginada',
   },
   ORDER_FIND_BY_ID: {
     code: extractPermission(Permissions.ORDER_FIND_BY_ID),
     name: 'Visualizar pedido',
-    description: 'Permite visualizar os detalhes de um pedido do estabelecimento',
+    description:
+      'Permite visualizar os detalhes de um pedido do estabelecimento',
   },
   ORDER_UPDATE_STATUS: {
     code: extractPermission(Permissions.ORDER_UPDATE_STATUS),

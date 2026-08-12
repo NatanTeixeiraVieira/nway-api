@@ -103,7 +103,9 @@ export class OrdersGateway
       return;
     }
 
-    this.server.to(this.roomFor(establishmentId)).emit('order.created', payload);
+    this.server
+      .to(this.roomFor(establishmentId))
+      .emit('order.created', payload);
   }
 
   emitOrderStatusChanged(

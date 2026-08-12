@@ -61,14 +61,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     },
     {
       provide: FindOrdersPaginatedUseCase,
-      useFactory: (orderQuery: OrderQuery, loggedUserService: LoggedUserService) => {
+      useFactory: (
+        orderQuery: OrderQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
         return new FindOrdersPaginatedUseCase(orderQuery, loggedUserService);
       },
       inject: [OrderProviders.ORDER_QUERY, Providers.LOGGED_USER_SERVICE],
     },
     {
       provide: FindOrderByIdUseCase,
-      useFactory: (orderQuery: OrderQuery, loggedUserService: LoggedUserService) => {
+      useFactory: (
+        orderQuery: OrderQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
         return new FindOrderByIdUseCase(orderQuery, loggedUserService);
       },
       inject: [OrderProviders.ORDER_QUERY, Providers.LOGGED_USER_SERVICE],
