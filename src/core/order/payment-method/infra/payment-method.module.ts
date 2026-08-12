@@ -1,13 +1,18 @@
+import { CartProviders } from '@/core/customer/cart/application/constants/providers';
+import { CartQuery } from '@/core/customer/cart/application/queries/cart.query';
+import { CartModule } from '@/core/customer/cart/infra/cart.module';
 import { PaymentMethodProviders } from '@/core/order/payment-method/application/constants/providers';
 import { PaymentMethodOutputMapper } from '@/core/order/payment-method/application/outputs/payment-method.output';
 import { PaymentMethodQuery } from '@/core/order/payment-method/application/queries/payment-method.query';
 import { ChangePaymentMethodActivationUseCase } from '@/core/order/payment-method/application/usecases/change-activation/change-payment-method-activation.usecase';
 import { CreatePaymentMethodUseCase } from '@/core/order/payment-method/application/usecases/create-payment-method/create-payment-method.usecase';
 import { DeletePaymentMethodUseCase } from '@/core/order/payment-method/application/usecases/delete-status/delete-payment-method.usecase';
+import { FindActiveEstablishmentPaymentMethodsForCustomerUseCase } from '@/core/order/payment-method/application/usecases/find-active-for-customer/find-active-payment-methods-for-customer.usecase';
 import { FindPaymentMethodsPaginatedUseCase } from '@/core/order/payment-method/application/usecases/find-paginated/find-payment-method-paginated.usecase';
 import { FindPaymentMethodsDefaultUseCase } from '@/core/order/payment-method/application/usecases/find-payment-methods-default/find-payment-methods-default.usecase';
 import { UpdatePaymentMethodUseCase } from '@/core/order/payment-method/application/usecases/update-payment-method/update-payment-method.usecase';
 import { PaymentMethodRepository } from '@/core/order/payment-method/domain/repositories/payment-method.repository';
+import { CustomerPaymentMethodController } from '@/core/order/payment-method/infra/controllers/customer-payment-method.controller';
 import { PaymentMethodController } from '@/core/order/payment-method/infra/controllers/payment-method.controller';
 import { PaymentMethodTypeOrmQuery } from '@/core/order/payment-method/infra/database/typeorm/queries/payment-method.query';
 import { PaymentMethodTypeOrmRepository } from '@/core/order/payment-method/infra/database/typeorm/repositories/payment-method-typeorm.repository';
@@ -27,8 +32,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       EstablishmentPaymentMethodsSchema,
     ]),
     DatabaseModule,
+    CartModule,
   ],
-  controllers: [PaymentMethodController],
+  controllers: [PaymentMethodController, CustomerPaymentMethodController],
   providers: [
     PaymentMethodOutputMapper,
     {
@@ -159,6 +165,29 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.LOGGED_USER_SERVICE,
       ],
     },
+    {
+      provide: FindActiveEstablishmentPaymentMethodsForCustomerUseCase,
+      useFactory: (
+        cartQuery: CartQuery,
+        paymentMethodQuery: PaymentMethodQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindActiveEstablishmentPaymentMethodsForCustomerUseCase(
+          cartQuery,
+          paymentMethodQuery,
+          loggedUserService,
+        );
+      },
+      inject: [
+        CartProviders.CART_QUERY,
+        PaymentMethodProviders.PAYMENT_METHOD_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+  ],
+  exports: [
+    PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
+    PaymentMethodProviders.PAYMENT_METHOD_QUERY,
   ],
 })
 export class PaymentMethodModule {}

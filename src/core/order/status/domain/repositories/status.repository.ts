@@ -8,4 +8,8 @@ export interface StatusRepository extends EstablishmentScopedRepository<Status> 
     establishmentId: Id,
     excludeCategoryId?: Id,
   ): Promise<boolean>;
+
+  findSystemStatusByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<Status | null>;
 }

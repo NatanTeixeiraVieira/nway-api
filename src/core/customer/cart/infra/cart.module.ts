@@ -185,5 +185,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       ],
     },
   ],
+  exports: [
+    CartProviders.CART_QUERY,
+    CartProviders.CART_ITEM_REPOSITORY,
+    CartProviders.CART_DELIVERY_QUOTE_SERVICE,
+  ],
 })
 export class CartModule {}

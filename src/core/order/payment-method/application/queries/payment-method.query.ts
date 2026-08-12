@@ -22,6 +22,12 @@ export type FindPaymentMethodsPaginated = Pagination<{
   active: boolean;
 }>;
 
+export type ActiveEstablishmentPaymentMethod = {
+  id: string;
+  name: string;
+  code: string | null;
+};
+
 export interface PaymentMethodQuery {
   findPaymentMethodDefaultById(id: Id): Promise<PaymentMethodDefault | null>;
 
@@ -38,4 +44,8 @@ export interface PaymentMethodQuery {
   findCustomPaymentMethodsByEstablishmentIdDefault(
     establishmentId: Id,
   ): Promise<[FindCustomPaymentMethodsByEstablishmentIdDefault[], number]>;
+
+  findActiveByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<ActiveEstablishmentPaymentMethod[]>;
 }

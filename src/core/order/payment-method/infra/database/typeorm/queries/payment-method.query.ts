@@ -1,4 +1,5 @@
 import {
+  ActiveEstablishmentPaymentMethod,
   FindCustomPaymentMethodsByEstablishmentIdDefault,
   FindPaymentMethodsPaginated,
   PaymentMethodDefault,
@@ -79,5 +80,24 @@ export class PaymentMethodTypeOrmQuery implements PaymentMethodQuery {
       id: id.value,
       establishmentPaymentMethods: { establishmentId: establishmentId.value },
     });
+  }
+
+  async findActiveByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<ActiveEstablishmentPaymentMethod[]> {
+    const paymentMethods = await this.establishmentPaymentMethodRepository
+      .createQueryBuilder('epm')
+      .leftJoinAndSelect('epm.paymentMethod', 'pm')
+      .where('epm.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .andWhere('epm.active = true')
+      .getMany();
+
+    return paymentMethods.map((epm) => ({
+      id: epm.id,
+      name: epm.name,
+      code: epm.paymentMethod?.code ?? null,
+    }));
   }
 }

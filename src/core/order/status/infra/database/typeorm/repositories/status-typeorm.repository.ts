@@ -43,6 +43,19 @@ export class StatusTypeOrmRepository implements StatusRepository {
     return queryBuilder.getExists();
   }
 
+  async findSystemStatusByEstablishmentId(
+    establishmentId: Id,
+  ): Promise<Status | null> {
+    const StatusSchema = await this.StatusRepository.findOne({
+      where: { establishmentId: establishmentId.value, isSystem: true },
+      relations: this.getRelations(),
+    });
+
+    if (!StatusSchema) return null;
+
+    return StatusTypeOrmRepositoryMapper.toEntity(StatusSchema);
+  }
+
   async create(aggregate: Status): Promise<void> {
     const StatusSchema = StatusTypeOrmRepositoryMapper.toSchema(aggregate);
 

@@ -1,4 +1,5 @@
 import { haversineKm } from '@/core/customer/cart/application/services/haversine';
+import { CustomerAddress } from '@/core/customer/customer-addresses/domain/entities/customer-address.aggregate';
 import { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
 import { DeliveryPriceQuery } from '@/core/order/delivery-price/application/queries/status.query';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
@@ -24,8 +25,15 @@ export class CartDeliveryQuoteService {
 
     if (!defaultAddress) return { available: false, price: null };
 
+    return this.quoteForAddress(defaultAddress, establishmentId);
+  }
+
+  async quoteForAddress(
+    address: CustomerAddress,
+    establishmentId: Id,
+  ): Promise<CartDeliveryQuote> {
     const postalInfo = await this.postalCodeService.findInfosByPostalCode(
-      defaultAddress.postalCode.value,
+      address.postalCode.value,
     );
 
     if (!postalInfo) return { available: false, price: null };
