@@ -7,8 +7,13 @@ import { CustomerAddressProviders } from '@/core/customer/customer-addresses/app
 import { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
 import { CustomerAddressesModule } from '@/core/customer/customer-addresses/infra/customer-addresses.module';
 import { OrderProviders } from '@/core/order/order/application/constants/providers';
+import { OrderQuery } from '@/core/order/order/application/queries/order.query';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
+import { FindOrderByIdUseCase } from '@/core/order/order/application/usecases/find-order-by-id/find-order-by-id.usecase';
+import { FindOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-orders-paginated/find-orders-paginated.usecase';
+import { EstablishmentOrderController } from '@/core/order/order/infra/controllers/establishment-order.controller';
 import { OrderController } from '@/core/order/order/infra/controllers/order.controller';
+import { OrderTypeOrmQuery } from '@/core/order/order/infra/database/typeorm/queries/order-typeorm.query';
 import { OrderItemTypeOrmRepository } from '@/core/order/order/infra/database/typeorm/repositories/order-item-typeorm.repository';
 import { OrderTypeOrmRepository } from '@/core/order/order/infra/database/typeorm/repositories/order-typeorm.repository';
 import { OrderItemSchema } from '@/core/order/order/infra/database/typeorm/schemas/order-item.schema';
@@ -16,6 +21,7 @@ import { OrderSchema } from '@/core/order/order/infra/database/typeorm/schemas/o
 import { PaymentMethodProviders } from '@/core/order/payment-method/application/constants/providers';
 import { PaymentMethodRepository } from '@/core/order/payment-method/domain/repositories/payment-method.repository';
 import { PaymentMethodModule } from '@/core/order/payment-method/infra/payment-method.module';
+import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
 import { StatusProviders } from '@/core/order/status/application/constants/providers';
 import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import { StatusModule } from '@/core/order/status/infra/status.module';
@@ -24,6 +30,7 @@ import { Providers } from '@/shared/application/constants/providers';
 import { CityQuery } from '@/shared/application/queries/city.query';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
+import { WebsocketsModule } from '@/shared/infra/websockets/websockets.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -35,8 +42,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     CustomerAddressesModule,
     StatusModule,
     PaymentMethodModule,
+    WebsocketsModule,
   ],
-  controllers: [OrderController],
+  controllers: [OrderController, EstablishmentOrderController],
   providers: [
     {
       provide: OrderProviders.ORDER_REPOSITORY,
@@ -45,6 +53,24 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     {
       provide: OrderProviders.ORDER_ITEM_REPOSITORY,
       useClass: OrderItemTypeOrmRepository,
+    },
+    {
+      provide: OrderProviders.ORDER_QUERY,
+      useClass: OrderTypeOrmQuery,
+    },
+    {
+      provide: FindOrdersPaginatedUseCase,
+      useFactory: (orderQuery: OrderQuery, loggedUserService: LoggedUserService) => {
+        return new FindOrdersPaginatedUseCase(orderQuery, loggedUserService);
+      },
+      inject: [OrderProviders.ORDER_QUERY, Providers.LOGGED_USER_SERVICE],
+    },
+    {
+      provide: FindOrderByIdUseCase,
+      useFactory: (orderQuery: OrderQuery, loggedUserService: LoggedUserService) => {
+        return new FindOrderByIdUseCase(orderQuery, loggedUserService);
+      },
+      inject: [OrderProviders.ORDER_QUERY, Providers.LOGGED_USER_SERVICE],
     },
     {
       provide: CreateOrderUseCase,
@@ -60,6 +86,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         orderRepository: OrderTypeOrmRepository,
         orderItemRepository: OrderItemTypeOrmRepository,
         loggedUserService: LoggedUserService,
+        orderEventsService: OrderEventsService,
       ) => {
         return new CreateOrderUseCase(
           uow,
@@ -73,6 +100,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
           orderRepository,
           orderItemRepository,
           loggedUserService,
+          orderEventsService,
         );
       },
       inject: [
@@ -87,6 +115,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         OrderProviders.ORDER_REPOSITORY,
         OrderProviders.ORDER_ITEM_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
+        OrderProviders.ORDER_EVENTS_SERVICE,
       ],
     },
   ],

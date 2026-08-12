@@ -1,0 +1,43 @@
+import { FindOrderByIdUseCase } from '@/core/order/order/application/usecases/find-order-by-id/find-order-by-id.usecase';
+import { FindOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-orders-paginated/find-orders-paginated.usecase';
+import { FindOrdersQueryDto } from '@/core/order/order/infra/dtos/find-orders.dto';
+import { FindOrdersPaginatedPresenter } from '@/core/order/order/infra/presenters/find-orders-paginated.presenter';
+import { OrderDetailPresenter } from '@/core/order/order/infra/presenters/order-detail.presenter';
+import { Permissions } from '@/shared/domain/auth/permissions/permissions';
+import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
+import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
+import { Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+
+@Controller('order')
+export class EstablishmentOrderController {
+  constructor(
+    private readonly findOrdersPaginatedUseCase: FindOrdersPaginatedUseCase,
+    private readonly findOrderByIdUseCase: FindOrderByIdUseCase,
+  ) {}
+
+  @Permission(Permissions.ORDER_FIND_ALL_PAGINATED)
+  @Get()
+  async findOrdersPaginated(
+    @Query() query: FindOrdersQueryDto,
+  ): Promise<FindOrdersPaginatedPresenter> {
+    const { page, limit, orderBy, orderDirection, search, statusId } = query;
+
+    const output = await this.findOrdersPaginatedUseCase.execute({
+      pagination: { page, limit, orderBy, orderDirection },
+      search,
+      statusId,
+    });
+
+    return new FindOrdersPaginatedPresenter(output);
+  }
+
+  @Permission(Permissions.ORDER_FIND_BY_ID)
+  @Get('/:id')
+  async findOrderById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<OrderDetailPresenter> {
+    const output = await this.findOrderByIdUseCase.execute({ id });
+
+    return new OrderDetailPresenter(output);
+  }
+}

@@ -1,5 +1,6 @@
 import { applyGlobalConfigs } from '@/global-configs';
 import { Providers } from '@/shared/application/constants/providers';
+import { SocketIoAdapter } from '@/shared/infra/websockets/socket-io.adapter';
 import { NestFactory } from '@nestjs/core';
 import {
   FastifyAdapter,
@@ -22,6 +23,8 @@ async function bootstrap() {
   );
 
   const envConfigService = app.get(Providers.ENV_CONFIG_SERVICE);
+
+  app.useWebSocketAdapter(new SocketIoAdapter(app, envConfigService));
 
   await applyGlobalConfigs(app, envConfigService);
 

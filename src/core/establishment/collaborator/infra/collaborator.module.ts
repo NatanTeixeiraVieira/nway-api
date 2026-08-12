@@ -280,6 +280,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
     CollaboratorProviders.ACTIVATE_COLLABORATOR_ADMIN_SERVICE,
     CollaboratorProviders.FIND_COLLABORATOR_USER_BY_ID_SERVICE,
+    CollaboratorProviders.COLLABORATOR_REPOSITORY,
   ],
 })
 export class CollaboratorModule {}

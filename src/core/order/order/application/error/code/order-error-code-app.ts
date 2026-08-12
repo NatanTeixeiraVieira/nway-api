@@ -5,4 +5,5 @@ export class OrderErrorCodeApp {
   static readonly ESTABLISHMENT_PAYMENT_METHOD_NOT_FOUND =
     'ESTABLISHMENT_PAYMENT_METHOD_NOT_FOUND';
   static readonly SYSTEM_STATUS_NOT_FOUND = 'SYSTEM_STATUS_NOT_FOUND';
+  static readonly ORDER_NOT_FOUND = 'ORDER_NOT_FOUND';
 }

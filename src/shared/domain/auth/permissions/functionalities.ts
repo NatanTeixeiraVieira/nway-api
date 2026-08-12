@@ -157,6 +157,16 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     description:
       'Permite delete os horários de funcionamento do estabelecimento',
   },
+  ORDER_FIND_ALL_PAGINATED: {
+    code: extractPermission(Permissions.ORDER_FIND_ALL_PAGINATED),
+    name: 'Listar pedidos (paginado)',
+    description: 'Permite listar os pedidos do estabelecimento de forma paginada',
+  },
+  ORDER_FIND_BY_ID: {
+    code: extractPermission(Permissions.ORDER_FIND_BY_ID),
+    name: 'Visualizar pedido',
+    description: 'Permite visualizar os detalhes de um pedido do estabelecimento',
+  },
   STATUS_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.STATUS_FIND_ALL_PAGINATED),
     name: 'Listar status (paginado)',

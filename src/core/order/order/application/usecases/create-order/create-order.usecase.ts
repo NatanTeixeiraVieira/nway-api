@@ -9,6 +9,7 @@ import { OrderItem } from '@/core/order/order/domain/entities/order-item.aggrega
 import { Order } from '@/core/order/order/domain/entities/order.aggregate';
 import { OrderItemRepository } from '@/core/order/order/domain/repositories/order-item.repository';
 import { OrderRepository } from '@/core/order/order/domain/repositories/order.repository';
+import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
 import { PaymentMethodRepository } from '@/core/order/payment-method/domain/repositories/payment-method.repository';
 import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import { computeActivePromotion } from '@/core/product-catalog/product/application/services/compute-active-promotion';
@@ -61,6 +62,7 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
     private readonly orderRepository: OrderRepository,
     private readonly orderItemRepository: OrderItemRepository,
     private readonly loggedUserService: LoggedUserService,
+    private readonly orderEventsService: OrderEventsService,
   ) {}
 
   async execute(input: Input): Promise<CreateOrderOutput> {
@@ -142,6 +144,12 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
       value,
       deliveryValue: quote.price,
       establishmentPaymentMethodId: paymentMethod.id,
+      deliveryPostalCode: address.postalCode.value,
+      deliveryStreet: address.street,
+      deliveryStreetNumber: address.streetNumber,
+      deliveryComplement: address.complement,
+      deliveryNeighborhood: address.neighborhood,
+      deliveryCityId: address.cityId,
     });
 
     if (order.hasErrors()) {
@@ -170,6 +178,14 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
       }
 
       await this.cartItemRepository.deleteAllByCustomerId(customerId);
+    });
+
+    this.orderEventsService.emitOrderCreated(establishmentId.value, {
+      id: order.id.value,
+      orderNumber: order.orderNumber!,
+      finalValue: order.finalValue,
+      statusId: order.statusId.value,
+      createdAt: order.audit!.createdAt,
     });
 
     return {

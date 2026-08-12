@@ -2,6 +2,7 @@ import { EstablishmentPaymentMethodRefSchema } from '@/shared/infra/database/typ
 import { CustomerRefSchema } from '@/shared/infra/database/typeorm/schemas/customer-ref.schema';
 import { EstablishmentRefSchema } from '@/shared/infra/database/typeorm/schemas/establishment-ref.schema';
 import { OrderStatusRefSchema } from '@/shared/infra/database/typeorm/schemas/order-status-ref.schema';
+import { CitySchema } from '@/shared/infra/database/typeorm/schemas/city.schema';
 import { Schema } from '@/shared/infra/database/typeorm/schemas/schema';
 import {
   Column,
@@ -91,6 +92,53 @@ export class OrderSchema extends Schema<OrderSchema> {
   @Column({ name: 'order_number', type: 'int' })
   @Generated('increment')
   orderNumber?: number;
+
+  @Column({
+    name: 'delivery_postal_code',
+    type: 'varchar',
+    length: 8,
+    nullable: false,
+  })
+  deliveryPostalCode: string;
+
+  @Column({
+    name: 'delivery_street',
+    type: 'varchar',
+    length: 255,
+    nullable: false,
+  })
+  deliveryStreet: string;
+
+  @Column({
+    name: 'delivery_street_number',
+    type: 'varchar',
+    length: 10,
+    nullable: true,
+  })
+  deliveryStreetNumber: string | null;
+
+  @Column({
+    name: 'delivery_complement',
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+  })
+  deliveryComplement: string | null;
+
+  @Column({
+    name: 'delivery_neighborhood',
+    type: 'varchar',
+    length: 80,
+    nullable: true,
+  })
+  deliveryNeighborhood: string | null;
+
+  @Column({ name: 'delivery_city_id', type: 'uuid', nullable: true })
+  deliveryCityId: string | null;
+
+  @ManyToOne(() => CitySchema, { nullable: true })
+  @JoinColumn({ name: 'delivery_city_id' })
+  deliveryCity?: CitySchema | null;
 
   @ManyToOne(() => EstablishmentRefSchema)
   @JoinColumn({ name: 'establishment_id' })

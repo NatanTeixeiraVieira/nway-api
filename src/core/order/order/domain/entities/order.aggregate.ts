@@ -19,6 +19,12 @@ export type OrderProps = {
   establishmentPaymentMethodId: Id;
   observation: string | null;
   orderNumber: number | null;
+  deliveryPostalCode: string;
+  deliveryStreet: string;
+  deliveryStreetNumber: string | null;
+  deliveryComplement: string | null;
+  deliveryNeighborhood: string | null;
+  deliveryCityId: Id | null;
 };
 
 type OrderCreateCommand = {
@@ -29,6 +35,12 @@ type OrderCreateCommand = {
   deliveryValue: number;
   establishmentPaymentMethodId: Id;
   observation?: string | null;
+  deliveryPostalCode: string;
+  deliveryStreet: string;
+  deliveryStreetNumber: string | null;
+  deliveryComplement: string | null;
+  deliveryNeighborhood: string | null;
+  deliveryCityId: Id | null;
 };
 
 export interface Order extends OrderProps {}
@@ -50,6 +62,12 @@ export class Order extends AggregateRoot<OrderProps, OrderAudit> {
       establishmentPaymentMethodId: props.establishmentPaymentMethodId,
       observation: props.observation ?? null,
       orderNumber: null,
+      deliveryPostalCode: props.deliveryPostalCode,
+      deliveryStreet: props.deliveryStreet,
+      deliveryStreetNumber: props.deliveryStreetNumber,
+      deliveryComplement: props.deliveryComplement,
+      deliveryNeighborhood: props.deliveryNeighborhood,
+      deliveryCityId: props.deliveryCityId,
       audit: {
         createdAt: new Date(),
       },

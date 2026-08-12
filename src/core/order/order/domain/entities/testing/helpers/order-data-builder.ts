@@ -16,6 +16,12 @@ export function OrderDataBuilder(
     establishmentPaymentMethodId: Id.ensure(),
     observation: null,
     orderNumber: null,
+    deliveryPostalCode: '01310100',
+    deliveryStreet: 'Avenida Paulista',
+    deliveryStreetNumber: '1000',
+    deliveryComplement: null,
+    deliveryNeighborhood: 'Bela Vista',
+    deliveryCityId: Id.ensure(),
     audit: {
       createdAt: new Date(),
     },

@@ -19,6 +19,14 @@ export class OrderTypeOrmRepositoryMapper {
       ),
       observation: schema.observation,
       orderNumber: schema.orderNumber ?? null,
+      deliveryPostalCode: schema.deliveryPostalCode,
+      deliveryStreet: schema.deliveryStreet,
+      deliveryStreetNumber: schema.deliveryStreetNumber,
+      deliveryComplement: schema.deliveryComplement,
+      deliveryNeighborhood: schema.deliveryNeighborhood,
+      deliveryCityId: schema.deliveryCityId
+        ? Id.ensure(schema.deliveryCityId)
+        : null,
       audit: {
         createdAt: schema.createdAt!,
       },
@@ -39,6 +47,12 @@ export class OrderTypeOrmRepositoryMapper {
       establishmentPaymentMethodId:
         aggregate.establishmentPaymentMethodId.value,
       observation: aggregate.observation,
+      deliveryPostalCode: aggregate.deliveryPostalCode,
+      deliveryStreet: aggregate.deliveryStreet,
+      deliveryStreetNumber: aggregate.deliveryStreetNumber,
+      deliveryComplement: aggregate.deliveryComplement,
+      deliveryNeighborhood: aggregate.deliveryNeighborhood,
+      deliveryCityId: aggregate.deliveryCityId?.value ?? null,
       createdAt: aggregate.audit!.createdAt,
     });
   }

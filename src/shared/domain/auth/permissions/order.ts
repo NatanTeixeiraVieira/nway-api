@@ -1,4 +1,9 @@
 export const OrderPermissions = {
+  ORDER_FIND_ALL_PAGINATED: {
+    action: 'findAllPaginated',
+    resource: 'order',
+  },
+  ORDER_FIND_BY_ID: { action: 'findById', resource: 'order' },
   STATUS_FIND_ALL_PAGINATED: {
     action: 'findAllPaginated',
     resource: 'status',
