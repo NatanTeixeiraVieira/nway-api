@@ -8,6 +8,7 @@ import { CustomerAddressRepository } from '@/core/customer/customer-addresses/do
 import { CustomerAddressesModule } from '@/core/customer/customer-addresses/infra/customer-addresses.module';
 import { OrderProviders } from '@/core/order/order/application/constants/providers';
 import { OrderQuery } from '@/core/order/order/application/queries/order.query';
+import { ChangeOrderStatusUseCase } from '@/core/order/order/application/usecases/change-order-status/change-order-status.usecase';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
 import { FindOrderByIdUseCase } from '@/core/order/order/application/usecases/find-order-by-id/find-order-by-id.usecase';
 import { FindOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-orders-paginated/find-orders-paginated.usecase';
@@ -71,6 +72,31 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         return new FindOrderByIdUseCase(orderQuery, loggedUserService);
       },
       inject: [OrderProviders.ORDER_QUERY, Providers.LOGGED_USER_SERVICE],
+    },
+    {
+      provide: ChangeOrderStatusUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        orderRepository: OrderTypeOrmRepository,
+        statusRepository: StatusRepository,
+        loggedUserService: LoggedUserService,
+        orderEventsService: OrderEventsService,
+      ) => {
+        return new ChangeOrderStatusUseCase(
+          uow,
+          orderRepository,
+          statusRepository,
+          loggedUserService,
+          orderEventsService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        OrderProviders.ORDER_REPOSITORY,
+        StatusProviders.STATUS_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        OrderProviders.ORDER_EVENTS_SERVICE,
+      ],
     },
     {
       provide: CreateOrderUseCase,

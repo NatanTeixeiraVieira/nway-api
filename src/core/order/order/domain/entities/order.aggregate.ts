@@ -78,6 +78,11 @@ export class Order extends AggregateRoot<OrderProps, OrderAudit> {
     this.props.orderNumber = orderNumber;
   }
 
+  changeStatus(statusId: Id): void {
+    this.props.statusId = statusId;
+    this.validate();
+  }
+
   protected validate(fields?: string[]): void {
     const validator = OrderValidatorFactory.create();
     validator.validate(this.notification, this, fields);

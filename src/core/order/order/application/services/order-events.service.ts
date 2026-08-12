@@ -6,6 +6,18 @@ export type OrderCreatedEvent = {
   createdAt: Date;
 };
 
+export type OrderStatusChangedEvent = {
+  id: string;
+  orderNumber: number;
+  statusId: string;
+  statusName: string;
+  statusColor: string;
+};
+
 export interface OrderEventsService {
   emitOrderCreated(establishmentId: string, payload: OrderCreatedEvent): void;
+  emitOrderStatusChanged(
+    establishmentId: string,
+    payload: OrderStatusChangedEvent,
+  ): void;
 }

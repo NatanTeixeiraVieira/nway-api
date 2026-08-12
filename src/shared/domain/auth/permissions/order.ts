@@ -4,6 +4,7 @@ export const OrderPermissions = {
     resource: 'order',
   },
   ORDER_FIND_BY_ID: { action: 'findById', resource: 'order' },
+  ORDER_UPDATE_STATUS: { action: 'updateStatus', resource: 'order' },
   STATUS_FIND_ALL_PAGINATED: {
     action: 'findAllPaginated',
     resource: 'status',

@@ -47,6 +47,7 @@ export class OrderTypeOrmRepositoryMapper {
       establishmentPaymentMethodId:
         aggregate.establishmentPaymentMethodId.value,
       observation: aggregate.observation,
+      orderNumber: aggregate.orderNumber ?? undefined,
       deliveryPostalCode: aggregate.deliveryPostalCode,
       deliveryStreet: aggregate.deliveryStreet,
       deliveryStreetNumber: aggregate.deliveryStreetNumber,
