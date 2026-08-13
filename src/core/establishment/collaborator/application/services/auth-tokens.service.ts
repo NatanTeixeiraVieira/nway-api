@@ -47,4 +47,20 @@ export class AuthTokenService {
       },
     );
   }
+
+  clearTokensCookies(): void {
+    this.cookiesService.clearCookie(
+      CookiesConstants.ESTABLISHMENT_REFRESH_TOKEN,
+      { path: CookiesConstants.ESTABLISHMENT_REFRESH_TOKEN_PATH },
+    );
+
+    this.cookiesService.clearCookie(
+      CookiesConstants.ESTABLISHMENT_ACCESS_TOKEN,
+      { path: CookiesConstants.ESTABLISHMENT_ACCESS_TOKEN_PATH },
+    );
+
+    this.cookiesService.clearCookie(CookiesConstants.ESTABLISHMENT_SESSION, {
+      path: CookiesConstants.ESTABLISHMENT_SESSION_PATH,
+    });
+  }
 }

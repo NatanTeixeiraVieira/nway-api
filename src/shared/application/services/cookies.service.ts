@@ -8,4 +8,5 @@ export type CookiesOptions = {
 
 export interface CookiesService {
   setCookie(name: string, value: string, options: CookiesOptions): void;
+  clearCookie(name: string, options?: Pick<CookiesOptions, 'path'>): void;
 }

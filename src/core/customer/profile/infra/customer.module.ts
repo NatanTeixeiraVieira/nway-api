@@ -4,6 +4,7 @@ import { CustomerAuthTokenService } from '@/core/customer/profile/application/se
 import { FindCustomerUserByIdService } from '@/core/customer/profile/application/services/find-customer.service';
 import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
 import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecases/login/customer-login.usecase';
+import { CustomerLogoutUseCase } from '@/core/customer/profile/application/usecases/logout/customer-logout.usecase';
 import { CustomerRefreshTokenUseCase } from '@/core/customer/profile/application/usecases/refresh/customer-refresh-token.usecase';
 import { RegisterCustomerUseCase } from '@/core/customer/profile/application/usecases/register-customer/register-customer.usecase';
 import { UpdateCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/update-profile/update-customer-profile.usecase';
@@ -95,6 +96,13 @@ import { CustomerController } from './controllers/customer.controller';
         return new FindCustomerUserByIdService(customerRepository);
       },
       inject: [CustomerProviders.CUSTOMER_REPOSITORY],
+    },
+    {
+      provide: CustomerLogoutUseCase,
+      useFactory: (authTokenService: CustomerAuthTokenService) => {
+        return new CustomerLogoutUseCase(authTokenService);
+      },
+      inject: [CustomerProviders.CUSTOMER_AUTH_TOKEN_SERVICE],
     },
     {
       provide: CustomerRefreshTokenUseCase,

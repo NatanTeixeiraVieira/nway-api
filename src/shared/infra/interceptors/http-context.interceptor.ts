@@ -21,6 +21,9 @@ export class HttpContextInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const response = context.switchToHttp().getResponse<FastifyReply>();
     this.cookiesService.initHttpSetCookie(response.setCookie.bind(response));
+    this.cookiesService.initHttpClearCookie(
+      response.clearCookie.bind(response),
+    );
 
     return next.handle();
   }

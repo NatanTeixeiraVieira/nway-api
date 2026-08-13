@@ -47,4 +47,18 @@ export class CustomerAuthTokenService {
       },
     );
   }
+
+  clearTokensCookies(): void {
+    this.cookiesService.clearCookie(CookiesConstants.CUSTOMER_REFRESH_TOKEN, {
+      path: CookiesConstants.CUSTOMER_REFRESH_TOKEN_PATH,
+    });
+
+    this.cookiesService.clearCookie(CookiesConstants.CUSTOMER_ACCESS_TOKEN, {
+      path: CookiesConstants.CUSTOMER_ACCESS_TOKEN_PATH,
+    });
+
+    this.cookiesService.clearCookie(CookiesConstants.CUSTOMER_SESSION, {
+      path: CookiesConstants.CUSTOMER_SESSION_PATH,
+    });
+  }
 }

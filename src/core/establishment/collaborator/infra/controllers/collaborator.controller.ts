@@ -3,12 +3,14 @@ import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/app
 import { DeleteCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/delete/delete-collaborator.usecase';
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
+import { CollaboratorLogoutUseCase } from '@/core/establishment/collaborator/application/usecases/logout/collaborator-logout.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
 import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorCheckEmailDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-check-email-doc-response.decorator';
 import { CollaboratorCreateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-create-doc-response.decorator';
 import { CollaboratorDeleteDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-delete-doc-response.decorator';
 import { CollaboratorLoginDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-login-doc-response.decorator';
+import { CollaboratorLogoutDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-logout-doc-response.decorator';
 import { CollaboratorRefreshTokenDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-refresh-token-doc-response.decorator';
 import { CollaboratorUpdateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-update-doc-response.decorator';
 import { CheckEmailDto } from '@/core/establishment/collaborator/infra/dtos/check-email.dto';
@@ -44,6 +46,7 @@ export class CollaboratorController {
     private readonly findCollaboratorsPaginatedUseCase: FindCollaboratorsPaginatedUseCase,
     private readonly checkEmailUseCase: CheckEmailUseCase,
     private readonly collaboratorLoginUseCase: CollaboratorLoginUseCase,
+    private readonly collaboratorLogoutUseCase: CollaboratorLogoutUseCase,
     private readonly collaboratorRefreshTokenUseCase: CollaboratorRefreshTokenUseCase,
     private readonly createCollaboratorUseCase: CreateCollaboratorUseCase,
     private readonly updateCollaboratorUseCase: UpdateCollaboratorUseCase,
@@ -100,6 +103,13 @@ export class CollaboratorController {
   @Post('/login')
   async login(@Body() loginDto: CollaboratorLoginDto): Promise<void> {
     return await this.collaboratorLoginUseCase.execute(loginDto);
+  }
+
+  @CollaboratorLogoutDocResponse()
+  @HttpCode(HttpStatus.OK)
+  @Post('/logout')
+  async logout(): Promise<void> {
+    await this.collaboratorLogoutUseCase.execute();
   }
 
   @CollaboratorRefreshTokenDocResponse()

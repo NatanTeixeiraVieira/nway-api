@@ -10,6 +10,7 @@ import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/app
 import { DeleteCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/delete/delete-collaborator.usecase';
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
+import { CollaboratorLogoutUseCase } from '@/core/establishment/collaborator/application/usecases/logout/collaborator-logout.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
 import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
@@ -236,6 +237,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         CollaboratorProviders.AUTH_TOKEN_SERVICE,
       ],
+    },
+    {
+      provide: CollaboratorLogoutUseCase,
+      useFactory: (authTokenService: AuthTokenService) => {
+        return new CollaboratorLogoutUseCase(authTokenService);
+      },
+      inject: [CollaboratorProviders.AUTH_TOKEN_SERVICE],
     },
     {
       provide: CollaboratorRefreshTokenUseCase,
