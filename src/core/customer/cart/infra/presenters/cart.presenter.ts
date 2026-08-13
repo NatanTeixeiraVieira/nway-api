@@ -11,9 +11,13 @@ class CartEstablishmentPresenter {
   @ApiProperty({ description: 'Establishment name' })
   readonly name: string;
 
-  constructor(establishment: { id: string; name: string }) {
+  @ApiProperty({ description: 'Establishment slug' })
+  readonly slug: string;
+
+  constructor(establishment: { id: string; name: string; slug: string }) {
     this.id = establishment.id;
     this.name = establishment.name;
+    this.slug = establishment.slug;
   }
 }
 

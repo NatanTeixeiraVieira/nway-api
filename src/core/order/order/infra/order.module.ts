@@ -11,6 +11,7 @@ import { OrderQuery } from '@/core/order/order/application/queries/order.query';
 import { ChangeOrderStatusUseCase } from '@/core/order/order/application/usecases/change-order-status/change-order-status.usecase';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
 import { FinalizeOrderUseCase } from '@/core/order/order/application/usecases/finalize-order/finalize-order.usecase';
+import { FindMyOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-my-orders-paginated/find-my-orders-paginated.usecase';
 import { FindOrderByIdUseCase } from '@/core/order/order/application/usecases/find-order-by-id/find-order-by-id.usecase';
 import { FindOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-orders-paginated/find-orders-paginated.usecase';
 import { EstablishmentOrderController } from '@/core/order/order/infra/controllers/establishment-order.controller';
@@ -67,6 +68,16 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         loggedUserService: LoggedUserService,
       ) => {
         return new FindOrdersPaginatedUseCase(orderQuery, loggedUserService);
+      },
+      inject: [OrderProviders.ORDER_QUERY, Providers.LOGGED_USER_SERVICE],
+    },
+    {
+      provide: FindMyOrdersPaginatedUseCase,
+      useFactory: (
+        orderQuery: OrderQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new FindMyOrdersPaginatedUseCase(orderQuery, loggedUserService);
       },
       inject: [OrderProviders.ORDER_QUERY, Providers.LOGGED_USER_SERVICE],
     },

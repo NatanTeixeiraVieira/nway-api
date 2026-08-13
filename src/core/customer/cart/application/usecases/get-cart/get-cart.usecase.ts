@@ -24,7 +24,7 @@ export type GetCartItemOutput = {
 };
 
 export type GetCartOutput = {
-  establishment: { id: string; name: string } | null;
+  establishment: { id: string; name: string; slug: string } | null;
   items: GetCartItemOutput[];
   itemCount: number;
   subtotal: number;
@@ -73,7 +73,11 @@ export class GetCartUseCase implements UseCase<Input, GetCartOutput> {
 
     return {
       establishment: establishment
-        ? { id: establishment.id, name: establishment.name }
+        ? {
+            id: establishment.id,
+            name: establishment.name,
+            slug: establishment.slug,
+          }
         : null,
       items,
       itemCount: items.reduce((total, item) => total + item.quantity, 0),

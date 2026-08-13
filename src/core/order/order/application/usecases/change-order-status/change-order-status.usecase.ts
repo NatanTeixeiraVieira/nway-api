@@ -49,9 +49,10 @@ export class ChangeOrderStatusUseCase implements UseCase<Input, Output> {
       throw new NotFoundError(OrderErrorCodeApp.ORDER_NOT_FOUND);
     }
 
-    const finalStatus = await this.statusRepository.findFinalStatusByEstablishmentId(
-      loggedUser.establishmentId,
-    );
+    const finalStatus =
+      await this.statusRepository.findFinalStatusByEstablishmentId(
+        loggedUser.establishmentId,
+      );
 
     if (finalStatus && order.statusId.equals(finalStatus.id)) {
       throw new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_FINISHED);

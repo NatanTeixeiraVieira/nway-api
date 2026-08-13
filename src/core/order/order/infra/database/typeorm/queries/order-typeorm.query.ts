@@ -1,4 +1,7 @@
 import {
+  CustomerOrderListItem,
+  FindCustomerOrdersPaginated,
+  FindCustomerOrdersPaginatedParams,
   FindOrdersPaginated,
   FindOrdersPaginatedParams,
   OrderDetail,
@@ -9,10 +12,11 @@ import { OrderSchema } from '@/core/order/order/infra/database/typeorm/schemas/o
 import { EstablishmentPaymentMethodsSchema } from '@/core/order/payment-method/infra/database/typeorm/schemas/establishment-payment-methods.schema';
 import { StatusSchema } from '@/core/order/status/infra/database/typeorm/schemas/status.schema';
 import { CustomerSchema } from '@/core/customer/profile/infra/database/typeorm/schemas/customer.schema';
+import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
 import { PaginationOutputMapper } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 type RawOrderListRow = {
   id: string;
@@ -54,6 +58,25 @@ type RawOrderDetailRow = {
   observation: string | null;
   cancelationReason: string | null;
   canceledAt: Date | null;
+  createdAt: Date;
+};
+
+type RawCustomerOrderListRow = {
+  id: string;
+  orderNumber: number;
+  establishmentId: string;
+  establishmentName: string;
+  value: string;
+  deliveryValue: string;
+  finalValue: string;
+  statusName: string;
+  statusColor: string;
+  paymentMethodName: string;
+  deliveryPostalCode: string;
+  deliveryStreet: string;
+  deliveryStreetNumber: string | null;
+  deliveryComplement: string | null;
+  deliveryNeighborhood: string | null;
   createdAt: Date;
 };
 
@@ -246,5 +269,108 @@ export class OrderTypeOrmQuery implements OrderQuery {
       canceledAt: row.canceledAt,
       createdAt: row.createdAt,
     };
+  }
+
+  async findOrdersByCustomerIdPaginated(
+    customerId: Id,
+    params: FindCustomerOrdersPaginatedParams,
+  ): Promise<FindCustomerOrdersPaginated> {
+    const queryBuilder = this.orderRepository
+      .createQueryBuilder('o')
+      .leftJoin(
+        EstablishmentSchema,
+        'establishment',
+        'establishment.id = o.establishmentId',
+      )
+      .leftJoin(StatusSchema, 'status', 'status.id = o.statusId')
+      .leftJoin(
+        EstablishmentPaymentMethodsSchema,
+        'paymentMethod',
+        'paymentMethod.id = o.establishmentPaymentMethodId',
+      )
+      .select('o.id', 'id')
+      .addSelect('o.orderNumber', 'orderNumber')
+      .addSelect('o.establishmentId', 'establishmentId')
+      .addSelect('establishment.name', 'establishmentName')
+      .addSelect('o.value', 'value')
+      .addSelect('o.deliveryValue', 'deliveryValue')
+      .addSelect('o.finalValue', 'finalValue')
+      .addSelect('o.createdAt', 'createdAt')
+      .addSelect('o.deliveryPostalCode', 'deliveryPostalCode')
+      .addSelect('o.deliveryStreet', 'deliveryStreet')
+      .addSelect('o.deliveryStreetNumber', 'deliveryStreetNumber')
+      .addSelect('o.deliveryComplement', 'deliveryComplement')
+      .addSelect('o.deliveryNeighborhood', 'deliveryNeighborhood')
+      .addSelect('status.name', 'statusName')
+      .addSelect('status.color', 'statusColor')
+      .addSelect('paymentMethod.name', 'paymentMethodName')
+      .where('o.customerId = :customerId', { customerId: customerId.value })
+      .andWhere('status.isFinal = :isFinal', { isFinal: params.isFinal });
+
+    queryBuilder.orderBy('o.createdAt', 'DESC');
+
+    const page = Math.max(params.page, 1);
+    const limit = Math.min(Math.max(params.limit, 1), 100);
+
+    const totalItems = await queryBuilder.getCount();
+
+    const rows = await queryBuilder
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getRawMany<RawCustomerOrderListRow>();
+
+    const orderIds = rows.map((row) => row.id);
+
+    const allItems = orderIds.length
+      ? await this.orderItemRepository.find({
+          where: { orderId: In(orderIds) },
+          order: { createdAt: 'ASC' },
+        })
+      : [];
+
+    const itemsByOrderId = new Map<string, OrderItemSchema[]>();
+    for (const item of allItems) {
+      const list = itemsByOrderId.get(item.orderId) ?? [];
+      list.push(item);
+      itemsByOrderId.set(item.orderId, list);
+    }
+
+    const items: CustomerOrderListItem[] = rows.map((row) => ({
+      id: row.id,
+      orderNumber: row.orderNumber,
+      establishmentId: row.establishmentId,
+      establishmentName: row.establishmentName,
+      createdAt: row.createdAt,
+      status: {
+        name: row.statusName,
+        color: row.statusColor,
+      },
+      items: (itemsByOrderId.get(row.id) ?? []).map((item) => ({
+        id: item.id,
+        productName: item.productName,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        totalValue: item.totalValue,
+      })),
+      deliveryAddress: {
+        postalCode: row.deliveryPostalCode,
+        street: row.deliveryStreet,
+        streetNumber: row.deliveryStreetNumber,
+        complement: row.deliveryComplement,
+        neighborhood: row.deliveryNeighborhood,
+      },
+      paymentMethodName: row.paymentMethodName,
+      value: Number.parseFloat(row.value),
+      deliveryValue: Number.parseFloat(row.deliveryValue),
+      finalValue: Number.parseFloat(row.finalValue),
+    }));
+
+    return PaginationOutputMapper.toOutput(items, {
+      totalItems,
+      currentPage: page,
+      itemCount: items.length,
+      itemsPerPage: limit,
+      totalPages: Math.ceil(totalItems / limit),
+    });
   }
 }

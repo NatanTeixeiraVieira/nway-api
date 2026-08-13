@@ -70,6 +70,36 @@ export type OrderDetail = {
   createdAt: Date;
 };
 
+export type CustomerOrderListItem = {
+  id: string;
+  orderNumber: number;
+  establishmentId: string;
+  establishmentName: string;
+  createdAt: Date;
+  status: {
+    name: string;
+    color: string;
+  };
+  items: OrderDetailItem[];
+  deliveryAddress: {
+    postalCode: string;
+    street: string;
+    streetNumber: string | null;
+    complement: string | null;
+    neighborhood: string | null;
+  };
+  paymentMethodName: string;
+  value: number;
+  deliveryValue: number;
+  finalValue: number;
+};
+
+export type FindCustomerOrdersPaginated = Pagination<CustomerOrderListItem>;
+
+export type FindCustomerOrdersPaginatedParams = PaginationParams & {
+  isFinal: boolean;
+};
+
 export interface OrderQuery {
   findOrdersByEstablishmentIdPaginated(
     establishmentId: Id,
@@ -80,4 +110,9 @@ export interface OrderQuery {
     id: Id,
     establishmentId: Id,
   ): Promise<OrderDetail | null>;
+
+  findOrdersByCustomerIdPaginated(
+    customerId: Id,
+    params: FindCustomerOrdersPaginatedParams,
+  ): Promise<FindCustomerOrdersPaginated>;
 }
