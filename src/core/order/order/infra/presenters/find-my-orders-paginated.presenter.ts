@@ -8,6 +8,9 @@ class CustomerOrderStatusPresenter {
 
   @ApiProperty({ description: 'Status color in hexadecimal' })
   color: string;
+
+  @ApiProperty({ description: 'Whether this status allows order cancellation' })
+  allowCancellation: boolean;
 }
 
 class CustomerOrderItemPresenter {
@@ -63,6 +66,9 @@ class CustomerOrderListItemPresenter {
   @ApiProperty({ type: CustomerOrderStatusPresenter })
   status: CustomerOrderStatusPresenter;
 
+  @ApiProperty({ description: 'Cancellation timestamp', nullable: true })
+  canceledAt: Date | null;
+
   @ApiProperty({ type: CustomerOrderItemPresenter, isArray: true })
   items: CustomerOrderItemPresenter[];
 
@@ -88,6 +94,7 @@ class CustomerOrderListItemPresenter {
     this.establishmentName = output.establishmentName;
     this.createdAt = output.createdAt;
     this.status = output.status;
+    this.canceledAt = output.canceledAt;
     this.items = output.items;
     this.deliveryAddress = output.deliveryAddress;
     this.paymentMethodName = output.paymentMethodName;

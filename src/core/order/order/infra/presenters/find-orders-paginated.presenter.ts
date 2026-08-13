@@ -39,6 +39,9 @@ class OrderListItemPresenter {
   @ApiProperty({ description: 'Payment method name' })
   paymentMethodName: string;
 
+  @ApiProperty({ description: 'Cancellation timestamp', nullable: true })
+  canceledAt: Date | null;
+
   @ApiProperty({ description: 'Order creation date' })
   createdAt: Date;
 
@@ -55,6 +58,7 @@ class OrderListItemPresenter {
     this.statusName = output.statusName;
     this.statusColor = output.statusColor;
     this.paymentMethodName = output.paymentMethodName;
+    this.canceledAt = output.canceledAt;
     this.createdAt = output.createdAt;
   }
 }

@@ -34,14 +34,23 @@ export class EstablishmentOrderController {
   async findOrdersPaginated(
     @Query() query: FindOrdersQueryDto,
   ): Promise<FindOrdersPaginatedPresenter> {
-    const { page, limit, orderBy, orderDirection, search, statusId, isFinal } =
-      query;
+    const {
+      page,
+      limit,
+      orderBy,
+      orderDirection,
+      search,
+      statusId,
+      isFinal,
+      canceled,
+    } = query;
 
     const output = await this.findOrdersPaginatedUseCase.execute({
       pagination: { page, limit, orderBy, orderDirection },
       search,
       statusId,
       isFinal,
+      canceled,
     });
 
     return new FindOrdersPaginatedPresenter(output);

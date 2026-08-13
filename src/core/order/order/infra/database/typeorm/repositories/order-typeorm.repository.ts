@@ -30,6 +30,16 @@ export class OrderTypeOrmRepository implements OrderRepository {
     return OrderTypeOrmRepositoryMapper.toEntity(schema);
   }
 
+  async findByIdAndCustomerId(id: Id, customerId: Id): Promise<Order | null> {
+    const schema = await this.orderRepository.findOne({
+      where: { id: id.value, customerId: customerId.value },
+    });
+
+    if (!schema) return null;
+
+    return OrderTypeOrmRepositoryMapper.toEntity(schema);
+  }
+
   async update(aggregate: Order): Promise<void> {
     const schema = OrderTypeOrmRepositoryMapper.toSchema(aggregate);
 

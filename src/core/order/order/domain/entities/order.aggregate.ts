@@ -91,6 +91,12 @@ export class Order extends AggregateRoot<OrderProps, OrderAudit> {
     this.validate();
   }
 
+  cancel(reason: string): void {
+    this.props.cancelationReason = reason;
+    this.props.canceledAt = new Date();
+    this.validate();
+  }
+
   protected validate(fields?: string[]): void {
     const validator = OrderValidatorFactory.create();
     validator.validate(this.notification, this, fields);

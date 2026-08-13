@@ -23,6 +23,16 @@ export type OrderFinishedEvent = {
   finishedAt: Date;
 };
 
+export type OrderCanceledEvent = {
+  id: string;
+  orderNumber: number;
+  canceledAt: Date;
+  cancelationReason: string;
+  statusId: string;
+  statusName: string;
+  statusColor: string;
+};
+
 export interface OrderEventsService {
   emitOrderCreated(establishmentId: string, payload: OrderCreatedEvent): void;
   emitOrderStatusChanged(
@@ -30,4 +40,5 @@ export interface OrderEventsService {
     payload: OrderStatusChangedEvent,
   ): void;
   emitOrderFinished(establishmentId: string, payload: OrderFinishedEvent): void;
+  emitOrderCanceled(establishmentId: string, payload: OrderCanceledEvent): void;
 }

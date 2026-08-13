@@ -3,6 +3,7 @@ import { CollaboratorRepository } from '@/core/establishment/collaborator/domain
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import {
+  OrderCanceledEvent,
   OrderCreatedEvent,
   OrderEventsService,
   OrderFinishedEvent,
@@ -139,6 +140,22 @@ export class OrdersGateway
     this.server
       .to(this.roomFor(establishmentId))
       .emit('order.finished', payload);
+  }
+
+  emitOrderCanceled(
+    establishmentId: string,
+    payload: OrderCanceledEvent,
+  ): void {
+    if (!this.server) {
+      this.logger.warn(
+        'WebSocket server not initialized yet, skipping order.canceled emission',
+      );
+      return;
+    }
+
+    this.server
+      .to(this.roomFor(establishmentId))
+      .emit('order.canceled', payload);
   }
 
   private roomFor(establishmentId: string): string {

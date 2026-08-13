@@ -7,6 +7,7 @@ import {
   OrderDetail,
   OrderQuery,
 } from '@/core/order/order/application/queries/order.query';
+import { OrderListingFilters } from '@/core/order/order/infra/database/typeorm/queries/order-listing-filters';
 import { OrderItemSchema } from '@/core/order/order/infra/database/typeorm/schemas/order-item.schema';
 import { OrderSchema } from '@/core/order/order/infra/database/typeorm/schemas/order.schema';
 import { EstablishmentPaymentMethodsSchema } from '@/core/order/payment-method/infra/database/typeorm/schemas/establishment-payment-methods.schema';
@@ -31,6 +32,7 @@ type RawOrderListRow = {
   statusName: string;
   statusColor: string;
   paymentMethodName: string;
+  canceledAt: Date | null;
   createdAt: Date;
 };
 
@@ -71,12 +73,14 @@ type RawCustomerOrderListRow = {
   finalValue: string;
   statusName: string;
   statusColor: string;
+  statusAllowCancellation: boolean;
   paymentMethodName: string;
   deliveryPostalCode: string;
   deliveryStreet: string;
   deliveryStreetNumber: string | null;
   deliveryComplement: string | null;
   deliveryNeighborhood: string | null;
+  canceledAt: Date | null;
   createdAt: Date;
 };
 
@@ -117,6 +121,7 @@ export class OrderTypeOrmQuery implements OrderQuery {
         '(SELECT COUNT(*)::int FROM order_items oi WHERE oi.order_id = o.id)',
         'itemsCount',
       )
+      .addSelect('o.canceledAt', 'canceledAt')
       .where('o.establishmentId = :establishmentId', {
         establishmentId: establishmentId.value,
       });
@@ -136,9 +141,9 @@ export class OrderTypeOrmQuery implements OrderQuery {
     }
 
     if (params.isFinal !== undefined) {
-      queryBuilder.andWhere('status.isFinal = :isFinal', {
-        isFinal: params.isFinal,
-      });
+      queryBuilder.andWhere(
+        OrderListingFilters.isFinalCondition(params.isFinal, params.canceled),
+      );
     }
 
     queryBuilder.orderBy('o.createdAt', 'DESC');
@@ -166,6 +171,7 @@ export class OrderTypeOrmQuery implements OrderQuery {
       statusName: row.statusName,
       statusColor: row.statusColor,
       paymentMethodName: row.paymentMethodName,
+      canceledAt: row.canceledAt,
       createdAt: row.createdAt,
     }));
 
@@ -303,9 +309,11 @@ export class OrderTypeOrmQuery implements OrderQuery {
       .addSelect('o.deliveryNeighborhood', 'deliveryNeighborhood')
       .addSelect('status.name', 'statusName')
       .addSelect('status.color', 'statusColor')
+      .addSelect('status.allowCancellation', 'statusAllowCancellation')
       .addSelect('paymentMethod.name', 'paymentMethodName')
+      .addSelect('o.canceledAt', 'canceledAt')
       .where('o.customerId = :customerId', { customerId: customerId.value })
-      .andWhere('status.isFinal = :isFinal', { isFinal: params.isFinal });
+      .andWhere(OrderListingFilters.isFinalCondition(params.isFinal));
 
     queryBuilder.orderBy('o.createdAt', 'DESC');
 
@@ -344,7 +352,9 @@ export class OrderTypeOrmQuery implements OrderQuery {
       status: {
         name: row.statusName,
         color: row.statusColor,
+        allowCancellation: row.statusAllowCancellation,
       },
+      canceledAt: row.canceledAt,
       items: (itemsByOrderId.get(row.id) ?? []).map((item) => ({
         id: item.id,
         productName: item.productName,

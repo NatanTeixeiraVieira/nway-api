@@ -40,4 +40,15 @@ export class FindOrdersQueryDto extends PaginationQueryDto {
   )
   @IsBoolean()
   readonly isFinal?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'When isFinal=true, further narrows the result to canceled orders (true), delivered orders (false), or both (omitted)',
+  })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  readonly canceled?: boolean;
 }

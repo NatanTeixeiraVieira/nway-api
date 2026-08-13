@@ -17,6 +17,7 @@ export type OrderListItem = {
   statusName: string;
   statusColor: string;
   paymentMethodName: string;
+  canceledAt: Date | null;
   createdAt: Date;
 };
 
@@ -26,6 +27,7 @@ export type FindOrdersPaginatedParams = PaginationParams & {
   search?: string;
   statusId?: string;
   isFinal?: boolean;
+  canceled?: boolean;
 };
 
 export type OrderDetailItem = {
@@ -79,7 +81,9 @@ export type CustomerOrderListItem = {
   status: {
     name: string;
     color: string;
+    allowCancellation: boolean;
   };
+  canceledAt: Date | null;
   items: OrderDetailItem[];
   deliveryAddress: {
     postalCode: string;
