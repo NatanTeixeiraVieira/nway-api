@@ -12,4 +12,6 @@ export interface StatusRepository extends EstablishmentScopedRepository<Status> 
   findSystemStatusByEstablishmentId(
     establishmentId: Id,
   ): Promise<Status | null>;
+
+  findFinalStatusByEstablishmentId(establishmentId: Id): Promise<Status | null>;
 }

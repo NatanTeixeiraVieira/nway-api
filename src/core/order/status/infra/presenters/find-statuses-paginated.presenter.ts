@@ -24,6 +24,12 @@ class StatusesPresenter {
   })
   isSystem: boolean;
 
+  @ApiProperty({
+    description:
+      'Whether this status represents the delivered/final state and cannot be deleted or renamed',
+  })
+  isFinal: boolean;
+
   constructor(output: FindStatusesPaginated['items'][number]) {
     this.id = output.id;
     this.name = output.name;
@@ -31,6 +37,7 @@ class StatusesPresenter {
     this.color = output.color;
     this.allowCancellation = output.allowCancellation;
     this.isSystem = output.isSystem;
+    this.isFinal = output.isFinal;
   }
 }
 

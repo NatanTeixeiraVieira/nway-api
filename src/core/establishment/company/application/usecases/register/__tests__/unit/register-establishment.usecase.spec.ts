@@ -204,11 +204,21 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       password: input.password,
     });
 
-    expect(statusRepository.create).toHaveBeenCalledTimes(1);
-    const createdStatus = statusRepository.create.mock.calls[0][0] as Status;
-    expect(createdStatus.isSystem).toBe(true);
-    expect(createdStatus.name).toBe('Pedido Confirmado');
-    expect(createdStatus.establishmentId).toEqual(establishment.id);
+    expect(statusRepository.create).toHaveBeenCalledTimes(2);
+
+    const createdSystemStatus = statusRepository.create.mock
+      .calls[0][0] as Status;
+    expect(createdSystemStatus.isSystem).toBe(true);
+    expect(createdSystemStatus.isFinal).toBe(false);
+    expect(createdSystemStatus.name).toBe('Pedido Confirmado');
+    expect(createdSystemStatus.establishmentId).toEqual(establishment.id);
+
+    const createdFinalStatus = statusRepository.create.mock
+      .calls[1][0] as Status;
+    expect(createdFinalStatus.isFinal).toBe(true);
+    expect(createdFinalStatus.isSystem).toBe(false);
+    expect(createdFinalStatus.name).toBe('Entregue');
+    expect(createdFinalStatus.establishmentId).toEqual(establishment.id);
 
     expect(result).toEqual(establishment.toJSON());
   });

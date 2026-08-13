@@ -5,6 +5,7 @@ import { EstablishmentRepository } from '@/core/establishment/company/domain/rep
 import {
   OrderCreatedEvent,
   OrderEventsService,
+  OrderFinishedEvent,
   OrderStatusChangedEvent,
 } from '@/core/order/order/application/services/order-events.service';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
@@ -122,6 +123,22 @@ export class OrdersGateway
     this.server
       .to(this.roomFor(establishmentId))
       .emit('order.status-changed', payload);
+  }
+
+  emitOrderFinished(
+    establishmentId: string,
+    payload: OrderFinishedEvent,
+  ): void {
+    if (!this.server) {
+      this.logger.warn(
+        'WebSocket server not initialized yet, skipping order.finished emission',
+      );
+      return;
+    }
+
+    this.server
+      .to(this.roomFor(establishmentId))
+      .emit('order.finished', payload);
   }
 
   private roomFor(establishmentId: string): string {

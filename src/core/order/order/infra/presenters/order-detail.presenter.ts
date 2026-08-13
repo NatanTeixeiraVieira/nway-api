@@ -61,6 +61,11 @@ class OrderStatusPresenter {
 
   @ApiProperty({ description: 'Status color in hexadecimal' })
   color: string;
+
+  @ApiProperty({
+    description: "Whether this is the establishment's final (delivered) status",
+  })
+  isFinal: boolean;
 }
 
 export class OrderDetailPresenter {

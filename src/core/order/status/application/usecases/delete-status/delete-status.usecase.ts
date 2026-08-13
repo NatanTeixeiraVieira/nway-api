@@ -50,6 +50,12 @@ export class DeleteStatusUseCase implements UseCase<Input, void> {
       );
     }
 
+    if (status.isFinal) {
+      throw new ConflictError(
+        StatusErrorCodeApp.FINAL_STATUS_CANNOT_BE_DELETED,
+      );
+    }
+
     status.delete({ deletedBy: Id.ensure(loggedUser.id) });
 
     if (status.hasErrors()) {

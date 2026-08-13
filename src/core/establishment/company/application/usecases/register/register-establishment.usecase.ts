@@ -83,7 +83,7 @@ export class RegisterEstablishmentUseCase implements UseCase<
         createdBy: collaboratorId,
         name: 'Pedido Confirmado',
         description: 'Seu pedido foi confirmado',
-        color: '#22C55E',
+        color: '#0EA5E9',
         allowCancellation: true,
       });
 
@@ -92,6 +92,21 @@ export class RegisterEstablishmentUseCase implements UseCase<
       }
 
       await this.statusRepository.create(systemStatus);
+
+      const finalStatus = Status.createFinalStatus({
+        establishmentId: establishment.id,
+        createdBy: collaboratorId,
+        name: 'Entregue',
+        description: 'Seu pedido foi entregue',
+        color: '#22c55e',
+        allowCancellation: false,
+      });
+
+      if (finalStatus.hasErrors()) {
+        throw new EntityValidationError(finalStatus.notification.toJSON());
+      }
+
+      await this.statusRepository.create(finalStatus);
     });
 
     return this.establishmentOutputMapper.toOutput(establishment);

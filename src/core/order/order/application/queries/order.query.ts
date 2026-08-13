@@ -25,6 +25,7 @@ export type FindOrdersPaginated = Pagination<OrderListItem>;
 export type FindOrdersPaginatedParams = PaginationParams & {
   search?: string;
   statusId?: string;
+  isFinal?: boolean;
 };
 
 export type OrderDetailItem = {
@@ -57,6 +58,7 @@ export type OrderDetail = {
     id: string;
     name: string;
     color: string;
+    isFinal: boolean;
   };
   paymentMethodName: string;
   value: number;

@@ -174,6 +174,12 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
     name: 'Atualizar status do pedido',
     description: 'Permite alterar o status de um pedido do estabelecimento',
   },
+  ORDER_FINALIZE: {
+    code: extractPermission(Permissions.ORDER_FINALIZE),
+    name: 'Finalizar pedido',
+    description:
+      'Permite finalizar (marcar como entregue) um pedido do estabelecimento',
+  },
   STATUS_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.STATUS_FIND_ALL_PAGINATED),
     name: 'Listar status (paginado)',

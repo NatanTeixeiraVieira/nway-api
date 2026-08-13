@@ -10,6 +10,7 @@ import { OrderProviders } from '@/core/order/order/application/constants/provide
 import { OrderQuery } from '@/core/order/order/application/queries/order.query';
 import { ChangeOrderStatusUseCase } from '@/core/order/order/application/usecases/change-order-status/change-order-status.usecase';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
+import { FinalizeOrderUseCase } from '@/core/order/order/application/usecases/finalize-order/finalize-order.usecase';
 import { FindOrderByIdUseCase } from '@/core/order/order/application/usecases/find-order-by-id/find-order-by-id.usecase';
 import { FindOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-orders-paginated/find-orders-paginated.usecase';
 import { EstablishmentOrderController } from '@/core/order/order/infra/controllers/establishment-order.controller';
@@ -89,6 +90,31 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         orderEventsService: OrderEventsService,
       ) => {
         return new ChangeOrderStatusUseCase(
+          uow,
+          orderRepository,
+          statusRepository,
+          loggedUserService,
+          orderEventsService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        OrderProviders.ORDER_REPOSITORY,
+        StatusProviders.STATUS_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        OrderProviders.ORDER_EVENTS_SERVICE,
+      ],
+    },
+    {
+      provide: FinalizeOrderUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        orderRepository: OrderTypeOrmRepository,
+        statusRepository: StatusRepository,
+        loggedUserService: LoggedUserService,
+        orderEventsService: OrderEventsService,
+      ) => {
+        return new FinalizeOrderUseCase(
           uow,
           orderRepository,
           statusRepository,

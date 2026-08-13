@@ -13,6 +13,7 @@ export class StatusTypeOrmRepositoryMapper {
       color: Color.ensure(schema.color),
       allowCancellation: schema.allowCancellation,
       isSystem: schema.isSystem,
+      isFinal: schema.isFinal,
       establishmentId: Id.ensure(schema.establishmentId),
       audit: {
         createdAt: schema.createdAt,
@@ -37,6 +38,7 @@ export class StatusTypeOrmRepositoryMapper {
       color: aggregate.color.value,
       allowCancellation: aggregate.allowCancellation,
       isSystem: aggregate.isSystem,
+      isFinal: aggregate.isFinal,
       establishmentId: aggregate.establishmentId.value,
       createdAt: aggregate.audit!.createdAt,
       updatedAt: aggregate.audit!.updatedAt,

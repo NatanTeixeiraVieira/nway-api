@@ -37,6 +37,14 @@ export class StatusSchema extends Schema<StatusSchema> {
   })
   isSystem: boolean;
 
+  @Column({
+    name: 'is_final',
+    type: 'boolean',
+    nullable: false,
+    default: false,
+  })
+  isFinal: boolean;
+
   @Column({ name: 'establishment_id', type: 'uuid', nullable: false })
   establishmentId: string;
 

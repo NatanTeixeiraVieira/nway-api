@@ -1,7 +1,13 @@
 import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 
 export class FindOrdersQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({
@@ -23,4 +29,15 @@ export class FindOrdersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   readonly statusId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      "Filter by whether the order's current status is the establishment's final (delivered) status",
+  })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  readonly isFinal?: boolean;
 }

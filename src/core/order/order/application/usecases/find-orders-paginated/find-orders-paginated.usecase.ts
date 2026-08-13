@@ -15,6 +15,7 @@ type Input = {
   pagination: PaginationParams;
   search?: string;
   statusId?: string;
+  isFinal?: boolean;
 };
 
 type Output = FindOrdersPaginated;
@@ -25,7 +26,12 @@ export class FindOrdersPaginatedUseCase implements UseCase<Input, Output> {
     private readonly loggedUserService: LoggedUserService,
   ) {}
 
-  async execute({ pagination, search, statusId }: Input): Promise<Output> {
+  async execute({
+    pagination,
+    search,
+    statusId,
+    isFinal,
+  }: Input): Promise<Output> {
     const loggedUser = this.loggedUserService.getLoggedUser(
       Contexts.COLLABORATOR,
     );
@@ -36,7 +42,7 @@ export class FindOrdersPaginatedUseCase implements UseCase<Input, Output> {
 
     return await this.orderQuery.findOrdersByEstablishmentIdPaginated(
       loggedUser.establishmentId,
-      { ...pagination, search, statusId },
+      { ...pagination, search, statusId, isFinal },
     );
   }
 }

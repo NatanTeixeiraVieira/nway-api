@@ -1,4 +1,5 @@
 import { ChangeOrderStatusUseCase } from '@/core/order/order/application/usecases/change-order-status/change-order-status.usecase';
+import { FinalizeOrderUseCase } from '@/core/order/order/application/usecases/finalize-order/finalize-order.usecase';
 import { FindOrderByIdUseCase } from '@/core/order/order/application/usecases/find-order-by-id/find-order-by-id.usecase';
 import { FindOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-orders-paginated/find-orders-paginated.usecase';
 import { ChangeOrderStatusDto } from '@/core/order/order/infra/dtos/change-order-status.dto';
@@ -25,6 +26,7 @@ export class EstablishmentOrderController {
     private readonly findOrdersPaginatedUseCase: FindOrdersPaginatedUseCase,
     private readonly findOrderByIdUseCase: FindOrderByIdUseCase,
     private readonly changeOrderStatusUseCase: ChangeOrderStatusUseCase,
+    private readonly finalizeOrderUseCase: FinalizeOrderUseCase,
   ) {}
 
   @Permission(Permissions.ORDER_FIND_ALL_PAGINATED)
@@ -32,12 +34,14 @@ export class EstablishmentOrderController {
   async findOrdersPaginated(
     @Query() query: FindOrdersQueryDto,
   ): Promise<FindOrdersPaginatedPresenter> {
-    const { page, limit, orderBy, orderDirection, search, statusId } = query;
+    const { page, limit, orderBy, orderDirection, search, statusId, isFinal } =
+      query;
 
     const output = await this.findOrdersPaginatedUseCase.execute({
       pagination: { page, limit, orderBy, orderDirection },
       search,
       statusId,
+      isFinal,
     });
 
     return new FindOrdersPaginatedPresenter(output);
@@ -64,5 +68,12 @@ export class EstablishmentOrderController {
       orderId: id,
       statusId: dto.statusId,
     });
+  }
+
+  @Permission(Permissions.ORDER_FINALIZE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Put('/:id/finish')
+  async finalizeOrder(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.finalizeOrderUseCase.execute({ orderId: id });
   }
 }

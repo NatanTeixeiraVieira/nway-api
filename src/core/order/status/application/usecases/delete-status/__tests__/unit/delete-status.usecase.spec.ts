@@ -82,6 +82,27 @@ describe('DeleteStatusUseCase unit tests', () => {
     expect(statusRepository.delete).not.toHaveBeenCalled();
   });
 
+  it('should reject deleting the final (delivered) status', async () => {
+    const collaborator = makeCollaborator();
+    loggedUserService.getLoggedUser.mockReturnValue(collaborator);
+
+    const finalStatus = Status.createFinalStatus({
+      establishmentId: collaborator.establishmentId,
+      createdBy: Id.ensure(),
+      name: 'Entregue',
+      description: 'Seu pedido foi entregue',
+      color: '#0EA5E9',
+      allowCancellation: false,
+    });
+    statusRepository.findById.mockResolvedValueOnce(finalStatus);
+
+    await expect(sut.execute({ id: finalStatus.id.value })).rejects.toThrow(
+      new ConflictError(StatusErrorCodeApp.FINAL_STATUS_CANNOT_BE_DELETED),
+    );
+
+    expect(statusRepository.delete).not.toHaveBeenCalled();
+  });
+
   it('should delete a non-system status', async () => {
     const collaborator = makeCollaborator();
     loggedUserService.getLoggedUser.mockReturnValue(collaborator);

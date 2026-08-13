@@ -9,6 +9,7 @@ import {
   CollaboratorContext,
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -42,6 +43,16 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
       createdBy: Id.ensure(),
     });
 
+  const makeFinalStatus = (): Status =>
+    Status.createFinalStatus({
+      establishmentId,
+      name: 'Entregue',
+      description: 'Seu pedido foi entregue',
+      color: '#0EA5E9',
+      allowCancellation: false,
+      createdBy: Id.ensure(),
+    });
+
   beforeEach(() => {
     jest.clearAllMocks();
 
@@ -64,6 +75,7 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
       delete: jest.fn(),
       existsByNameAndEstablishmentId: jest.fn(),
       findSystemStatusByEstablishmentId: jest.fn(),
+      findFinalStatusByEstablishmentId: jest.fn().mockResolvedValue(null),
     } as unknown as jest.Mocked<StatusRepository>;
 
     loggedUserService = {
@@ -91,6 +103,29 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
     await expect(
       sut.execute({ orderId: Id.ensure().value, statusId: Id.ensure().value }),
     ).rejects.toThrow(new NotFoundError(OrderErrorCodeApp.ORDER_NOT_FOUND));
+
+    expect(statusRepository.findById).not.toHaveBeenCalled();
+    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderEventsService.emitOrderStatusChanged).not.toHaveBeenCalled();
+  });
+
+  it('should reject changing the status of an order already on the final status', async () => {
+    const finalStatus = makeFinalStatus();
+    const order = OrderDataBuilder({
+      establishmentId,
+      orderNumber: 4,
+      statusId: finalStatus.id,
+    });
+    orderRepository.findById.mockResolvedValueOnce(order);
+    statusRepository.findFinalStatusByEstablishmentId.mockResolvedValueOnce(
+      finalStatus,
+    );
+
+    await expect(
+      sut.execute({ orderId: order.id.value, statusId: Id.ensure().value }),
+    ).rejects.toThrow(
+      new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_FINISHED),
+    );
 
     expect(statusRepository.findById).not.toHaveBeenCalled();
     expect(orderRepository.update).not.toHaveBeenCalled();

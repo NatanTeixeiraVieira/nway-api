@@ -7,6 +7,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
@@ -46,6 +47,14 @@ export class ChangeOrderStatusUseCase implements UseCase<Input, Output> {
 
     if (!order) {
       throw new NotFoundError(OrderErrorCodeApp.ORDER_NOT_FOUND);
+    }
+
+    const finalStatus = await this.statusRepository.findFinalStatusByEstablishmentId(
+      loggedUser.establishmentId,
+    );
+
+    if (finalStatus && order.statusId.equals(finalStatus.id)) {
+      throw new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_FINISHED);
     }
 
     const status = await this.statusRepository.findById(

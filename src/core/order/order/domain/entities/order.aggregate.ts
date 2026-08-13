@@ -13,6 +13,7 @@ export type OrderProps = {
   statusId: Id;
   cancelationReason: string | null;
   canceledAt: Date | null;
+  finishedAt: Date | null;
   value: number;
   deliveryValue: number;
   finalValue: number;
@@ -56,6 +57,7 @@ export class Order extends AggregateRoot<OrderProps, OrderAudit> {
       statusId: props.statusId,
       cancelationReason: null,
       canceledAt: null,
+      finishedAt: null,
       value: props.value,
       deliveryValue: props.deliveryValue,
       finalValue,
@@ -80,6 +82,12 @@ export class Order extends AggregateRoot<OrderProps, OrderAudit> {
 
   changeStatus(statusId: Id): void {
     this.props.statusId = statusId;
+    this.validate();
+  }
+
+  finish(statusId: Id): void {
+    this.props.statusId = statusId;
+    this.props.finishedAt = new Date();
     this.validate();
   }
 

@@ -37,6 +37,9 @@ export class OrderSchema extends Schema<OrderSchema> {
   @Column({ name: 'canceled_at', type: 'timestamptz', nullable: true })
   canceledAt: Date | null;
 
+  @Column({ name: 'finished_at', type: 'timestamptz', nullable: true })
+  finishedAt: Date | null;
+
   @Column({
     name: 'value',
     type: 'numeric',

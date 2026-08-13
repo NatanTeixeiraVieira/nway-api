@@ -46,6 +46,7 @@ type RawOrderDetailRow = {
   statusId: string;
   statusName: string;
   statusColor: string;
+  statusIsFinal: boolean;
   paymentMethodName: string;
   value: string;
   deliveryValue: string;
@@ -108,6 +109,12 @@ export class OrderTypeOrmQuery implements OrderQuery {
     if (params.statusId) {
       queryBuilder.andWhere('o.statusId = :statusId', {
         statusId: params.statusId,
+      });
+    }
+
+    if (params.isFinal !== undefined) {
+      queryBuilder.andWhere('status.isFinal = :isFinal', {
+        isFinal: params.isFinal,
       });
     }
 
@@ -178,6 +185,7 @@ export class OrderTypeOrmQuery implements OrderQuery {
       .addSelect('o.statusId', 'statusId')
       .addSelect('status.name', 'statusName')
       .addSelect('status.color', 'statusColor')
+      .addSelect('status.isFinal', 'statusIsFinal')
       .addSelect('paymentMethod.name', 'paymentMethodName')
       .addSelect('o.value', 'value')
       .addSelect('o.deliveryValue', 'deliveryValue')
@@ -227,6 +235,7 @@ export class OrderTypeOrmQuery implements OrderQuery {
         id: row.statusId,
         name: row.statusName,
         color: row.statusColor,
+        isFinal: row.statusIsFinal,
       },
       paymentMethodName: row.paymentMethodName,
       value: Number.parseFloat(row.value),
