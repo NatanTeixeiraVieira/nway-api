@@ -4,6 +4,7 @@ import {
   SearchPublishedProductsOptions,
 } from '@/core/product-catalog/product/application/queries/product.query';
 import { computeActivePromotion } from '@/core/product-catalog/product/application/services/compute-active-promotion';
+import { ProductReviewQuery } from '@/core/product-catalog/product-review/application/queries/product-review.query';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -23,6 +24,9 @@ export type SearchPublishedProductsOutputItem = {
   finalPrice: number;
   discountPercent: number | null;
   mainImageUrl: string | null;
+  canBeReviewed: boolean;
+  averageRating: number | null;
+  reviewCount: number;
   categories: SearchPublishedProductsItem['categories'];
 };
 
@@ -44,6 +48,7 @@ export class SearchPublishedProductsUseCase implements UseCase<
   constructor(
     private readonly productQuery: ProductQuery,
     private readonly storageService: StorageService,
+    private readonly productReviewQuery: ProductReviewQuery,
   ) {}
 
   async execute({
@@ -57,10 +62,18 @@ export class SearchPublishedProductsUseCase implements UseCase<
       pagination,
     );
 
+    const reviewableIds = products.items
+      .filter((item) => item.canBeReviewed)
+      .map((item) => Id.ensure(item.id));
+
+    const ratingSummaries =
+      await this.productReviewQuery.findRatingSummaries(reviewableIds);
+
     return {
       ...products,
       items: products.items.map((item) => {
         const activePromotion = computeActivePromotion(item);
+        const ratingSummary = ratingSummaries.get(item.id);
 
         return {
           id: item.id,
@@ -72,6 +85,13 @@ export class SearchPublishedProductsUseCase implements UseCase<
           mainImageUrl: item.mainImagePath
             ? this.storageService.getUrl(item.mainImagePath)
             : null,
+          canBeReviewed: item.canBeReviewed,
+          averageRating: item.canBeReviewed
+            ? (ratingSummary?.averageRating ?? 0)
+            : null,
+          reviewCount: item.canBeReviewed
+            ? (ratingSummary?.reviewCount ?? 0)
+            : 0,
           categories: item.categories,
         };
       }),

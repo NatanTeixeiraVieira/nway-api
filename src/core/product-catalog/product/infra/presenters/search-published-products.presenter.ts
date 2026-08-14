@@ -40,6 +40,20 @@ class PublishedProductPresenter {
   })
   mainImageUrl: string | null;
 
+  @ApiProperty({
+    description: 'Whether this product can be reviewed by customers',
+  })
+  canBeReviewed: boolean;
+
+  @ApiProperty({
+    description:
+      'Average rating (1-5), null when the product cannot be reviewed',
+  })
+  averageRating: number | null;
+
+  @ApiProperty({ description: 'Total number of reviews' })
+  reviewCount: number;
+
   @ApiProperty({ description: 'Categories infos' })
   categories: PublishedProductCategoryPresenter[];
 
@@ -51,6 +65,9 @@ class PublishedProductPresenter {
     this.finalPrice = output.finalPrice;
     this.discountPercent = output.discountPercent;
     this.mainImageUrl = output.mainImageUrl;
+    this.canBeReviewed = output.canBeReviewed;
+    this.averageRating = output.averageRating;
+    this.reviewCount = output.reviewCount;
     this.categories = output.categories;
   }
 }

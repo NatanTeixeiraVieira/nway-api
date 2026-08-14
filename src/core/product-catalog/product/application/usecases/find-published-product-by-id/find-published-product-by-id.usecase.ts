@@ -2,6 +2,7 @@ import { ProductErrorCodeApp } from '@/core/product-catalog/product/application/
 import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
 import { computeActivePromotion } from '@/core/product-catalog/product/application/services/compute-active-promotion';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
+import { ProductReviewQuery } from '@/core/product-catalog/product-review/application/queries/product-review.query';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -31,6 +32,9 @@ export type FindPublishedProductByIdOutputRelatedProduct = {
   finalPrice: number;
   discountPercent: number | null;
   mainImageUrl: string | null;
+  canBeReviewed: boolean;
+  averageRating: number | null;
+  reviewCount: number;
   categories: FindPublishedProductByIdOutputCategory[];
 };
 
@@ -44,6 +48,9 @@ export type FindPublishedProductByIdOutput = {
   images: FindPublishedProductByIdOutputImage[];
   categories: FindPublishedProductByIdOutputCategory[];
   relatedProducts: FindPublishedProductByIdOutputRelatedProduct[];
+  canBeReviewed: boolean;
+  averageRating: number | null;
+  reviewCount: number;
 };
 
 const RELATED_PRODUCTS_LIMIT = 12;
@@ -56,6 +63,7 @@ export class FindPublishedProductByIdUseCase implements UseCase<
     private readonly productQuery: ProductQuery,
     private readonly establishmentQuery: EstablishmentQuery,
     private readonly storageService: StorageService,
+    private readonly productReviewQuery: ProductReviewQuery,
   ) {}
 
   async execute({
@@ -90,6 +98,18 @@ export class FindPublishedProductByIdUseCase implements UseCase<
           )
         : [];
 
+    const reviewableIds = [
+      ...(product.canBeReviewed ? [Id.ensure(productId)] : []),
+      ...relatedProducts
+        .filter((item) => item.canBeReviewed)
+        .map((item) => Id.ensure(item.id)),
+    ];
+
+    const ratingSummaries =
+      await this.productReviewQuery.findRatingSummaries(reviewableIds);
+
+    const mainRatingSummary = ratingSummaries.get(productId);
+
     return {
       id: product.id,
       name: product.name,
@@ -103,8 +123,16 @@ export class FindPublishedProductByIdUseCase implements UseCase<
         imageUrl: this.storageService.getUrl(image.imagePath),
       })),
       categories: product.categories,
+      canBeReviewed: product.canBeReviewed,
+      averageRating: product.canBeReviewed
+        ? (mainRatingSummary?.averageRating ?? 0)
+        : null,
+      reviewCount: product.canBeReviewed
+        ? (mainRatingSummary?.reviewCount ?? 0)
+        : 0,
       relatedProducts: relatedProducts.map((item) => {
         const itemActivePromotion = computeActivePromotion(item);
+        const itemRatingSummary = ratingSummaries.get(item.id);
 
         return {
           id: item.id,
@@ -116,6 +144,13 @@ export class FindPublishedProductByIdUseCase implements UseCase<
           mainImageUrl: item.mainImagePath
             ? this.storageService.getUrl(item.mainImagePath)
             : null,
+          canBeReviewed: item.canBeReviewed,
+          averageRating: item.canBeReviewed
+            ? (itemRatingSummary?.averageRating ?? 0)
+            : null,
+          reviewCount: item.canBeReviewed
+            ? (itemRatingSummary?.reviewCount ?? 0)
+            : 0,
           categories: item.categories,
         };
       }),

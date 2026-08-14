@@ -50,6 +50,20 @@ class RelatedProductPresenter {
   })
   mainImageUrl: string | null;
 
+  @ApiProperty({
+    description: 'Whether this product can be reviewed by customers',
+  })
+  canBeReviewed: boolean;
+
+  @ApiProperty({
+    description:
+      'Average rating (1-5), null when the product cannot be reviewed',
+  })
+  averageRating: number | null;
+
+  @ApiProperty({ description: 'Total number of reviews' })
+  reviewCount: number;
+
   @ApiProperty({ description: 'Categories infos' })
   categories: PublishedProductCategoryPresenter[];
 }
@@ -86,6 +100,20 @@ export class FindPublishedProductByIdPresenter {
   categories: PublishedProductCategoryPresenter[];
 
   @ApiProperty({
+    description: 'Whether this product can be reviewed by customers',
+  })
+  canBeReviewed: boolean;
+
+  @ApiProperty({
+    description:
+      'Average rating (1-5), null when the product cannot be reviewed',
+  })
+  averageRating: number | null;
+
+  @ApiProperty({ description: 'Total number of reviews' })
+  reviewCount: number;
+
+  @ApiProperty({
     description:
       'Other active products from the same establishment sharing at least one category, excluding this product. Always empty when the establishment has related products display disabled or there are no matches',
   })
@@ -100,6 +128,9 @@ export class FindPublishedProductByIdPresenter {
     this.discountPercent = output.discountPercent;
     this.images = output.images;
     this.categories = output.categories;
+    this.canBeReviewed = output.canBeReviewed;
+    this.averageRating = output.averageRating;
+    this.reviewCount = output.reviewCount;
     this.relatedProducts = output.relatedProducts;
   }
 }

@@ -1,0 +1,7 @@
+export class ProductReviewErrorCodeApp {
+  static readonly PRODUCT_REVIEW_NOT_FOUND = 'PRODUCT_REVIEW_NOT_FOUND';
+  static readonly PRODUCT_REVIEW_ALREADY_EXISTS =
+    'PRODUCT_REVIEW_ALREADY_EXISTS';
+  static readonly PRODUCT_NOT_ELIGIBLE_FOR_REVIEW =
+    'PRODUCT_NOT_ELIGIBLE_FOR_REVIEW';
+}

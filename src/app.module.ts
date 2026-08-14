@@ -27,6 +27,7 @@ import { StatusModule } from './core/order/status/infra/status.module';
 import { PageModule } from './core/personalization/page/infra/page.module';
 import { CategoryModule } from './core/product-catalog/category/infra/category.module';
 import { ProductModule } from './core/product-catalog/product/infra/product.module';
+import { ProductReviewModule } from './core/product-catalog/product-review/infra/product-review.module';
 import { ReferenceModule } from './core/reference/infra/reference.module';
 import { AuthModule } from './shared/infra/auth/auth.module';
 import { LoggedUserModule } from './shared/infra/auth/services/logged-user/logged-user.module';
@@ -47,6 +48,7 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
     FunctionalityModule,
     StorageModule,
     ProductModule,
+    ProductReviewModule,
     LoggedUserModule,
     CategoryModule,
     CookiesModule,

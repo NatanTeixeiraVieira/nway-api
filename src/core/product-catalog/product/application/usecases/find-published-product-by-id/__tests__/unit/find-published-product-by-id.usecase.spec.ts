@@ -6,6 +6,7 @@ import {
 } from '@/core/product-catalog/product/application/queries/product.query';
 import { FindPublishedProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-published-product-by-id/find-published-product-by-id.usecase';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
+import { ProductReviewQuery } from '@/core/product-catalog/product-review/application/queries/product-review.query';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -15,6 +16,7 @@ describe('FindPublishedProductByIdUseCase unit tests', () => {
   let productQuery: jest.Mocked<ProductQuery>;
   let establishmentQuery: jest.Mocked<EstablishmentQuery>;
   let storageService: jest.Mocked<StorageService>;
+  let productReviewQuery: jest.Mocked<ProductReviewQuery>;
 
   const establishmentId = Id.ensure().value;
   const productId = Id.ensure().value;
@@ -52,6 +54,7 @@ describe('FindPublishedProductByIdUseCase unit tests', () => {
     promotionStartAt: null,
     promotionEndAt: null,
     mainImagePath: 'products/image.jpg',
+    canBeReviewed: true,
     categories: [{ id: Id.ensure().value, name: 'Categoria A' }],
     ...overrides,
   });
@@ -88,10 +91,17 @@ describe('FindPublishedProductByIdUseCase unit tests', () => {
       getUrl: jest.fn((path: string) => `https://cdn.test/${path}`),
     } as unknown as jest.Mocked<StorageService>;
 
+    productReviewQuery = {
+      findByProductPaginated: jest.fn(),
+      findRatingSummaries: jest.fn().mockResolvedValue(new Map()),
+      isEligibleToReview: jest.fn(),
+    } as unknown as jest.Mocked<ProductReviewQuery>;
+
     sut = new FindPublishedProductByIdUseCase(
       productQuery,
       establishmentQuery,
       storageService,
+      productReviewQuery,
     );
   });
 

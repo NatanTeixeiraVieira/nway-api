@@ -72,6 +72,7 @@ export type SearchPublishedProductsItem = {
   promotionStartAt: Date | null;
   promotionEndAt: Date | null;
   mainImagePath: string;
+  canBeReviewed: boolean;
   categories: {
     id: string;
     name: string;

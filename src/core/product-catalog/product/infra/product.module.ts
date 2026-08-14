@@ -5,6 +5,9 @@ import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/da
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
+import { ProductReviewProviders } from '@/core/product-catalog/product-review/application/constants/providers';
+import { ProductReviewQuery } from '@/core/product-catalog/product-review/application/queries/product-review.query';
+import { ProductReviewModule } from '@/core/product-catalog/product-review/infra/product-review.module';
 import { ProductProviders } from '@/core/product-catalog/product/application/constants/providers';
 import { ProductOutputMapper } from '@/core/product-catalog/product/application/outputs/product.output';
 import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
@@ -35,6 +38,7 @@ import { ProductController } from './controllers/product.controller';
     DatabaseModule,
     CategoryModule,
     EstablishmentModule,
+    ProductReviewModule,
     StorageModule,
     TypeOrmModule.forFeature([
       ProductSchema,
@@ -136,10 +140,19 @@ import { ProductController } from './controllers/product.controller';
       useFactory: (
         productQuery: ProductQuery,
         storageService: StorageService,
+        productReviewQuery: ProductReviewQuery,
       ) => {
-        return new SearchPublishedProductsUseCase(productQuery, storageService);
+        return new SearchPublishedProductsUseCase(
+          productQuery,
+          storageService,
+          productReviewQuery,
+        );
       },
-      inject: [ProductProviders.PRODUCT_QUERY, Providers.STORAGE_SERVICE],
+      inject: [
+        ProductProviders.PRODUCT_QUERY,
+        Providers.STORAGE_SERVICE,
+        ProductReviewProviders.PRODUCT_REVIEW_QUERY,
+      ],
     },
     {
       provide: FindPriceRangeUseCase,
@@ -173,17 +186,20 @@ import { ProductController } from './controllers/product.controller';
         productQuery: ProductQuery,
         establishmentQuery: EstablishmentQuery,
         storageService: StorageService,
+        productReviewQuery: ProductReviewQuery,
       ) => {
         return new FindPublishedProductByIdUseCase(
           productQuery,
           establishmentQuery,
           storageService,
+          productReviewQuery,
         );
       },
       inject: [
         ProductProviders.PRODUCT_QUERY,
         EstablishmentProviders.ESTABLISHMENT_QUERY,
         Providers.STORAGE_SERVICE,
+        ProductReviewProviders.PRODUCT_REVIEW_QUERY,
       ],
     },
   ],

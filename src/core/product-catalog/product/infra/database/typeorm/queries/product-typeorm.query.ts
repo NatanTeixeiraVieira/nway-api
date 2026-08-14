@@ -189,6 +189,7 @@ export class ProductTypeOrmQuery implements ProductQuery {
         'p.promotionActive',
         'p.promotionStartAt',
         'p.promotionEndAt',
+        'p.canBeReviewed',
         'c.id',
         'c.name',
       ])
@@ -305,6 +306,7 @@ export class ProductTypeOrmQuery implements ProductQuery {
         'p.promotionActive',
         'p.promotionStartAt',
         'p.promotionEndAt',
+        'p.canBeReviewed',
         'c.id',
         'c.name',
       ])
