@@ -233,6 +233,19 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
     };
   }
 
+  async findShowRelatedProductsById(
+    establishmentId: Id,
+  ): Promise<boolean | null> {
+    const establishment = await this.establishmentQuery.findOne({
+      select: { id: true, showRelatedProducts: true },
+      where: { id: establishmentId.value },
+    });
+
+    if (!establishment) return null;
+
+    return establishment.showRelatedProducts ?? false;
+  }
+
   async findFontById(fontId: Id): Promise<FindFontById | null> {
     const font = await this.fontQuery.findOne({
       select: ['id', 'name'],

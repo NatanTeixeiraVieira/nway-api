@@ -2,12 +2,14 @@ import { CreateProductUseCase } from '@/core/product-catalog/product/application
 import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
 import { FindPriceRangeUseCase } from '@/core/product-catalog/product/application/usecases/find-price-range/find-price-range.usecase';
 import { FindProductsPaginatedUseCase } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
+import { FindPublishedProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-published-product-by-id/find-published-product-by-id.usecase';
 import { SearchPublishedProductsUseCase } from '@/core/product-catalog/product/application/usecases/search-published-products/search-published-products.usecase';
 import { UpdateProductUseCase } from '@/core/product-catalog/product/application/usecases/update/update-product.usecase';
 import { ProductCreateDocResponse } from '@/core/product-catalog/product/infra/decorators/product-create-doc-response.decorator';
 import { ProductFindByIdDocResponse } from '@/core/product-catalog/product/infra/decorators/product-find-all-products-paginated-doc-response.decorator';
 import { ProductFindProductsPaginatedDocResponse } from '@/core/product-catalog/product/infra/decorators/product-product-by-id-doc-response.decorator';
 import { ProductUpdateDocResponse } from '@/core/product-catalog/product/infra/decorators/product-update-doc-response.decorator';
+import { FindPublishedProductByIdDocResponse } from '@/core/product-catalog/product/infra/decorators/find-published-product-by-id-doc-response.decorator';
 import { CreateProductMultipartDto } from '@/core/product-catalog/product/infra/dtos/create-product.dto';
 import { SearchProductsQueryDto } from '@/core/product-catalog/product/infra/dtos/search-products.dto';
 import { UpdateProductMultipartDto } from '@/core/product-catalog/product/infra/dtos/update-product.dto';
@@ -15,6 +17,7 @@ import { CreateProductPresenter } from '@/core/product-catalog/product/infra/pre
 import { FindPriceRangePresenter } from '@/core/product-catalog/product/infra/presenters/find-price-range.presenter';
 import { FindProductByIdPresenter } from '@/core/product-catalog/product/infra/presenters/find-product-by-id.presenter';
 import { FindProductsPaginatedPresenter } from '@/core/product-catalog/product/infra/presenters/find-products-paginated.presenter';
+import { FindPublishedProductByIdPresenter } from '@/core/product-catalog/product/infra/presenters/find-published-product-by-id.presenter';
 import { SearchPublishedProductsPresenter } from '@/core/product-catalog/product/infra/presenters/search-published-products.presenter';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
 import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';
@@ -41,6 +44,7 @@ export class ProductController {
     private readonly updateProductUseCase: UpdateProductUseCase,
     private readonly searchPublishedProductsUseCase: SearchPublishedProductsUseCase,
     private readonly findPriceRangeUseCase: FindPriceRangeUseCase,
+    private readonly findPublishedProductByIdUseCase: FindPublishedProductByIdUseCase,
   ) {}
 
   @Public()
@@ -70,6 +74,21 @@ export class ProductController {
     });
 
     return output ? new FindPriceRangePresenter(output) : null;
+  }
+
+  @FindPublishedProductByIdDocResponse()
+  @Public()
+  @Get('/establishment/:establishmentId/:productId')
+  async findPublishedProductById(
+    @Param('establishmentId', ParseUUIDPipe) establishmentId: string,
+    @Param('productId', ParseUUIDPipe) productId: string,
+  ): Promise<FindPublishedProductByIdPresenter> {
+    const output = await this.findPublishedProductByIdUseCase.execute({
+      establishmentId,
+      productId,
+    });
+
+    return new FindPublishedProductByIdPresenter(output);
   }
 
   @ProductFindProductsPaginatedDocResponse()

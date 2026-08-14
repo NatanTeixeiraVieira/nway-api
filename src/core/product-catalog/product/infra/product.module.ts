@@ -2,6 +2,9 @@ import { CategoryProviders } from '@/core/product-catalog/category/application/c
 import { VinculateProductInCategoryService } from '@/core/product-catalog/category/application/services/vinculate-product-in-category.service';
 import { CategoryModule } from '@/core/product-catalog/category/infra/category.module';
 import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
+import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
+import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
+import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
 import { ProductProviders } from '@/core/product-catalog/product/application/constants/providers';
 import { ProductOutputMapper } from '@/core/product-catalog/product/application/outputs/product.output';
 import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
@@ -9,6 +12,7 @@ import { CreateProductUseCase } from '@/core/product-catalog/product/application
 import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
 import { FindPriceRangeUseCase } from '@/core/product-catalog/product/application/usecases/find-price-range/find-price-range.usecase';
 import { FindProductsPaginatedUseCase } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
+import { FindPublishedProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-published-product-by-id/find-published-product-by-id.usecase';
 import { SearchPublishedProductsUseCase } from '@/core/product-catalog/product/application/usecases/search-published-products/search-published-products.usecase';
 import { UpdateProductUseCase } from '@/core/product-catalog/product/application/usecases/update/update-product.usecase';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
@@ -30,6 +34,7 @@ import { ProductController } from './controllers/product.controller';
   imports: [
     DatabaseModule,
     CategoryModule,
+    EstablishmentModule,
     StorageModule,
     TypeOrmModule.forFeature([
       ProductSchema,
@@ -159,6 +164,25 @@ import { ProductController } from './controllers/product.controller';
       inject: [
         ProductProviders.PRODUCT_QUERY,
         Providers.LOGGED_USER_SERVICE,
+        Providers.STORAGE_SERVICE,
+      ],
+    },
+    {
+      provide: FindPublishedProductByIdUseCase,
+      useFactory: (
+        productQuery: ProductQuery,
+        establishmentQuery: EstablishmentQuery,
+        storageService: StorageService,
+      ) => {
+        return new FindPublishedProductByIdUseCase(
+          productQuery,
+          establishmentQuery,
+          storageService,
+        );
+      },
+      inject: [
+        ProductProviders.PRODUCT_QUERY,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
         Providers.STORAGE_SERVICE,
       ],
     },

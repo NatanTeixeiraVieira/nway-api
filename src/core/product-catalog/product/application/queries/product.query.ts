@@ -83,6 +83,12 @@ export type FindPriceRange = {
   max: number;
 };
 
+export type FindRelatedProductsOptions = {
+  excludeProductId: string;
+  categoryIds: string[];
+  limit: number;
+};
+
 export interface ProductQuery {
   findProductsByEstablishmentPaginated(
     establishmentId: Id,
@@ -108,4 +114,9 @@ export interface ProductQuery {
   findPriceRangeByEstablishmentId(
     establishmentId: Id,
   ): Promise<FindPriceRange | null>;
+
+  findRelatedProducts(
+    establishmentId: Id,
+    options: FindRelatedProductsOptions,
+  ): Promise<SearchPublishedProductsItem[]>;
 }

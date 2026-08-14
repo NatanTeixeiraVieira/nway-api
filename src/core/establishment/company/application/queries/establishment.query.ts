@@ -98,6 +98,7 @@ export interface EstablishmentQuery {
   slugExists(slug: string): Promise<boolean>;
   findBySlug(slug: string): Promise<FindEstablishmentBySlug | null>;
   findLatLngById(establishmentId: Id): Promise<EstablishmentCoordinates | null>;
+  findShowRelatedProductsById(establishmentId: Id): Promise<boolean | null>;
   findFontById(fontId: Id): Promise<FindFontById | null>;
   findAllFonts(): Promise<[FindAllFonts[], number]>;
   findPersonalizationSettings(

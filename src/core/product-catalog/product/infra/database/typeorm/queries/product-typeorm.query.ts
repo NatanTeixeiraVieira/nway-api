@@ -4,6 +4,7 @@ import {
   FindProductById,
   FindProductImageByIds,
   FindProductsPaginated,
+  FindRelatedProductsOptions,
   ProductQuery,
   SearchPublishedProductsItem,
   SearchPublishedProductsOptions,
@@ -259,6 +260,83 @@ export class ProductTypeOrmQuery implements ProductQuery {
         }),
       ),
     } as Pagination<SearchPublishedProductsItem>;
+  }
+
+  async findRelatedProducts(
+    establishmentId: Id,
+    options: FindRelatedProductsOptions,
+  ): Promise<SearchPublishedProductsItem[]> {
+    if (!options.categoryIds.length) return [];
+
+    const relatedIdsRaw = await this.productRepository
+      .createQueryBuilder('p')
+      .distinct(true)
+      .select('p.id', 'id')
+      .addSelect('p.createdAt', 'createdAt')
+      .innerJoin('p.categoryProducts', 'cp')
+      .innerJoin('cp.category', 'c')
+      .where('p.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .andWhere('p.active = :active', { active: true })
+      .andWhere('p.id != :excludeId', {
+        excludeId: options.excludeProductId,
+      })
+      .andWhere('c.id IN (:...categoryIds)', {
+        categoryIds: options.categoryIds,
+      })
+      .orderBy('p.createdAt', 'DESC')
+      .limit(options.limit)
+      .getRawMany<{ id: string }>();
+
+    const relatedIds = relatedIdsRaw.map((row) => row.id);
+
+    if (!relatedIds.length) return [];
+
+    const items = await this.productRepository
+      .createQueryBuilder('p')
+      .select([
+        'p.id',
+        'p.name',
+        'p.description',
+        'p.price',
+        'p.promotionType',
+        'p.promotionValue',
+        'p.promotionActive',
+        'p.promotionStartAt',
+        'p.promotionEndAt',
+        'c.id',
+        'c.name',
+      ])
+      .leftJoinAndSelect('p.categoryProducts', 'cp')
+      .leftJoinAndSelect('cp.category', 'c')
+      .leftJoinAndMapOne(
+        'p.mainImage',
+        'p.images',
+        'img',
+        `img.position = (
+          SELECT MIN(img2.position)
+          FROM product_images img2
+          WHERE img2.product_id = p.id
+        )`,
+      )
+      .where('p.id IN (:...relatedIds)', { relatedIds })
+      .getMany();
+
+    const itemsById = new Map(items.map((item) => [item.id, item]));
+
+    return relatedIds
+      .map((id) => itemsById.get(id))
+      .filter((item): item is (typeof items)[number] => !!item)
+      .map(({ mainImage, categoryProducts, ...rest }) => ({
+        ...rest,
+        categories:
+          categoryProducts?.map(({ category }) => ({
+            id: category.id,
+            name: category.name,
+          })) ?? [],
+        mainImagePath: mainImage?.imagePath,
+      })) as SearchPublishedProductsItem[];
   }
 
   async findPriceRangeByEstablishmentId(
