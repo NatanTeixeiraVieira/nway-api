@@ -66,6 +66,12 @@ class RelatedProductPresenter {
 
   @ApiProperty({ description: 'Categories infos' })
   categories: PublishedProductCategoryPresenter[];
+
+  @ApiProperty({
+    description:
+      'Whether this product is favorited by the logged-in customer (always false for anonymous visitors)',
+  })
+  isFavorited: boolean;
 }
 
 export class FindPublishedProductByIdPresenter {
@@ -115,6 +121,12 @@ export class FindPublishedProductByIdPresenter {
 
   @ApiProperty({
     description:
+      'Whether this product is favorited by the logged-in customer (always false for anonymous visitors)',
+  })
+  isFavorited: boolean;
+
+  @ApiProperty({
+    description:
       'Other active products from the same establishment sharing at least one category, excluding this product. Always empty when the establishment has related products display disabled or there are no matches',
   })
   relatedProducts: RelatedProductPresenter[];
@@ -131,6 +143,7 @@ export class FindPublishedProductByIdPresenter {
     this.canBeReviewed = output.canBeReviewed;
     this.averageRating = output.averageRating;
     this.reviewCount = output.reviewCount;
+    this.isFavorited = output.isFavorited;
     this.relatedProducts = output.relatedProducts;
   }
 }

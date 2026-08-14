@@ -3,6 +3,11 @@ import { ProductQuery } from '@/core/product-catalog/product/application/queries
 import { computeActivePromotion } from '@/core/product-catalog/product/application/services/compute-active-promotion';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { ProductReviewQuery } from '@/core/product-catalog/product-review/application/queries/product-review.query';
+import { FavoriteQuery } from '@/core/customer/favorite/application/queries/favorite.query';
+import {
+  Contexts,
+  LoggedUserService,
+} from '@/shared/application/auth/services/logged-user.service';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -36,6 +41,7 @@ export type FindPublishedProductByIdOutputRelatedProduct = {
   averageRating: number | null;
   reviewCount: number;
   categories: FindPublishedProductByIdOutputCategory[];
+  isFavorited: boolean;
 };
 
 export type FindPublishedProductByIdOutput = {
@@ -51,6 +57,7 @@ export type FindPublishedProductByIdOutput = {
   canBeReviewed: boolean;
   averageRating: number | null;
   reviewCount: number;
+  isFavorited: boolean;
 };
 
 const RELATED_PRODUCTS_LIMIT = 12;
@@ -64,6 +71,8 @@ export class FindPublishedProductByIdUseCase implements UseCase<
     private readonly establishmentQuery: EstablishmentQuery,
     private readonly storageService: StorageService,
     private readonly productReviewQuery: ProductReviewQuery,
+    private readonly favoriteQuery: FavoriteQuery,
+    private readonly loggedUserService: LoggedUserService,
   ) {}
 
   async execute({
@@ -110,6 +119,29 @@ export class FindPublishedProductByIdUseCase implements UseCase<
 
     const mainRatingSummary = ratingSummaries.get(productId);
 
+    let customerId: Id | undefined;
+
+    try {
+      const loggedUser = this.loggedUserService.getLoggedUser(
+        Contexts.CUSTOMER,
+      );
+      customerId = Id.ensure(loggedUser.id);
+    } catch {
+      customerId = undefined;
+    }
+
+    const allProductIds = [
+      Id.ensure(productId),
+      ...relatedProducts.map((item) => Id.ensure(item.id)),
+    ];
+
+    const favoritedProductIds = customerId
+      ? await this.favoriteQuery.findFavoritedProductIds(
+          customerId,
+          allProductIds,
+        )
+      : new Set<string>();
+
     return {
       id: product.id,
       name: product.name,
@@ -130,6 +162,7 @@ export class FindPublishedProductByIdUseCase implements UseCase<
       reviewCount: product.canBeReviewed
         ? (mainRatingSummary?.reviewCount ?? 0)
         : 0,
+      isFavorited: favoritedProductIds.has(productId),
       relatedProducts: relatedProducts.map((item) => {
         const itemActivePromotion = computeActivePromotion(item);
         const itemRatingSummary = ratingSummaries.get(item.id);
@@ -152,6 +185,7 @@ export class FindPublishedProductByIdUseCase implements UseCase<
             ? (itemRatingSummary?.reviewCount ?? 0)
             : 0,
           categories: item.categories,
+          isFavorited: favoritedProductIds.has(item.id),
         };
       }),
     };

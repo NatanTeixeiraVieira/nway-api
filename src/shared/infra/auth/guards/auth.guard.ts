@@ -52,7 +52,10 @@ export class AuthGuard implements CanActivate {
       context.getClass(),
     ]);
 
-    if (isPublic) return true;
+    if (isPublic) {
+      await this.trySetLoggedUserIfPresent(request);
+      return true;
+    }
 
     const extracted = this.extractToken(request);
 
@@ -142,6 +145,46 @@ export class AuthGuard implements CanActivate {
     this.loggedUserService.setLoggedUser(userContext);
 
     return true;
+  }
+
+  private async trySetLoggedUserIfPresent(
+    request: FastifyRequest,
+  ): Promise<void> {
+    const extracted = this.extractToken(request);
+
+    if (!extracted) return;
+
+    try {
+      const payload = this.jwtService.verify<TokenPayload>(extracted.token, {
+        publicKey:
+          extracted.context === 'customer'
+            ? this.envConfigService.getCustomerJwtPublicKey()
+            : this.envConfigService.getEstablishmentJwtPublicKey(),
+      });
+
+      if (extracted.context === 'customer') {
+        const customerContext = await this.findCustomerById.findByEmail(
+          payload.email,
+        );
+
+        if (customerContext?.isEnabled) {
+          this.loggedUserService.setLoggedUser(customerContext);
+        }
+
+        return;
+      }
+
+      const userContext = await this.findCollaboratorById.findByEmail(
+        payload.email,
+      );
+
+      if (userContext?.isEnabled) {
+        this.loggedUserService.setLoggedUser(userContext);
+      }
+    } catch {
+      // Invalid/expired token on a public route: proceed as anonymous
+      // instead of blocking access.
+    }
   }
 
   private extractToken(

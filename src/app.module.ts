@@ -16,6 +16,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { BillingModule } from './core/billing/infra/billing.module';
 import { CartModule } from './core/customer/cart/infra/cart.module';
 import { CustomerAddressesModule } from './core/customer/customer-addresses/infra/customer-addresses.module';
+import { FavoriteModule } from './core/customer/favorite/infra/favorite.module';
 import { CustomerModule } from './core/customer/profile/infra/customer.module';
 import { CollaboratorModule } from './core/establishment/collaborator/infra/collaborator.module';
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
@@ -40,6 +41,7 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
     CustomerModule,
     CustomerAddressesModule,
     CartModule,
+    FavoriteModule,
     DeliveryPriceModule,
     PaymentMethodModule,
     StatusModule,

@@ -7,7 +7,10 @@ import {
 import { FindPublishedProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-published-product-by-id/find-published-product-by-id.usecase';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { ProductReviewQuery } from '@/core/product-catalog/product-review/application/queries/product-review.query';
+import { FavoriteQuery } from '@/core/customer/favorite/application/queries/favorite.query';
+import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
+import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { Id } from '@/shared/domain/vos/id.vo';
 
@@ -17,6 +20,8 @@ describe('FindPublishedProductByIdUseCase unit tests', () => {
   let establishmentQuery: jest.Mocked<EstablishmentQuery>;
   let storageService: jest.Mocked<StorageService>;
   let productReviewQuery: jest.Mocked<ProductReviewQuery>;
+  let favoriteQuery: jest.Mocked<FavoriteQuery>;
+  let loggedUserService: jest.Mocked<LoggedUserService>;
 
   const establishmentId = Id.ensure().value;
   const productId = Id.ensure().value;
@@ -97,11 +102,26 @@ describe('FindPublishedProductByIdUseCase unit tests', () => {
       isEligibleToReview: jest.fn(),
     } as unknown as jest.Mocked<ProductReviewQuery>;
 
+    favoriteQuery = {
+      findFavoritedProductIds: jest.fn().mockResolvedValue(new Set()),
+      findFavoritesPaginated: jest.fn(),
+      countByCustomerId: jest.fn(),
+    } as unknown as jest.Mocked<FavoriteQuery>;
+
+    loggedUserService = {
+      getLoggedUser: jest.fn(() => {
+        throw new UnauthorizedError('LOGGED_USER_NOT_FOUND');
+      }),
+      setLoggedUser: jest.fn(),
+    } as unknown as jest.Mocked<LoggedUserService>;
+
     sut = new FindPublishedProductByIdUseCase(
       productQuery,
       establishmentQuery,
       storageService,
       productReviewQuery,
+      favoriteQuery,
+      loggedUserService,
     );
   });
 

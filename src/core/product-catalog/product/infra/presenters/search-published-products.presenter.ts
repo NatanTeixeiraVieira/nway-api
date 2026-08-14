@@ -57,6 +57,12 @@ class PublishedProductPresenter {
   @ApiProperty({ description: 'Categories infos' })
   categories: PublishedProductCategoryPresenter[];
 
+  @ApiProperty({
+    description:
+      'Whether this product is favorited by the logged-in customer (always false for anonymous visitors)',
+  })
+  isFavorited: boolean;
+
   constructor(output: SearchPublishedProductsOutput['items'][number]) {
     this.id = output.id;
     this.name = output.name;
@@ -69,6 +75,7 @@ class PublishedProductPresenter {
     this.averageRating = output.averageRating;
     this.reviewCount = output.reviewCount;
     this.categories = output.categories;
+    this.isFavorited = output.isFavorited;
   }
 }
 

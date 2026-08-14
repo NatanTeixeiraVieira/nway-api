@@ -2,6 +2,9 @@ import { CategoryProviders } from '@/core/product-catalog/category/application/c
 import { VinculateProductInCategoryService } from '@/core/product-catalog/category/application/services/vinculate-product-in-category.service';
 import { CategoryModule } from '@/core/product-catalog/category/infra/category.module';
 import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
+import { FavoriteProviders } from '@/core/customer/favorite/application/constants/providers';
+import { FavoriteQuery } from '@/core/customer/favorite/application/queries/favorite.query';
+import { FavoriteModule } from '@/core/customer/favorite/infra/favorite.module';
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
@@ -39,6 +42,7 @@ import { ProductController } from './controllers/product.controller';
     CategoryModule,
     EstablishmentModule,
     ProductReviewModule,
+    FavoriteModule,
     StorageModule,
     TypeOrmModule.forFeature([
       ProductSchema,
@@ -141,17 +145,23 @@ import { ProductController } from './controllers/product.controller';
         productQuery: ProductQuery,
         storageService: StorageService,
         productReviewQuery: ProductReviewQuery,
+        favoriteQuery: FavoriteQuery,
+        loggedUserService: LoggedUserService,
       ) => {
         return new SearchPublishedProductsUseCase(
           productQuery,
           storageService,
           productReviewQuery,
+          favoriteQuery,
+          loggedUserService,
         );
       },
       inject: [
         ProductProviders.PRODUCT_QUERY,
         Providers.STORAGE_SERVICE,
         ProductReviewProviders.PRODUCT_REVIEW_QUERY,
+        FavoriteProviders.FAVORITE_QUERY,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {
@@ -187,12 +197,16 @@ import { ProductController } from './controllers/product.controller';
         establishmentQuery: EstablishmentQuery,
         storageService: StorageService,
         productReviewQuery: ProductReviewQuery,
+        favoriteQuery: FavoriteQuery,
+        loggedUserService: LoggedUserService,
       ) => {
         return new FindPublishedProductByIdUseCase(
           productQuery,
           establishmentQuery,
           storageService,
           productReviewQuery,
+          favoriteQuery,
+          loggedUserService,
         );
       },
       inject: [
@@ -200,6 +214,8 @@ import { ProductController } from './controllers/product.controller';
         EstablishmentProviders.ESTABLISHMENT_QUERY,
         Providers.STORAGE_SERVICE,
         ProductReviewProviders.PRODUCT_REVIEW_QUERY,
+        FavoriteProviders.FAVORITE_QUERY,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
   ],

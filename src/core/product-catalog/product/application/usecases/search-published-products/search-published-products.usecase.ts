@@ -5,6 +5,11 @@ import {
 } from '@/core/product-catalog/product/application/queries/product.query';
 import { computeActivePromotion } from '@/core/product-catalog/product/application/services/compute-active-promotion';
 import { ProductReviewQuery } from '@/core/product-catalog/product-review/application/queries/product-review.query';
+import { FavoriteQuery } from '@/core/customer/favorite/application/queries/favorite.query';
+import {
+  Contexts,
+  LoggedUserService,
+} from '@/shared/application/auth/services/logged-user.service';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -28,6 +33,7 @@ export type SearchPublishedProductsOutputItem = {
   averageRating: number | null;
   reviewCount: number;
   categories: SearchPublishedProductsItem['categories'];
+  isFavorited: boolean;
 };
 
 export type SearchPublishedProductsOutput = {
@@ -49,6 +55,8 @@ export class SearchPublishedProductsUseCase implements UseCase<
     private readonly productQuery: ProductQuery,
     private readonly storageService: StorageService,
     private readonly productReviewQuery: ProductReviewQuery,
+    private readonly favoriteQuery: FavoriteQuery,
+    private readonly loggedUserService: LoggedUserService,
   ) {}
 
   async execute({
@@ -68,6 +76,24 @@ export class SearchPublishedProductsUseCase implements UseCase<
 
     const ratingSummaries =
       await this.productReviewQuery.findRatingSummaries(reviewableIds);
+
+    let customerId: Id | undefined;
+
+    try {
+      const loggedUser = this.loggedUserService.getLoggedUser(
+        Contexts.CUSTOMER,
+      );
+      customerId = Id.ensure(loggedUser.id);
+    } catch {
+      customerId = undefined;
+    }
+
+    const favoritedProductIds = customerId
+      ? await this.favoriteQuery.findFavoritedProductIds(
+          customerId,
+          products.items.map((item) => Id.ensure(item.id)),
+        )
+      : new Set<string>();
 
     return {
       ...products,
@@ -93,6 +119,7 @@ export class SearchPublishedProductsUseCase implements UseCase<
             ? (ratingSummary?.reviewCount ?? 0)
             : 0,
           categories: item.categories,
+          isFavorited: favoritedProductIds.has(item.id),
         };
       }),
     };
