@@ -2,6 +2,7 @@ import { CustomerProviders } from '@/core/customer/profile/application/constants
 import { CustomerOutputMapper } from '@/core/customer/profile/application/outputs/customer.output';
 import { CustomerAuthTokenService } from '@/core/customer/profile/application/services/auth-tokens.service';
 import { FindCustomerUserByIdService } from '@/core/customer/profile/application/services/find-customer.service';
+import { DeactivateCustomerAccountUseCase } from '@/core/customer/profile/application/usecases/deactivate-account/deactivate-account.usecase';
 import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
 import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecases/login/customer-login.usecase';
 import { CustomerLogoutUseCase } from '@/core/customer/profile/application/usecases/logout/customer-logout.usecase';
@@ -64,20 +65,42 @@ import { CustomerController } from './controllers/customer.controller';
     {
       provide: CustomerLoginUseCase,
       useFactory: (
+        uow: UnitOfWork,
         authService: AuthService,
         customerRepository: CustomerRepository,
         authTokenService: CustomerAuthTokenService,
       ) => {
         return new CustomerLoginUseCase(
+          uow,
           authService,
           customerRepository,
           authTokenService,
         );
       },
       inject: [
+        Providers.UNIT_OF_WORK,
         Providers.AUTH_SERVICE_CUSTOMER,
         CustomerProviders.CUSTOMER_REPOSITORY,
         CustomerProviders.CUSTOMER_AUTH_TOKEN_SERVICE,
+      ],
+    },
+    {
+      provide: DeactivateCustomerAccountUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        customerRepository: CustomerRepository,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new DeactivateCustomerAccountUseCase(
+          uow,
+          customerRepository,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
       ],
     },
     {

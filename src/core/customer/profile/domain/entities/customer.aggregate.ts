@@ -70,6 +70,20 @@ export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
     this.validate();
   }
 
+  deactivate(): void {
+    this.props.active = false;
+    this.props.audit!.disabledAt = new Date();
+    this.props.audit!.updatedAt = new Date();
+    this.validate();
+  }
+
+  reactivate(): void {
+    this.props.active = true;
+    this.props.audit!.disabledAt = null;
+    this.props.audit!.updatedAt = new Date();
+    this.validate();
+  }
+
   protected validate(fields?: string[]) {
     const validator = CustomerValidatorFactory.create();
     validator.validate(this.notification, this, fields);

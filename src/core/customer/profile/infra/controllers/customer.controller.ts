@@ -1,9 +1,11 @@
+import { DeactivateCustomerAccountUseCase } from '@/core/customer/profile/application/usecases/deactivate-account/deactivate-account.usecase';
 import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
 import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecases/login/customer-login.usecase';
 import { CustomerLogoutUseCase } from '@/core/customer/profile/application/usecases/logout/customer-logout.usecase';
 import { CustomerRefreshTokenUseCase } from '@/core/customer/profile/application/usecases/refresh/customer-refresh-token.usecase';
 import { RegisterCustomerUseCase } from '@/core/customer/profile/application/usecases/register-customer/register-customer.usecase';
 import { UpdateCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/update-profile/update-customer-profile.usecase';
+import { CustomerDeactivateAccountDocResponse } from '@/core/customer/profile/infra/decorators/customer-deactivate-account-doc-response.decorator';
 import { CustomerLogoutDocResponse } from '@/core/customer/profile/infra/decorators/customer-logout-doc-response.decorator';
 import { CustomerRefreshTokenDocResponse } from '@/core/customer/profile/infra/decorators/customer-refresh-token-doc-response.decorator';
 import { FindCustomerProfileDocResponse } from '@/core/customer/profile/infra/decorators/find-customer-profile-doc-response.decorator';
@@ -36,6 +38,7 @@ export class CustomerController {
     private readonly customerRefreshTokenUseCase: CustomerRefreshTokenUseCase,
     private readonly findCustomerProfileUseCase: FindCustomerProfileUseCase,
     private readonly updateCustomerProfileUseCase: UpdateCustomerProfileUseCase,
+    private readonly deactivateCustomerAccountUseCase: DeactivateCustomerAccountUseCase,
   ) {}
 
   @Public()
@@ -88,5 +91,11 @@ export class CustomerController {
       updateCustomerProfileDto,
     );
     return new CustomerProfilePresenter(output);
+  }
+
+  @CustomerDeactivateAccountDocResponse()
+  @Put('/deactivate')
+  async deactivateAccount(): Promise<void> {
+    return await this.deactivateCustomerAccountUseCase.execute();
   }
 }

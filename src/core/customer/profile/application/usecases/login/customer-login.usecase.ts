@@ -4,6 +4,7 @@ import { CustomerRepository } from '@/core/customer/profile/domain/repositories/
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
+import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { Email } from '@/shared/domain/vos/email.vo';
 
 type Input = {
@@ -15,6 +16,7 @@ type Output = void;
 
 export class CustomerLoginUseCase implements UseCase<Input, Output> {
   constructor(
+    private readonly uow: UnitOfWork,
     private readonly authService: AuthService,
     private readonly customerRepository: CustomerRepository,
     private readonly authTokenService: CustomerAuthTokenService,
@@ -26,12 +28,6 @@ export class CustomerLoginUseCase implements UseCase<Input, Output> {
     );
 
     if (!customer) {
-      throw new UnauthorizedError(
-        CustomerErrorCodeApp.INVALID_EMAIL_OR_PASSWORD,
-      );
-    }
-
-    if (!customer.active) {
       throw new UnauthorizedError(
         CustomerErrorCodeApp.INVALID_EMAIL_OR_PASSWORD,
       );
@@ -52,6 +48,14 @@ export class CustomerLoginUseCase implements UseCase<Input, Output> {
       throw new UnauthorizedError(
         CustomerErrorCodeApp.INVALID_EMAIL_OR_PASSWORD,
       );
+    }
+
+    if (!customer.active) {
+      customer.reactivate();
+
+      await this.uow.do(async () => {
+        await this.customerRepository.update(customer);
+      });
     }
 
     this.authTokenService.setTokensInCookies(accessToken, refreshToken);
