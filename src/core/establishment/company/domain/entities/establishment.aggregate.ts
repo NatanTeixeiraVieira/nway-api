@@ -49,6 +49,8 @@ export type EstablishmentProps = {
   faviconImagePath: string | null;
   subscriptionId: string | null;
   openingHours: OpeningHour[];
+  suspendedAt: Date | null;
+  suspensionExpiresAt: Date | null;
 };
 
 type ActivateCommand = {
@@ -142,7 +144,47 @@ export class Establishment extends AggregateRoot<
   }
 
   isEnabled(): boolean {
-    return !!this.active;
+    return !!this.active && !this.isCurrentlySuspended();
+  }
+
+  suspend(props: { expiresAt: Date }): void {
+    if (this.isCurrentlySuspended()) {
+      this.notification.addError(EstablishmentErrorCode.ALREADY_SUSPENDED);
+      return;
+    }
+
+    if (!this.active) {
+      this.notification.addError(EstablishmentErrorCode.ESTABLISHMENT_INACTIVE);
+      return;
+    }
+
+    this.props.suspendedAt = new Date();
+    this.props.suspensionExpiresAt = props.expiresAt;
+    this.validate();
+  }
+
+  removeSuspension(): void {
+    if (!this.isCurrentlySuspended()) {
+      this.notification.addError(EstablishmentErrorCode.NOT_SUSPENDED);
+      return;
+    }
+
+    this.props.suspendedAt = null;
+    this.props.suspensionExpiresAt = null;
+    this.validate();
+  }
+
+  isCurrentlySuspended(): boolean {
+    if (!this.props.suspendedAt) return false;
+
+    if (
+      this.props.suspensionExpiresAt &&
+      this.props.suspensionExpiresAt <= new Date()
+    ) {
+      return false;
+    }
+
+    return true;
   }
 
   configurePersonalization(command: ConfigurePersonalizationCommand): void {

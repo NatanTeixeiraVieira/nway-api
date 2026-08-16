@@ -45,4 +45,28 @@ export class OrderTypeOrmRepository implements OrderRepository {
 
     await this.orderRepository.save(schema);
   }
+
+  async findActiveByEstablishmentId(
+    establishmentId: Id,
+    excludeStatusId: Id | null,
+  ): Promise<Order[]> {
+    const queryBuilder = this.orderRepository
+      .createQueryBuilder('o')
+      .where('o.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .andWhere('o.canceledAt IS NULL');
+
+    if (excludeStatusId) {
+      queryBuilder.andWhere('o.statusId != :excludeStatusId', {
+        excludeStatusId: excludeStatusId.value,
+      });
+    }
+
+    const schemas = await queryBuilder.getMany();
+
+    return schemas.map((schema) =>
+      OrderTypeOrmRepositoryMapper.toEntity(schema),
+    );
+  }
 }

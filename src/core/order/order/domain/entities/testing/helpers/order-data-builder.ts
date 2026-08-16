@@ -9,6 +9,7 @@ export function OrderDataBuilder(
     customerId: Id.ensure(),
     statusId: Id.ensure(),
     cancelationReason: null,
+    cancelationSource: null,
     canceledAt: null,
     finishedAt: null,
     value: 100,

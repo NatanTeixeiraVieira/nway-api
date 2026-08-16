@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateTableCustomerFavoriteItems1786747747289
-  implements MigrationInterface
-{
+export class CreateTableCustomerFavoriteItems1786747747289 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
       CREATE TABLE customer_favorite_items (

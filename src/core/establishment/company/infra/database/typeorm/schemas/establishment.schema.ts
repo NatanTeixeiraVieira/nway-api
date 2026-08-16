@@ -247,6 +247,20 @@ export class EstablishmentSchema extends EstablishmentRefSchema<EstablishmentSch
   })
   subscriptionId: string | null;
 
+  @Column({
+    name: 'suspended_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  suspendedAt: Date | null;
+
+  @Column({
+    name: 'suspension_expires_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  suspensionExpiresAt: Date | null;
+
   @OneToMany(
     () => OpeningHourSchema,
     (openingHours) => openingHours.establishment,

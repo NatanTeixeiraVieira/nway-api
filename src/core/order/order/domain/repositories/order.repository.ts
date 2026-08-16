@@ -12,4 +12,13 @@ export interface OrderRepository
     FindByIdEstablishmentScopedRepository<Order>,
     UpdateRepository<Order> {
   findByIdAndCustomerId(id: Id, customerId: Id): Promise<Order | null>;
+  /**
+   * All non-canceled orders of an establishment, excluding the given final
+   * status (if any). Used to bulk-cancel active orders when an
+   * establishment is suspended.
+   */
+  findActiveByEstablishmentId(
+    establishmentId: Id,
+    excludeStatusId: Id | null,
+  ): Promise<Order[]>;
 }

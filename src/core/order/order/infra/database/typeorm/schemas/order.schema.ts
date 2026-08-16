@@ -34,6 +34,9 @@ export class OrderSchema extends Schema<OrderSchema> {
   @Column({ name: 'cancelation_reason', type: 'text', nullable: true })
   cancelationReason: string | null;
 
+  @Column({ name: 'cancelation_source', type: 'varchar', nullable: true })
+  cancelationSource: string | null;
+
   @Column({ name: 'canceled_at', type: 'timestamptz', nullable: true })
   canceledAt: Date | null;
 

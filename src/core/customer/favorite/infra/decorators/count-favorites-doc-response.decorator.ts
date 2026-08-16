@@ -8,7 +8,8 @@ export function CountFavoritesDocResponse() {
     ApiBearerAuth(),
     DocResponse({
       operation: {
-        summary: "It returns the total count of the logged customer's favorited products",
+        summary:
+          "It returns the total count of the logged customer's favorited products",
       },
       success: {
         status: 200,

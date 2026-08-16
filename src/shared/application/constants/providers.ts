@@ -4,7 +4,7 @@ export const Providers = {
   ENV_CONFIG_SERVICE: 'EnvConfigService',
   CNPJ_SERVICE: 'CnpjService',
   POSTAL_CODE_SERVICE: 'PostalCodeService',
-  MAIL_SERVICE: 'PostalCodeService',
+  MAIL_SERVICE: 'MailService',
   UNIT_OF_WORK: 'UnitOfWork',
   PLAN_QUERY: 'PlanQuery',
   CITY_QUERY: 'CityQuery',

@@ -1,4 +1,7 @@
-import { Order } from '@/core/order/order/domain/entities/order.aggregate';
+import {
+  CancelationSource,
+  Order,
+} from '@/core/order/order/domain/entities/order.aggregate';
 import { OrderSchema } from '@/core/order/order/infra/database/typeorm/schemas/order.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 
@@ -10,6 +13,7 @@ export class OrderTypeOrmRepositoryMapper {
       customerId: Id.ensure(schema.customerId),
       statusId: Id.ensure(schema.statusId),
       cancelationReason: schema.cancelationReason,
+      cancelationSource: schema.cancelationSource as CancelationSource | null,
       canceledAt: schema.canceledAt,
       finishedAt: schema.finishedAt,
       value: schema.value,
@@ -41,6 +45,7 @@ export class OrderTypeOrmRepositoryMapper {
       customerId: aggregate.customerId.value,
       statusId: aggregate.statusId.value,
       cancelationReason: aggregate.cancelationReason,
+      cancelationSource: aggregate.cancelationSource,
       canceledAt: aggregate.canceledAt,
       finishedAt: aggregate.finishedAt,
       value: aggregate.value,

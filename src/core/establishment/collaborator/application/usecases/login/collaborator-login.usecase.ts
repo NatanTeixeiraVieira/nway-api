@@ -1,6 +1,7 @@
 import { AuthTokenService } from '@/core/establishment/collaborator/application/services/auth-tokens.service';
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
+import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { AuthService } from '@/shared/application/auth/services/auth.service';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -16,6 +17,7 @@ export class CollaboratorLoginUseCase implements UseCase<Input, Output> {
   constructor(
     private readonly authService: AuthService,
     private readonly collaboratorRepository: CollaboratorRepository,
+    private readonly establishmentRepository: EstablishmentRepository,
     private readonly authTokenService: AuthTokenService,
   ) {}
 
@@ -39,9 +41,21 @@ export class CollaboratorLoginUseCase implements UseCase<Input, Output> {
 
       accessToken = loginResponse.accessToken;
       refreshToken = loginResponse.refreshToken;
-    } catch (error) {
+    } catch {
       throw new UnauthorizedError(
         CollaboratorErrorCode.INVALID_EMAIL_OR_PASSWORD,
+      );
+    }
+
+    // Only checked after the password is confirmed correct - a suspended
+    // establishment must not leak its status to a wrong-password attempt.
+    const establishment = await this.establishmentRepository.findById(
+      collaborator.establishmentId,
+    );
+
+    if (establishment?.isCurrentlySuspended()) {
+      throw new UnauthorizedError(
+        CollaboratorErrorCode.COLLABORATOR_ESTABLISHMENT_SUSPENDED,
       );
     }
 

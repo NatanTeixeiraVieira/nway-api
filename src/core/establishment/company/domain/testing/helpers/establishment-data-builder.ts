@@ -65,6 +65,8 @@ export function EstablishmentDataBuilder(
     complement: null,
     logoImagePath: null,
     faviconImagePath: null,
+    suspendedAt: null,
+    suspensionExpiresAt: null,
     ...props,
   });
 }

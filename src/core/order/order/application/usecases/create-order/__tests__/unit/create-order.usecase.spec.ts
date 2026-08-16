@@ -6,6 +6,8 @@ import { CartDeliveryQuoteService } from '@/core/customer/cart/application/servi
 import { CartItemRepository } from '@/core/customer/cart/domain/repositories/cart-item.repository';
 import { CustomerAddressDataBuilder } from '@/core/customer/customer-addresses/domain/testing/helpers/customer-address-data-builder';
 import { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
+import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
+import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { OrderErrorCodeApp } from '@/core/order/order/application/error/code/order-error-code-app';
 import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
@@ -39,6 +41,7 @@ describe('CreateOrderUseCase unit tests', () => {
   let orderItemRepository: jest.Mocked<OrderItemRepository>;
   let loggedUserService: jest.Mocked<LoggedUserService>;
   let orderEventsService: jest.Mocked<OrderEventsService>;
+  let establishmentRepository: jest.Mocked<EstablishmentRepository>;
 
   const customerId = Id.ensure();
   const establishmentId = Id.ensure();
@@ -171,6 +174,17 @@ describe('CreateOrderUseCase unit tests', () => {
       emitOrderCreated: jest.fn(),
     } as unknown as jest.Mocked<OrderEventsService>;
 
+    establishmentRepository = {
+      findById: jest
+        .fn()
+        .mockResolvedValue(EstablishmentDataBuilder({ active: true })),
+      create: jest.fn(),
+      update: jest.fn(),
+      trySuspend: jest.fn(),
+      tryRemoveSuspension: jest.fn(),
+      tryExpireDueSuspensions: jest.fn(),
+    } as unknown as jest.Mocked<EstablishmentRepository>;
+
     sut = new CreateOrderUseCase(
       uow,
       cartQuery,
@@ -184,6 +198,7 @@ describe('CreateOrderUseCase unit tests', () => {
       orderItemRepository,
       loggedUserService,
       orderEventsService,
+      establishmentRepository,
     );
   });
 

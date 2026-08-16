@@ -64,7 +64,10 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
         'state.name',
         'state.uf',
       ])
-      .where('e.active = :active', { active: true });
+      .where('e.active = :active', { active: true })
+      .andWhere('(e.suspendedAt IS NULL OR e.suspensionExpiresAt <= :now)', {
+        now: new Date(),
+      });
 
     if (options.search) {
       queryBuilder.andWhere(
@@ -180,20 +183,48 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
   }
 
   async cnpjExists(cnpj: string): Promise<boolean> {
-    return await this.establishmentQuery.existsBy({ cnpj, active: true });
+    return await this.establishmentQuery
+      .createQueryBuilder('e')
+      .where('e.cnpj = :cnpj', { cnpj })
+      .andWhere('e.active = :active', { active: true })
+      .andWhere('(e.suspendedAt IS NULL OR e.suspensionExpiresAt <= :now)', {
+        now: new Date(),
+      })
+      .getExists();
   }
 
   async slugExists(slug: string): Promise<boolean> {
-    return await this.establishmentQuery.existsBy({ slug, active: true });
+    return await this.establishmentQuery
+      .createQueryBuilder('e')
+      .where('e.slug = :slug', { slug })
+      .andWhere('e.active = :active', { active: true })
+      .andWhere('(e.suspendedAt IS NULL OR e.suspensionExpiresAt <= :now)', {
+        now: new Date(),
+      })
+      .getExists();
   }
 
   async findBySlug(slug: string): Promise<FindEstablishmentBySlug | null> {
     const establishment = await this.establishmentQuery.findOne({
-      select: { id: true, name: true, logoImagePath: true, active: true },
+      select: {
+        id: true,
+        name: true,
+        logoImagePath: true,
+        active: true,
+        suspendedAt: true,
+        suspensionExpiresAt: true,
+      },
       where: { slug },
     });
 
-    if (!establishment || !establishment.active) return null;
+    const isCurrentlySuspended =
+      !!establishment?.suspendedAt &&
+      (!establishment.suspensionExpiresAt ||
+        establishment.suspensionExpiresAt > new Date());
+
+    if (!establishment || !establishment.active || isCurrentlySuspended) {
+      return null;
+    }
 
     const openingHours = await this.openingHourQuery
       .createQueryBuilder('oh')

@@ -72,11 +72,10 @@ export class FavoriteTypeOrmQuery implements FavoriteQuery {
 
     const totalItems = await favoritesQueryBuilder.getCount();
 
-    const favoriteRows =
-      await favoritesQueryBuilder
-        .skip((page - 1) * limit)
-        .take(limit)
-        .getRawMany<RawFavoriteRow>();
+    const favoriteRows = await favoritesQueryBuilder
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getRawMany<RawFavoriteRow>();
 
     const meta = {
       totalItems,
@@ -122,7 +121,9 @@ export class FavoriteTypeOrmQuery implements FavoriteQuery {
       .where('p.id IN (:...productIds)', { productIds })
       .getMany();
 
-    const productsById = new Map(products.map((product) => [product.id, product]));
+    const productsById = new Map(
+      products.map((product) => [product.id, product]),
+    );
 
     const items = favoriteRows
       .map((row) => {

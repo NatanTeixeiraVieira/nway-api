@@ -7,11 +7,14 @@ export type OrderAudit = {
   createdAt: Date;
 };
 
+export type CancelationSource = 'customer' | 'system';
+
 export type OrderProps = {
   establishmentId: Id;
   customerId: Id;
   statusId: Id;
   cancelationReason: string | null;
+  cancelationSource: CancelationSource | null;
   canceledAt: Date | null;
   finishedAt: Date | null;
   value: number;
@@ -56,6 +59,7 @@ export class Order extends AggregateRoot<OrderProps, OrderAudit> {
       customerId: props.customerId,
       statusId: props.statusId,
       cancelationReason: null,
+      cancelationSource: null,
       canceledAt: null,
       finishedAt: null,
       value: props.value,
@@ -91,8 +95,9 @@ export class Order extends AggregateRoot<OrderProps, OrderAudit> {
     this.validate();
   }
 
-  cancel(reason: string): void {
+  cancel(reason: string, source: CancelationSource = 'customer'): void {
     this.props.cancelationReason = reason;
+    this.props.cancelationSource = source;
     this.props.canceledAt = new Date();
     this.validate();
   }

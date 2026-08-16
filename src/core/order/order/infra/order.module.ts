@@ -6,8 +6,15 @@ import { CartModule } from '@/core/customer/cart/infra/cart.module';
 import { CustomerAddressProviders } from '@/core/customer/customer-addresses/application/constants/providers';
 import { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
 import { CustomerAddressesModule } from '@/core/customer/customer-addresses/infra/customer-addresses.module';
+import { CustomerProviders } from '@/core/customer/profile/application/constants/providers';
+import { CustomerRepository } from '@/core/customer/profile/domain/repositories/customer.repository';
+import { CustomerModule } from '@/core/customer/profile/infra/customer.module';
+import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
+import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
+import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
 import { OrderProviders } from '@/core/order/order/application/constants/providers';
 import { OrderQuery } from '@/core/order/order/application/queries/order.query';
+import { CancelOrdersBySuspensionService } from '@/core/order/order/application/services/cancel-orders-by-suspension.service';
 import { CancelOrderUseCase } from '@/core/order/order/application/usecases/cancel-order/cancel-order.usecase';
 import { ChangeOrderStatusUseCase } from '@/core/order/order/application/usecases/change-order-status/change-order-status.usecase';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
@@ -32,8 +39,10 @@ import { StatusModule } from '@/core/order/status/infra/status.module';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { CityQuery } from '@/shared/application/queries/city.query';
+import { MailService } from '@/shared/application/services/mail.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
+import { MailServiceModule } from '@/shared/infra/services/mail/mail.module';
 import { WebsocketsModule } from '@/shared/infra/websockets/websockets.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -47,6 +56,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     StatusModule,
     PaymentMethodModule,
     WebsocketsModule,
+    EstablishmentModule,
+    CustomerModule,
+    MailServiceModule,
   ],
   controllers: [OrderController, EstablishmentOrderController],
   providers: [
@@ -182,6 +194,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         orderItemRepository: OrderItemTypeOrmRepository,
         loggedUserService: LoggedUserService,
         orderEventsService: OrderEventsService,
+        establishmentRepository: EstablishmentRepository,
       ) => {
         return new CreateOrderUseCase(
           uow,
@@ -196,6 +209,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
           orderItemRepository,
           loggedUserService,
           orderEventsService,
+          establishmentRepository,
         );
       },
       inject: [
@@ -211,8 +225,38 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         OrderProviders.ORDER_ITEM_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         OrderProviders.ORDER_EVENTS_SERVICE,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+      ],
+    },
+    {
+      provide: OrderProviders.CANCEL_ORDERS_BY_SUSPENSION_SERVICE,
+      useFactory: (
+        uow: UnitOfWork,
+        orderRepository: OrderTypeOrmRepository,
+        statusRepository: StatusRepository,
+        orderEventsService: OrderEventsService,
+        customerRepository: CustomerRepository,
+        mailService: MailService,
+      ) => {
+        return new CancelOrdersBySuspensionService(
+          uow,
+          orderRepository,
+          statusRepository,
+          orderEventsService,
+          customerRepository,
+          mailService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        OrderProviders.ORDER_REPOSITORY,
+        StatusProviders.STATUS_REPOSITORY,
+        OrderProviders.ORDER_EVENTS_SERVICE,
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.MAIL_SERVICE,
       ],
     },
   ],
+  exports: [OrderProviders.CANCEL_ORDERS_BY_SUSPENSION_SERVICE],
 })
 export class OrderModule {}

@@ -4,6 +4,7 @@ import { CartDeliveryQuoteService } from '@/core/customer/cart/application/servi
 import { CartItemRepository } from '@/core/customer/cart/domain/repositories/cart-item.repository';
 import { CustomerAddress } from '@/core/customer/customer-addresses/domain/entities/customer-address.aggregate';
 import { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
+import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { OrderErrorCodeApp } from '@/core/order/order/application/error/code/order-error-code-app';
 import { OrderItem } from '@/core/order/order/domain/entities/order-item.aggregate';
 import { Order } from '@/core/order/order/domain/entities/order.aggregate';
@@ -63,6 +64,7 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
     private readonly orderItemRepository: OrderItemRepository,
     private readonly loggedUserService: LoggedUserService,
     private readonly orderEventsService: OrderEventsService,
+    private readonly establishmentRepository: EstablishmentRepository,
   ) {}
 
   async execute(input: Input): Promise<CreateOrderOutput> {
@@ -81,6 +83,13 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
     }
 
     const establishmentId = Id.ensure(cart.establishmentId);
+
+    const establishment =
+      await this.establishmentRepository.findById(establishmentId);
+
+    if (!establishment || !establishment.isEnabled()) {
+      throw new ConflictError(OrderErrorCodeApp.ESTABLISHMENT_SUSPENDED);
+    }
 
     const { address, newAddress } = await this.resolveAddress(
       customerId,

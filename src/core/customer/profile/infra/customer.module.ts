@@ -182,6 +182,9 @@ import { CustomerController } from './controllers/customer.controller';
       ],
     },
   ],
-  exports: [CustomerProviders.FIND_CUSTOMER_USER_BY_ID_SERVICE],
+  exports: [
+    CustomerProviders.FIND_CUSTOMER_USER_BY_ID_SERVICE,
+    CustomerProviders.CUSTOMER_REPOSITORY,
+  ],
 })
 export class CustomerModule {}

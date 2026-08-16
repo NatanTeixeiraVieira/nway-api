@@ -1,5 +1,8 @@
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
-import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
+import {
+  EstablishmentRepository,
+  ExpiredSuspension,
+} from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentTypeOrmRepositoryMapper } from '@/core/establishment/company/infra/database/typeorm/repositories/establishment-typeorm-repository.mapper';
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
@@ -88,6 +91,49 @@ export class EstablishmentTypeOrmRepository implements EstablishmentRepository {
     );
 
     await this.establishmentRepository.save(establishmentSchema);
+  }
+
+  async trySuspend(
+    id: Id,
+    suspendedAt: Date,
+    expiresAt: Date,
+  ): Promise<boolean> {
+    const result = await this.establishmentRepository
+      .createQueryBuilder()
+      .update(EstablishmentSchema)
+      .set({ suspendedAt, suspensionExpiresAt: expiresAt })
+      .where('id = :id', { id: id.value })
+      .andWhere('suspended_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  async tryRemoveSuspension(id: Id): Promise<boolean> {
+    const result = await this.establishmentRepository
+      .createQueryBuilder()
+      .update(EstablishmentSchema)
+      .set({ suspendedAt: null, suspensionExpiresAt: null })
+      .where('id = :id', { id: id.value })
+      .andWhere('suspended_at IS NOT NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  async tryExpireDueSuspensions(): Promise<ExpiredSuspension[]> {
+    const result = await this.establishmentRepository
+      .createQueryBuilder()
+      .update(EstablishmentSchema)
+      .set({ suspendedAt: null, suspensionExpiresAt: null })
+      .where('suspended_at IS NOT NULL')
+      .andWhere('suspension_expires_at <= :now', { now: new Date() })
+      .returning(['id'])
+      .execute();
+
+    const rows = (result.raw as { id: string }[]) ?? [];
+
+    return rows.map((row) => ({ establishmentId: Id.ensure(row.id) }));
   }
 
   private getRelations(): FindOptionsRelations<EstablishmentSchema> {

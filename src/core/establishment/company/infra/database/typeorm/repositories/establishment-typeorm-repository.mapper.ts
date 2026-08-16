@@ -97,6 +97,8 @@ export class EstablishmentTypeOrmRepositoryMapper {
       theme,
       logoImagePath: schema.logoImagePath,
       faviconImagePath: schema.faviconImagePath,
+      suspendedAt: schema.suspendedAt,
+      suspensionExpiresAt: schema.suspensionExpiresAt,
       audit: {
         createdAt: schema.createdAt!,
         updatedAt: schema.updatedAt!,
@@ -147,6 +149,8 @@ export class EstablishmentTypeOrmRepositoryMapper {
       theme: themeSchema,
       logoImagePath: aggregate.logoImagePath,
       faviconImagePath: aggregate.faviconImagePath,
+      suspendedAt: aggregate.suspendedAt,
+      suspensionExpiresAt: aggregate.suspensionExpiresAt,
       plan: PlanSchema.from({ id: aggregate.planId.value }),
       openingHours: aggregate.openingHours.map(
         (openingHour) =>

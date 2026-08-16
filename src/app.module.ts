@@ -13,6 +13,7 @@ import { PostalCodeModule } from '@/shared/infra/services/postal-code/postal-cod
 import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { BillingModule } from './core/billing/infra/billing.module';
 import { CartModule } from './core/customer/cart/infra/cart.module';
 import { CustomerAddressesModule } from './core/customer/customer-addresses/infra/customer-addresses.module';
@@ -24,6 +25,7 @@ import { FunctionalityModule } from './core/establishment/functionality/infra/fu
 import { RoleModule } from './core/establishment/role/infra/role.module';
 import { OrderModule } from './core/order/order/infra/order.module';
 import { SuperAdminAuthModule } from './core/super-admin/auth/infra/super-admin-auth.module';
+import { SuperAdminEstablishmentModule } from './core/super-admin/establishment/infra/establishment.module';
 import { PaymentMethodModule } from './core/order/payment-method/infra/payment-method.module';
 import { StatusModule } from './core/order/status/infra/status.module';
 import { PageModule } from './core/personalization/page/infra/page.module';
@@ -75,7 +77,9 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
     }),
     CollaboratorModule,
     SuperAdminAuthModule,
+    SuperAdminEstablishmentModule,
     AuthModule,
+    ScheduleModule.forRoot(),
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

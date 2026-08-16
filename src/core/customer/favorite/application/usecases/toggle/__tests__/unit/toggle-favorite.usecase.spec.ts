@@ -111,9 +111,9 @@ describe('ToggleFavoriteUseCase unit tests', () => {
   it('should throw NotFoundError when the product does not exist or is inactive', async () => {
     favoriteProductQuery.findById.mockResolvedValueOnce(null);
 
-    await expect(
-      sut.execute({ productId: Id.ensure().value }),
-    ).rejects.toThrow(new NotFoundError(FavoriteErrorCodeApp.PRODUCT_NOT_FOUND));
+    await expect(sut.execute({ productId: Id.ensure().value })).rejects.toThrow(
+      new NotFoundError(FavoriteErrorCodeApp.PRODUCT_NOT_FOUND),
+    );
 
     expect(favoriteItemRepository.create).not.toHaveBeenCalled();
     expect(favoriteItemRepository.delete).not.toHaveBeenCalled();

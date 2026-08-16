@@ -224,17 +224,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       useFactory: (
         authService: AuthService,
         collaboratorRepository: CollaboratorRepository,
+        establishmentRepository: EstablishmentRepository,
         authTokenService: AuthTokenService,
       ) => {
         return new CollaboratorLoginUseCase(
           authService,
           collaboratorRepository,
+          establishmentRepository,
           authTokenService,
         );
       },
       inject: [
         Providers.AUTH_SERVICE_ESTABLISHMENT,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
         CollaboratorProviders.AUTH_TOKEN_SERVICE,
       ],
     },

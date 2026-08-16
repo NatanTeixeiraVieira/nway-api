@@ -104,6 +104,8 @@ export class EstablishmentFactory {
       faviconImagePath: null,
       theme,
       openingHours: [],
+      suspendedAt: null,
+      suspensionExpiresAt: null,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),
