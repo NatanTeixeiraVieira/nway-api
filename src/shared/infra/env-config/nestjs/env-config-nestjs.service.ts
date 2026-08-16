@@ -97,6 +97,12 @@ export class EnvConfigNestjsService implements EnvConfigService {
     ) as string;
   }
 
+  getAuthServiceSuperAdminClientId(): string {
+    return this.configService.get<string>(
+      'KEYCLOACK_SUPER_ADMIN_CLIENT_ID',
+    ) as string;
+  }
+
   getJwtPrivateKey(): string {
     return this.configService.get<string>('JWT_PRIVATE_KEY') as string;
   }
@@ -109,6 +115,12 @@ export class EnvConfigNestjsService implements EnvConfigService {
 
   getCustomerJwtPublicKey(): string {
     return this.configService.get<string>('CUSTOMER_JWT_PUBLIC_KEY') as string;
+  }
+
+  getSuperAdminJwtPublicKey(): string {
+    return this.configService.get<string>(
+      'SUPER_ADMIN_JWT_PUBLIC_KEY',
+    ) as string;
   }
 
   getPlatformAdminUserLogin(): string {
@@ -175,6 +187,22 @@ export class EnvConfigNestjsService implements EnvConfigService {
     return Number(
       this.configService.get<string>(
         'CUSTOMER_REFRESH_TOKEN_EXPIRES_IN',
+      ) as string,
+    );
+  }
+
+  getSuperAdminAccessTokenExpiresIn(): number {
+    return Number(
+      this.configService.get<string>(
+        'SUPER_ADMIN_ACCESS_TOKEN_EXPIRES_IN',
+      ) as string,
+    );
+  }
+
+  getSuperAdminRefreshTokenExpiresIn(): number {
+    return Number(
+      this.configService.get<string>(
+        'SUPER_ADMIN_REFRESH_TOKEN_EXPIRES_IN',
       ) as string,
     );
   }

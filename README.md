@@ -95,3 +95,9 @@ src/
 - The `--module` parameter accepts nested paths (e.g., `core/establishment`)
 - Migration names should be descriptive and use kebab-case
 - Generated migrations include timestamp prefixes automatically
+
+## Super Admin
+
+The super-admin profile has no database table and no self-service signup —
+creating one is a manual Keycloak admin-console procedure. See
+[`docs/super-admin-keycloak-setup.md`](./docs/super-admin-keycloak-setup.md).

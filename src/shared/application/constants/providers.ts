@@ -11,6 +11,7 @@ export const Providers = {
   STATE_QUERY: 'StateQuery',
   AUTH_SERVICE_ESTABLISHMENT: 'AuthServiceEstablishment',
   AUTH_SERVICE_CUSTOMER: 'AuthServiceCustomer',
+  AUTH_SERVICE_SUPER_ADMIN: 'AuthServiceSuperAdmin',
   PAYMENT_SERVICE: 'PaymentService',
   COOKIES_SERVICE: 'CookiesService',
   LOGGED_USER_SERVICE: 'LoggedUserService',

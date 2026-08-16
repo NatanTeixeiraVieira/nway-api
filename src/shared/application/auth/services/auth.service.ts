@@ -48,4 +48,5 @@ export interface AuthService {
   login(params: AuthLoginParams): Promise<AuthLoginResponse>;
   refresh(refreshToken: string): Promise<AuthLoginResponse>;
   deleteAuthUser(email: string): Promise<void>;
+  endSession(refreshToken: string): Promise<void>;
 }

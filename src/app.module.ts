@@ -23,6 +23,7 @@ import { EstablishmentModule } from './core/establishment/company/infra/establis
 import { FunctionalityModule } from './core/establishment/functionality/infra/functionality.module';
 import { RoleModule } from './core/establishment/role/infra/role.module';
 import { OrderModule } from './core/order/order/infra/order.module';
+import { SuperAdminAuthModule } from './core/super-admin/auth/infra/super-admin-auth.module';
 import { PaymentMethodModule } from './core/order/payment-method/infra/payment-method.module';
 import { StatusModule } from './core/order/status/infra/status.module';
 import { PageModule } from './core/personalization/page/infra/page.module';
@@ -73,6 +74,7 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
       inject: [Providers.ENV_CONFIG_SERVICE],
     }),
     CollaboratorModule,
+    SuperAdminAuthModule,
     AuthModule,
   ],
   providers: [

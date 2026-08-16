@@ -227,6 +227,22 @@ export class AuthKeycloackService implements AuthService {
     };
   }
 
+  async endSession(refreshToken: string): Promise<void> {
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const url = `${baseUrl}/realms/${this.realm}/protocol/openid-connect/logout`;
+
+    const body = new URLSearchParams({
+      client_id: this.clientId,
+      refresh_token: refreshToken,
+    });
+
+    await this.httpService.post(url, body, {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+  }
+
   async generateEmailVerificationCode(): Promise<string> {
     const characters = '0123456789';
     const length = 6;

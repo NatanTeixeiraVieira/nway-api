@@ -6,6 +6,7 @@ import { EnvConfigService } from '@/shared/application/env-config/env-config.ser
 import { HttpService } from '@/shared/application/services/http.service';
 import { FunctionalitySync } from '@/shared/infra/auth/database/typeorm/helpers/functionalities-sync';
 import { AuthGuard } from '@/shared/infra/auth/guards/auth.guard';
+import { SuperAdminGuard } from '@/shared/infra/auth/guards/super-admin.guard';
 import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
 import { AuthKeycloackService } from '@/shared/infra/auth/services/keycloack/auth-keycloack.service';
 import { HttpModule } from '@/shared/infra/services/http/http.module';
@@ -34,6 +35,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   ],
   providers: [
     AuthGuard,
+    SuperAdminGuard,
     { provide: Providers.ABILITY_SERVICE, useClass: CaslAbilityService },
     {
       provide: Providers.AUTH_SERVICE_CUSTOMER,
@@ -65,13 +67,30 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       },
       inject: [Providers.HTTP_SERVICE, Providers.ENV_CONFIG_SERVICE],
     },
+    {
+      provide: Providers.AUTH_SERVICE_SUPER_ADMIN,
+      useFactory: (
+        httpService: HttpService,
+        envConfigService: EnvConfigService,
+      ) => {
+        return new AuthKeycloackService(
+          httpService,
+          envConfigService,
+          'super-admin',
+          envConfigService.getAuthServiceSuperAdminClientId(),
+        );
+      },
+      inject: [Providers.HTTP_SERVICE, Providers.ENV_CONFIG_SERVICE],
+    },
     FunctionalitySync,
   ],
   exports: [
     AuthGuard,
+    SuperAdminGuard,
     Providers.ABILITY_SERVICE,
     Providers.AUTH_SERVICE_CUSTOMER,
     Providers.AUTH_SERVICE_ESTABLISHMENT,
+    Providers.AUTH_SERVICE_SUPER_ADMIN,
   ],
 })
 export class AuthModule {}
