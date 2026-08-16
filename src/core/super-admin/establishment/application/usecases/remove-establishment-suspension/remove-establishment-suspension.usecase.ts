@@ -59,6 +59,7 @@ export class RemoveEstablishmentSuspensionUseCase implements UseCase<
       const suspension =
         await this.establishmentSuspensionRepository.findOpenByEstablishmentId(
           establishmentId,
+          'suspension',
         );
 
       if (!suspension) {

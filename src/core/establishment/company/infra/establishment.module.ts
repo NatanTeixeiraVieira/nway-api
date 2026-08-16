@@ -1,6 +1,7 @@
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { ActivateCollaboratorAdminService } from '@/core/establishment/collaborator/application/services/activate-collaborator.service';
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
+import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { CollaboratorModule } from '@/core/establishment/collaborator/infra/collaborator.module';
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
 import { PublishEstablishmentRegisteredInQueueHandler } from '@/core/establishment/company/application/handlers/publish-establishment-registered-in-queue.handler';
@@ -8,7 +9,9 @@ import { EstablishmentOutputMapper } from '@/core/establishment/company/applicat
 import { OpeningHourOutputMapper } from '@/core/establishment/company/application/outputs/opening-hour.output';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
+import { CompleteEstablishmentReactivationService } from '@/core/establishment/company/application/services/complete-establishment-reactivation.service';
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
+import { ConfirmEstablishmentReactivationUseCase } from '@/core/establishment/company/application/usecases/confirm-reactivation/confirm-establishment-reactivation.usecase';
 import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
 import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
 import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
@@ -34,11 +37,17 @@ import { WeekdaySchema } from '@/core/establishment/company/infra/database/typeo
 import { StatusProviders } from '@/core/order/status/application/constants/providers';
 import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import { StatusModule } from '@/core/order/status/infra/status.module';
+import { RoleProviders } from '@/core/establishment/role/application/constants/providers';
+import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
+import { RoleModule } from '@/core/establishment/role/infra/role.module';
+import { FindEstablishmentAdminEmailService } from '@/core/super-admin/establishment/application/services/find-establishment-admin-email.service';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
+import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { CityQuery } from '@/shared/application/queries/city.query';
 import { PlanQuery } from '@/shared/application/queries/plan.query';
 import { CnpjService } from '@/shared/application/services/cnpj.service';
+import { MailService } from '@/shared/application/services/mail.service';
 import { PaymentService } from '@/shared/application/services/payment.service';
 import { PostalCodeService } from '@/shared/application/services/postal-code.service';
 import { StorageService } from '@/shared/application/services/storage.service';
@@ -46,6 +55,7 @@ import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { EventsModule } from '@/shared/infra/events/events.module';
 import { CnpjModule } from '@/shared/infra/services/cnpj/cnpj-service.module';
+import { MailServiceModule } from '@/shared/infra/services/mail/mail.module';
 import { PaymentModule } from '@/shared/infra/services/payment/payment.module';
 import { PostalCodeModule } from '@/shared/infra/services/postal-code/postal-code.module';
 import { StorageModule } from '@/shared/infra/services/storage/storage.module';
@@ -69,6 +79,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     EventsModule,
     CollaboratorModule,
     StatusModule,
+    RoleModule,
+    MailServiceModule,
   ],
   controllers: [EstablishmentController],
   providers: [
@@ -91,6 +103,76 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.UNIT_OF_WORK,
         EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
         CollaboratorProviders.ACTIVATE_COLLABORATOR_ADMIN_SERVICE,
+      ],
+    },
+    {
+      provide: EstablishmentProviders.FIND_ESTABLISHMENT_ADMIN_EMAIL_SERVICE,
+      useFactory: (
+        roleRepository: RoleRepository,
+        collaboratorRepository: CollaboratorRepository,
+      ) => {
+        return new FindEstablishmentAdminEmailService(
+          roleRepository,
+          collaboratorRepository,
+        );
+      },
+      inject: [
+        RoleProviders.ROLE_REPOSITORY,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+      ],
+    },
+    {
+      provide:
+        EstablishmentProviders.COMPLETE_ESTABLISHMENT_REACTIVATION_SERVICE,
+      useFactory: (
+        uow: UnitOfWork,
+        establishmentRepository: EstablishmentRepository,
+        findEstablishmentAdminEmailService: FindEstablishmentAdminEmailService,
+        mailService: MailService,
+      ) => {
+        return new CompleteEstablishmentReactivationService(
+          uow,
+          establishmentRepository,
+          findEstablishmentAdminEmailService,
+          mailService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        EstablishmentProviders.FIND_ESTABLISHMENT_ADMIN_EMAIL_SERVICE,
+        Providers.MAIL_SERVICE,
+      ],
+    },
+    {
+      provide: ConfirmEstablishmentReactivationUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        establishmentRepository: EstablishmentRepository,
+        completeEstablishmentReactivationService: CompleteEstablishmentReactivationService,
+        findEstablishmentAdminEmailService: FindEstablishmentAdminEmailService,
+        paymentService: PaymentService,
+        mailService: MailService,
+        envConfigService: EnvConfigService,
+      ) => {
+        return new ConfirmEstablishmentReactivationUseCase(
+          uow,
+          establishmentRepository,
+          completeEstablishmentReactivationService,
+          findEstablishmentAdminEmailService,
+          paymentService,
+          mailService,
+          envConfigService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        EstablishmentProviders.COMPLETE_ESTABLISHMENT_REACTIVATION_SERVICE,
+        EstablishmentProviders.FIND_ESTABLISHMENT_ADMIN_EMAIL_SERVICE,
+        Providers.PAYMENT_SERVICE,
+        Providers.MAIL_SERVICE,
+        Providers.ENV_CONFIG_SERVICE,
       ],
     },
     {
@@ -385,6 +467,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     EstablishmentProviders.ACTIVATE_ESTABLISHMENT_SERVICE,
     EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
     EstablishmentProviders.ESTABLISHMENT_QUERY,
+    EstablishmentProviders.COMPLETE_ESTABLISHMENT_REACTIVATION_SERVICE,
   ],
 })
 export class EstablishmentModule {}

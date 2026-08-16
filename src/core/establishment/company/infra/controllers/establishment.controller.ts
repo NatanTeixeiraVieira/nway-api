@@ -1,4 +1,6 @@
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
+import { ConfirmEstablishmentReactivationUseCase } from '@/core/establishment/company/application/usecases/confirm-reactivation/confirm-establishment-reactivation.usecase';
+import { ConfirmEstablishmentReactivationDto } from '@/core/establishment/company/infra/dtos/confirm-establishment-reactivation.dto';
 import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
 import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
 import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
@@ -48,6 +50,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
 
 @Controller('establishment')
 export class EstablishmentController {
@@ -66,7 +69,24 @@ export class EstablishmentController {
     private readonly deactivateAccountUseCase: DeactivateAccountUseCase,
     private readonly searchEstablishmentsUseCase: SearchEstablishmentsUseCase,
     private readonly findEstablishmentBySlugUseCase: FindEstablishmentBySlugUseCase,
+    private readonly confirmEstablishmentReactivationUseCase: ConfirmEstablishmentReactivationUseCase,
   ) {}
+
+  @ApiOperation({
+    summary:
+      'Confirm the single-use reactivation link sent after a super-admin starts reactivation (RF031)',
+  })
+  @Public()
+  @Post('/:id/confirm-reactivation')
+  async confirmReactivation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ConfirmEstablishmentReactivationDto,
+  ) {
+    return await this.confirmEstablishmentReactivationUseCase.execute({
+      establishmentId: id,
+      token: dto.token,
+    });
+  }
 
   @Public()
   @Get('/search')

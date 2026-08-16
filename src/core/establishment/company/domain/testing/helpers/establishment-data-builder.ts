@@ -67,6 +67,11 @@ export function EstablishmentDataBuilder(
     faviconImagePath: null,
     suspendedAt: null,
     suspensionExpiresAt: null,
+    deactivatedAt: null,
+    reactivationRequestedAt: null,
+    reactivationToken: null,
+    reactivationTokenCreatedAt: null,
+    stripeCustomerId: null,
     ...props,
   });
 }

@@ -51,13 +51,26 @@ export type EstablishmentProps = {
   openingHours: OpeningHour[];
   suspendedAt: Date | null;
   suspensionExpiresAt: Date | null;
+  deactivatedAt: Date | null;
+  reactivationRequestedAt: Date | null;
+  reactivationToken: string | null;
+  reactivationTokenCreatedAt: Date | null;
+  stripeCustomerId: string | null;
 };
+
+export const reactivationTokenExpiresTimeInMs = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 type ActivateCommand = {
   payerName: string;
   payerEmail: string;
   nextDueDate: Date;
   subscriptionId: string;
+  stripeCustomerId?: string;
+};
+
+type CompleteReactivationCommand = {
+  subscriptionId: string;
+  nextDueDate: Date;
 };
 
 type ConfigurePersonalizationCommand = {
@@ -132,6 +145,9 @@ export class Establishment extends AggregateRoot<
     });
     this.props.nextDueDate = command.nextDueDate;
     this.props.subscriptionId = command.subscriptionId;
+    if (command.stripeCustomerId) {
+      this.props.stripeCustomerId = command.stripeCustomerId;
+    }
     this.validate();
   }
 
@@ -144,10 +160,17 @@ export class Establishment extends AggregateRoot<
   }
 
   isEnabled(): boolean {
-    return !!this.active && !this.isCurrentlySuspended();
+    return (
+      !!this.active && !this.isCurrentlySuspended() && !this.props.deactivatedAt
+    );
   }
 
   suspend(props: { expiresAt: Date }): void {
+    if (this.props.deactivatedAt) {
+      this.notification.addError(EstablishmentErrorCode.ALREADY_DEACTIVATED);
+      return;
+    }
+
     if (this.isCurrentlySuspended()) {
       this.notification.addError(EstablishmentErrorCode.ALREADY_SUSPENDED);
       return;
@@ -185,6 +208,66 @@ export class Establishment extends AggregateRoot<
     }
 
     return true;
+  }
+
+  deactivatePermanently(): void {
+    if (this.props.deactivatedAt) {
+      this.notification.addError(EstablishmentErrorCode.ALREADY_DEACTIVATED);
+      return;
+    }
+
+    this.props.deactivatedAt = new Date();
+    this.validate();
+  }
+
+  startReactivationProcess(token: string): void {
+    if (!this.props.deactivatedAt) {
+      this.notification.addError(EstablishmentErrorCode.NOT_DEACTIVATED);
+      return;
+    }
+
+    this.props.reactivationRequestedAt = new Date();
+    this.props.reactivationToken = token;
+    this.props.reactivationTokenCreatedAt = new Date();
+    this.validate();
+  }
+
+  // Invalidates the token immediately on match, independent of whatever
+  // happens next with billing (see completeReactivation) — this is what
+  // makes the confirmation link single-use.
+  confirmReactivation(token: string): void {
+    const isTokenInvalid =
+      !this.props.reactivationToken ||
+      !this.props.reactivationTokenCreatedAt ||
+      Date.now() - this.props.reactivationTokenCreatedAt.getTime() >
+        reactivationTokenExpiresTimeInMs;
+
+    if (!isTokenInvalid && token === this.props.reactivationToken) {
+      this.props.reactivationToken = null;
+      this.props.reactivationTokenCreatedAt = null;
+      this.validate();
+      return;
+    }
+
+    this.notification.addError(
+      EstablishmentErrorCode.REACTIVATION_TOKEN_INVALID_OR_EXPIRED,
+    );
+  }
+
+  completeReactivation(command: CompleteReactivationCommand): void {
+    this.props.deactivatedAt = null;
+    this.props.reactivationRequestedAt = null;
+    this.props.subscriptionId = command.subscriptionId;
+    this.props.nextDueDate = command.nextDueDate;
+    this.validate();
+  }
+
+  isCurrentlyDeactivated(): boolean {
+    return !!this.props.deactivatedAt;
+  }
+
+  isReactivationPending(): boolean {
+    return !!this.props.deactivatedAt && !!this.props.reactivationRequestedAt;
   }
 
   configurePersonalization(command: ConfigurePersonalizationCommand): void {

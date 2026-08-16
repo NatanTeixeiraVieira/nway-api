@@ -106,6 +106,11 @@ export class EstablishmentFactory {
       openingHours: [],
       suspendedAt: null,
       suspensionExpiresAt: null,
+      deactivatedAt: null,
+      reactivationRequestedAt: null,
+      reactivationToken: null,
+      reactivationTokenCreatedAt: null,
+      stripeCustomerId: null,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),

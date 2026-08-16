@@ -11,6 +11,7 @@ type Params = {
   payerName: string;
   nextDueDate: Date;
   subscriptionId: string;
+  stripeCustomerId?: string;
 };
 
 export class ActivateEstablishmentService {
@@ -37,6 +38,7 @@ export class ActivateEstablishmentService {
       payerName: params.payerName,
       payerEmail: params.payerEmail,
       subscriptionId: params.subscriptionId,
+      stripeCustomerId: params.stripeCustomerId,
     });
 
     return await this.uow.do(async () => {

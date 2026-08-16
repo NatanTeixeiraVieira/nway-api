@@ -1,8 +1,12 @@
+import { DeactivateEstablishmentUseCase } from '@/core/super-admin/establishment/application/usecases/deactivate-establishment/deactivate-establishment.usecase';
 import { FindEstablishmentDetailUseCase } from '@/core/super-admin/establishment/application/usecases/find-establishment-detail/find-establishment-detail.usecase';
 import { ListEstablishmentsUseCase } from '@/core/super-admin/establishment/application/usecases/list-establishments/list-establishments.usecase';
+import { RemoveEstablishmentDeactivationUseCase } from '@/core/super-admin/establishment/application/usecases/remove-establishment-deactivation/remove-establishment-deactivation.usecase';
 import { RemoveEstablishmentSuspensionUseCase } from '@/core/super-admin/establishment/application/usecases/remove-establishment-suspension/remove-establishment-suspension.usecase';
 import { SuspendEstablishmentUseCase } from '@/core/super-admin/establishment/application/usecases/suspend-establishment/suspend-establishment.usecase';
+import { DeactivateEstablishmentDto } from '@/core/super-admin/establishment/infra/dtos/deactivate-establishment.dto';
 import { ListEstablishmentsQueryDto } from '@/core/super-admin/establishment/infra/dtos/list-establishments-query.dto';
+import { RemoveEstablishmentDeactivationDto } from '@/core/super-admin/establishment/infra/dtos/remove-establishment-deactivation.dto';
 import { RemoveEstablishmentSuspensionDto } from '@/core/super-admin/establishment/infra/dtos/remove-establishment-suspension.dto';
 import { SuspendEstablishmentDto } from '@/core/super-admin/establishment/infra/dtos/suspend-establishment.dto';
 import { EstablishmentDetailPresenter } from '@/core/super-admin/establishment/infra/presenters/establishment-detail.presenter';
@@ -36,6 +40,8 @@ export class SuperAdminEstablishmentController {
     private readonly findEstablishmentDetailUseCase: FindEstablishmentDetailUseCase,
     private readonly suspendEstablishmentUseCase: SuspendEstablishmentUseCase,
     private readonly removeEstablishmentSuspensionUseCase: RemoveEstablishmentSuspensionUseCase,
+    private readonly deactivateEstablishmentUseCase: DeactivateEstablishmentUseCase,
+    private readonly removeEstablishmentDeactivationUseCase: RemoveEstablishmentDeactivationUseCase,
   ) {}
 
   @ApiOperation({ summary: 'List establishments (paginated, searchable)' })
@@ -87,6 +93,35 @@ export class SuperAdminEstablishmentController {
     @Body() dto: RemoveEstablishmentSuspensionDto,
   ): Promise<void> {
     await this.removeEstablishmentSuspensionUseCase.execute({
+      establishmentId: id,
+      reason: dto.reason,
+    });
+  }
+
+  @ApiOperation({ summary: 'Permanently deactivate an establishment' })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('/:id/deactivate')
+  async deactivate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DeactivateEstablishmentDto,
+  ): Promise<void> {
+    await this.deactivateEstablishmentUseCase.execute({
+      establishmentId: id,
+      reason: dto.reason,
+    });
+  }
+
+  @ApiOperation({
+    summary:
+      'Start the reactivation process for a deactivated establishment (does not reactivate immediately — sends a confirmation link)',
+  })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('/:id/remove-deactivation')
+  async removeDeactivation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RemoveEstablishmentDeactivationDto,
+  ): Promise<void> {
+    await this.removeEstablishmentDeactivationUseCase.execute({
       establishmentId: id,
       reason: dto.reason,
     });

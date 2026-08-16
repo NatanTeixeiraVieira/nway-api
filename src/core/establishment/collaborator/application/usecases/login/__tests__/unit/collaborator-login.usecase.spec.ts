@@ -120,6 +120,63 @@ describe('CollaboratorLoginUseCase unit tests', () => {
     expect(authTokenService.setTokensInCookies).not.toHaveBeenCalled();
   });
 
+  it('should reject with a distinct error and not issue tokens when the password is correct but the establishment is deactivated', async () => {
+    establishmentRepository.findById.mockResolvedValueOnce(
+      EstablishmentDataBuilder({
+        ...activeEstablishmentProps,
+        deactivatedAt: new Date(),
+      }),
+    );
+
+    await expect(
+      sut.execute({ email: 'collaborator@example.com', password: '12345678' }),
+    ).rejects.toThrow(
+      new UnauthorizedError(
+        CollaboratorErrorCode.COLLABORATOR_ESTABLISHMENT_DEACTIVATED,
+      ),
+    );
+
+    expect(authTokenService.setTokensInCookies).not.toHaveBeenCalled();
+  });
+
+  it('should reject with a distinct error when the password is correct but the establishment is reactivation_pending', async () => {
+    establishmentRepository.findById.mockResolvedValueOnce(
+      EstablishmentDataBuilder({
+        ...activeEstablishmentProps,
+        deactivatedAt: new Date(),
+        reactivationRequestedAt: new Date(),
+      }),
+    );
+
+    await expect(
+      sut.execute({ email: 'collaborator@example.com', password: '12345678' }),
+    ).rejects.toThrow(
+      new UnauthorizedError(
+        CollaboratorErrorCode.COLLABORATOR_ESTABLISHMENT_REACTIVATION_PENDING,
+      ),
+    );
+
+    expect(authTokenService.setTokensInCookies).not.toHaveBeenCalled();
+  });
+
+  it('should never leak deactivation status when the password is wrong', async () => {
+    establishmentRepository.findById.mockResolvedValueOnce(
+      EstablishmentDataBuilder({
+        ...activeEstablishmentProps,
+        deactivatedAt: new Date(),
+      }),
+    );
+    authService.login.mockRejectedValueOnce(new Error('invalid_grant'));
+
+    await expect(
+      sut.execute({ email: 'collaborator@example.com', password: 'wrong' }),
+    ).rejects.toThrow(
+      new UnauthorizedError(CollaboratorErrorCode.INVALID_EMAIL_OR_PASSWORD),
+    );
+
+    expect(establishmentRepository.findById).not.toHaveBeenCalled();
+  });
+
   it('should allow login once the suspension has already expired, even before the reactivation job runs', async () => {
     establishmentRepository.findById.mockResolvedValueOnce(
       EstablishmentDataBuilder({

@@ -2,6 +2,9 @@ import { EnvConfigService } from '@/shared/application/env-config/env-config.ser
 import {
   CancelSubscriptionParams,
   CompleteSubscriptionParams,
+  CreatePaymentUpdateCheckoutSessionParams,
+  CreateSubscriptionForCustomerParams,
+  CreateSubscriptionForCustomerResult,
   CreateSubscriptionParams,
   CreateSubscriptionResponse,
   PaymentService,
@@ -45,10 +48,82 @@ export class PaymentStripeService implements PaymentService {
 
   async cancelSubscription({
     subscriptionId,
+    immediately,
   }: CancelSubscriptionParams): Promise<void> {
+    if (immediately) {
+      await this.stripe.subscriptions.cancel(subscriptionId);
+      return;
+    }
+
     await this.stripe.subscriptions.update(subscriptionId, {
       cancel_at_period_end: true,
     });
+  }
+
+  async findCustomerIdFromSubscription(
+    subscriptionId: string,
+  ): Promise<string | null> {
+    try {
+      const subscription =
+        await this.stripe.subscriptions.retrieve(subscriptionId);
+
+      return typeof subscription.customer === 'string'
+        ? subscription.customer
+        : subscription.customer.id;
+    } catch {
+      return null;
+    }
+  }
+
+  async createSubscriptionForCustomer({
+    customerId,
+    planId,
+  }: CreateSubscriptionForCustomerParams): Promise<CreateSubscriptionForCustomerResult> {
+    try {
+      const subscription = await this.stripe.subscriptions.create({
+        customer: customerId,
+        items: [{ price: planId }],
+        payment_behavior: 'error_if_incomplete',
+        collection_method: 'charge_automatically',
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      return {
+        subscriptionId: subscription.id,
+        nextDueDate: new Date(
+          subscription.items.data[0].current_period_end * 1000,
+        ),
+      };
+    } catch {
+      return { requiresAction: true };
+    }
+  }
+
+  async createPaymentUpdateCheckoutSession({
+    customerId,
+    planId,
+    successUrl,
+    cancelUrl,
+    metadata,
+  }: CreatePaymentUpdateCheckoutSessionParams): Promise<CreateSubscriptionResponse> {
+    const session = await this.stripe.checkout.sessions.create({
+      customer: customerId,
+      line_items: [
+        {
+          price: planId,
+          quantity: 1,
+        },
+      ],
+      mode: 'subscription',
+      payment_method_types: ['card'],
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      metadata,
+    });
+
+    return {
+      url: session.url,
+    };
   }
 
   async event({
@@ -71,6 +146,7 @@ export class PaymentStripeService implements PaymentService {
           const {
             metadata,
             customer_details,
+            customer: customerId,
             subscription: subscriptionId,
           } = event.data.object;
 
@@ -85,6 +161,7 @@ export class PaymentStripeService implements PaymentService {
               name: customer_details?.name,
             },
             subscriptionId: subscriptionId as string,
+            customerId: customerId as string,
             nextDueDate: new Date(
               subscription.items.data[0].current_period_end * 1000,
             ),

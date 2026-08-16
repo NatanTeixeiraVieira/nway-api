@@ -48,10 +48,23 @@ export class CollaboratorLoginUseCase implements UseCase<Input, Output> {
     }
 
     // Only checked after the password is confirmed correct - a suspended
-    // establishment must not leak its status to a wrong-password attempt.
+    // or deactivated establishment must not leak its status to a
+    // wrong-password attempt.
     const establishment = await this.establishmentRepository.findById(
       collaborator.establishmentId,
     );
+
+    if (establishment?.isReactivationPending()) {
+      throw new UnauthorizedError(
+        CollaboratorErrorCode.COLLABORATOR_ESTABLISHMENT_REACTIVATION_PENDING,
+      );
+    }
+
+    if (establishment?.isCurrentlyDeactivated()) {
+      throw new UnauthorizedError(
+        CollaboratorErrorCode.COLLABORATOR_ESTABLISHMENT_DEACTIVATED,
+      );
+    }
 
     if (establishment?.isCurrentlySuspended()) {
       throw new UnauthorizedError(

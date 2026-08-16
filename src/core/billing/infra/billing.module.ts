@@ -5,6 +5,8 @@ import { InitEstablishmentRegisterCheckoutUseCase } from '@/core/billing/applica
 import { BillingRepository } from '@/core/billing/domain/repositories/billing.repository';
 import { BillingTypeOrmRepository } from '@/core/billing/infra/database/typeorm/repositories/billing-typeorm.repository';
 import { EstablishmentPaymentCompletedEstablishmentBCService } from '@/core/billing/infra/services/establishment-payment-completed/establishment-bc/establishment-payment-completed-establishment-bc.service';
+import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
+import { CompleteEstablishmentReactivationService } from '@/core/establishment/company/application/services/complete-establishment-reactivation.service';
 import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
@@ -46,15 +48,18 @@ import { BillingController } from './controllers/billing.controller';
       useFactory: (
         paymentService: PaymentService,
         establishmentPaymentCompletedService: EstablishmentPaymentCompletedService,
+        completeEstablishmentReactivationService: CompleteEstablishmentReactivationService,
       ) => {
         return new EstablishmentRegisterWebhookUseCase(
           paymentService,
           establishmentPaymentCompletedService,
+          completeEstablishmentReactivationService,
         );
       },
       inject: [
         Providers.PAYMENT_SERVICE,
         EstablishmentPaymentCompletedEstablishmentBCService,
+        EstablishmentProviders.COMPLETE_ESTABLISHMENT_REACTIVATION_SERVICE,
       ],
     },
   ],

@@ -13,6 +13,8 @@ export type SuperAdminEstablishmentListItem = {
   active: boolean;
   suspended: boolean;
   suspensionExpiresAt: Date | null;
+  deactivated: boolean;
+  reactivationPending: boolean;
 };
 
 export type SuperAdminEstablishmentDetail = SuperAdminEstablishmentListItem & {

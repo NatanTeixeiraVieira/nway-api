@@ -99,6 +99,11 @@ export class EstablishmentTypeOrmRepositoryMapper {
       faviconImagePath: schema.faviconImagePath,
       suspendedAt: schema.suspendedAt,
       suspensionExpiresAt: schema.suspensionExpiresAt,
+      deactivatedAt: schema.deactivatedAt,
+      reactivationRequestedAt: schema.reactivationRequestedAt,
+      reactivationToken: schema.reactivationToken,
+      reactivationTokenCreatedAt: schema.reactivationTokenCreatedAt,
+      stripeCustomerId: schema.stripeCustomerId,
       audit: {
         createdAt: schema.createdAt!,
         updatedAt: schema.updatedAt!,
@@ -151,6 +156,11 @@ export class EstablishmentTypeOrmRepositoryMapper {
       faviconImagePath: aggregate.faviconImagePath,
       suspendedAt: aggregate.suspendedAt,
       suspensionExpiresAt: aggregate.suspensionExpiresAt,
+      deactivatedAt: aggregate.deactivatedAt,
+      reactivationRequestedAt: aggregate.reactivationRequestedAt,
+      reactivationToken: aggregate.reactivationToken,
+      reactivationTokenCreatedAt: aggregate.reactivationTokenCreatedAt,
+      stripeCustomerId: aggregate.stripeCustomerId,
       plan: PlanSchema.from({ id: aggregate.planId.value }),
       openingHours: aggregate.openingHours.map(
         (openingHour) =>

@@ -261,6 +261,43 @@ export class EstablishmentSchema extends EstablishmentRefSchema<EstablishmentSch
   })
   suspensionExpiresAt: Date | null;
 
+  @Column({
+    name: 'deactivated_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  deactivatedAt: Date | null;
+
+  @Column({
+    name: 'reactivation_requested_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  reactivationRequestedAt: Date | null;
+
+  @Column({
+    name: 'reactivation_token',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  reactivationToken: string | null;
+
+  @Column({
+    name: 'reactivation_token_created_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  reactivationTokenCreatedAt: Date | null;
+
+  @Column({
+    name: 'stripe_customer_id',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  stripeCustomerId: string | null;
+
   @OneToMany(
     () => OpeningHourSchema,
     (openingHours) => openingHours.establishment,

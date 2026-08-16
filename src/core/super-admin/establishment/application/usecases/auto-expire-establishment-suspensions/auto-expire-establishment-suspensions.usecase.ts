@@ -33,6 +33,7 @@ export class AutoExpireEstablishmentSuspensionsUseCase implements UseCase<
         const suspension =
           await this.establishmentSuspensionRepository.findOpenByEstablishmentId(
             establishmentId,
+            'suspension',
           );
 
         if (!suspension) continue;

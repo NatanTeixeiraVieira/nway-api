@@ -7,8 +7,10 @@ import { MailService } from '@/shared/application/services/mail.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { Id } from '@/shared/domain/vos/id.vo';
 
-const SUSPENSION_CANCELATION_REASON =
+export const SUSPENSION_CANCELATION_REASON =
   'Estabelecimento suspenso pela plataforma.';
+export const DEACTIVATION_CANCELATION_REASON =
+  'Estabelecimento desativado pela plataforma.';
 
 export class CancelOrdersBySuspensionService {
   constructor(
@@ -20,7 +22,10 @@ export class CancelOrdersBySuspensionService {
     private readonly mailService: MailService,
   ) {}
 
-  async execute(establishmentId: Id): Promise<void> {
+  async execute(
+    establishmentId: Id,
+    reason: string = SUSPENSION_CANCELATION_REASON,
+  ): Promise<void> {
     const finalStatus =
       await this.statusRepository.findFinalStatusByEstablishmentId(
         establishmentId,
@@ -33,7 +38,7 @@ export class CancelOrdersBySuspensionService {
 
     for (const order of orders) {
       try {
-        order.cancel(SUSPENSION_CANCELATION_REASON, 'system');
+        order.cancel(reason, 'system');
 
         if (order.hasErrors()) {
           console.log(

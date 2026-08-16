@@ -17,11 +17,20 @@ export class EstablishmentSuspensionSchema extends Schema<EstablishmentSuspensio
   @JoinColumn({ name: 'establishment_id' })
   private _establishment?: never;
 
+  @Column({
+    name: 'event_type',
+    type: 'varchar',
+    length: 20,
+    nullable: false,
+    default: 'suspension',
+  })
+  eventType: 'suspension' | 'deactivation';
+
   @Column({ name: 'suspended_at', type: 'timestamptz', nullable: false })
   suspendedAt: Date;
 
-  @Column({ name: 'expires_at', type: 'timestamptz', nullable: false })
-  expiresAt: Date;
+  @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
+  expiresAt: Date | null;
 
   @Column({ name: 'suspension_reason', type: 'text', nullable: false })
   suspensionReason: string;

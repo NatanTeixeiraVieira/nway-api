@@ -33,6 +33,17 @@ class EstablishmentListItemPresenter {
   })
   suspensionExpiresAt: Date | null;
 
+  @ApiProperty({
+    description: 'Whether the establishment is permanently deactivated',
+  })
+  deactivated: boolean;
+
+  @ApiProperty({
+    description:
+      'Whether reactivation was started but not yet confirmed/paid (still blocked)',
+  })
+  reactivationPending: boolean;
+
   constructor(item: SuperAdminEstablishmentListItem) {
     this.id = item.id;
     this.name = item.name;
@@ -42,6 +53,8 @@ class EstablishmentListItemPresenter {
     this.active = item.active;
     this.suspended = item.suspended;
     this.suspensionExpiresAt = item.suspensionExpiresAt;
+    this.deactivated = item.deactivated;
+    this.reactivationPending = item.reactivationPending;
   }
 }
 

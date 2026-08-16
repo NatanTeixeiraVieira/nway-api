@@ -46,6 +46,8 @@ export class SuperAdminEstablishmentTypeOrmQuery implements SuperAdminEstablishm
         'e.active AS active',
         'e.suspendedAt AS "suspendedAt"',
         'e.suspensionExpiresAt AS "suspensionExpiresAt"',
+        'e.deactivatedAt AS "deactivatedAt"',
+        'e.reactivationRequestedAt AS "reactivationRequestedAt"',
       ])
       .orderBy('e.createdAt', 'DESC');
 
@@ -99,6 +101,8 @@ export class SuperAdminEstablishmentTypeOrmQuery implements SuperAdminEstablishm
         'e.active AS active',
         'e.suspendedAt AS "suspendedAt"',
         'e.suspensionExpiresAt AS "suspensionExpiresAt"',
+        'e.deactivatedAt AS "deactivatedAt"',
+        'e.reactivationRequestedAt AS "reactivationRequestedAt"',
       ])
       .where('e.id = :id', { id: id.value })
       .getRawOne();
@@ -135,6 +139,8 @@ export class SuperAdminEstablishmentTypeOrmQuery implements SuperAdminEstablishm
     active: boolean | null;
     suspendedAt: Date | null;
     suspensionExpiresAt: Date | null;
+    deactivatedAt: Date | null;
+    reactivationRequestedAt: Date | null;
   }): SuperAdminEstablishmentListItem {
     const isCurrentlySuspended =
       !!row.suspendedAt &&
@@ -149,6 +155,8 @@ export class SuperAdminEstablishmentTypeOrmQuery implements SuperAdminEstablishm
       active: !!row.active,
       suspended: isCurrentlySuspended,
       suspensionExpiresAt: row.suspensionExpiresAt,
+      deactivated: !!row.deactivatedAt,
+      reactivationPending: !!row.deactivatedAt && !!row.reactivationRequestedAt,
     };
   }
 }

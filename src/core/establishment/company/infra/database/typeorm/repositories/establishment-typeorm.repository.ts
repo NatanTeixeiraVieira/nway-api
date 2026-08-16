@@ -136,6 +136,77 @@ export class EstablishmentTypeOrmRepository implements EstablishmentRepository {
     return rows.map((row) => ({ establishmentId: Id.ensure(row.id) }));
   }
 
+  async tryDeactivate(id: Id, deactivatedAt: Date): Promise<boolean> {
+    const result = await this.establishmentRepository
+      .createQueryBuilder()
+      .update(EstablishmentSchema)
+      .set({ deactivatedAt })
+      .where('id = :id', { id: id.value })
+      .andWhere('deactivated_at IS NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  async tryStartReactivation(
+    id: Id,
+    token: string,
+    tokenCreatedAt: Date,
+    requestedAt: Date,
+  ): Promise<boolean> {
+    const result = await this.establishmentRepository
+      .createQueryBuilder()
+      .update(EstablishmentSchema)
+      .set({
+        reactivationToken: token,
+        reactivationTokenCreatedAt: tokenCreatedAt,
+        reactivationRequestedAt: requestedAt,
+      })
+      .where('id = :id', { id: id.value })
+      .andWhere('deactivated_at IS NOT NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  async tryConsumeReactivationToken(
+    id: Id,
+    token: string,
+    cutoff: Date,
+  ): Promise<boolean> {
+    const result = await this.establishmentRepository
+      .createQueryBuilder()
+      .update(EstablishmentSchema)
+      .set({ reactivationToken: null, reactivationTokenCreatedAt: null })
+      .where('id = :id', { id: id.value })
+      .andWhere('reactivation_token = :token', { token })
+      .andWhere('reactivation_token_created_at > :cutoff', { cutoff })
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  async tryCompleteReactivation(
+    id: Id,
+    subscriptionId: string,
+    nextDueDate: Date,
+  ): Promise<boolean> {
+    const result = await this.establishmentRepository
+      .createQueryBuilder()
+      .update(EstablishmentSchema)
+      .set({
+        deactivatedAt: null,
+        reactivationRequestedAt: null,
+        subscriptionId,
+        nextDueDate,
+      })
+      .where('id = :id', { id: id.value })
+      .andWhere('deactivated_at IS NOT NULL')
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
   private getRelations(): FindOptionsRelations<EstablishmentSchema> {
     return {
       openingHours: {

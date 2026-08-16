@@ -4,6 +4,7 @@ export type ActivateParams = {
   payerName: string;
   nextDueDate: Date;
   subscriptionId: string;
+  stripeCustomerId?: string;
 };
 
 export interface EstablishmentPaymentCompletedService {

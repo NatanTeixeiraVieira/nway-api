@@ -31,6 +31,17 @@ export class EstablishmentDetailPresenter {
   })
   suspensionExpiresAt: Date | null;
 
+  @ApiProperty({
+    description: 'Whether the establishment is permanently deactivated',
+  })
+  deactivated: boolean;
+
+  @ApiProperty({
+    description:
+      'Whether reactivation was started but not yet confirmed/paid (still blocked)',
+  })
+  reactivationPending: boolean;
+
   @ApiProperty({ description: 'Total registered products' })
   productsCount: number;
 
@@ -46,6 +57,8 @@ export class EstablishmentDetailPresenter {
     this.active = output.active;
     this.suspended = output.suspended;
     this.suspensionExpiresAt = output.suspensionExpiresAt;
+    this.deactivated = output.deactivated;
+    this.reactivationPending = output.reactivationPending;
     this.productsCount = output.productsCount;
     this.ordersCount = output.ordersCount;
   }

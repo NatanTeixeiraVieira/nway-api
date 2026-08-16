@@ -1,4 +1,5 @@
 import { EstablishmentPaymentCompletedService } from '@/core/billing/application/services/establishment-payment-completed.service';
+import { CompleteEstablishmentReactivationService } from '@/core/establishment/company/application/services/complete-establishment-reactivation.service';
 import {
   OnSubscriptionSuccessParams,
   PaymentService,
@@ -14,6 +15,7 @@ type Output = void;
 
 type SuccessMetadata = {
   id: string;
+  purpose?: 'reactivation';
 };
 
 export class EstablishmentRegisterWebhookUseCase implements UseCase<
@@ -23,6 +25,7 @@ export class EstablishmentRegisterWebhookUseCase implements UseCase<
   constructor(
     private readonly paymentService: PaymentService,
     private readonly establishmentPaymentCompletedService: EstablishmentPaymentCompletedService,
+    private readonly completeEstablishmentReactivationService: CompleteEstablishmentReactivationService,
   ) {}
 
   async execute({ body, signature }: Input): Promise<void> {
@@ -40,13 +43,24 @@ export class EstablishmentRegisterWebhookUseCase implements UseCase<
     payer,
     nextDueDate,
     subscriptionId,
+    customerId,
   }: OnSubscriptionSuccessParams<SuccessMetadata>) {
+    if (metadata.purpose === 'reactivation') {
+      await this.completeEstablishmentReactivationService.complete({
+        establishmentId: metadata.id,
+        subscriptionId,
+        nextDueDate,
+      });
+      return;
+    }
+
     await this.establishmentPaymentCompletedService.activate({
       establishmentId: metadata.id,
       payerEmail: payer.email!,
       payerName: payer.name!,
       nextDueDate,
       subscriptionId,
+      stripeCustomerId: customerId,
     });
   }
 

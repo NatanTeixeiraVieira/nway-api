@@ -9,6 +9,7 @@ export class EstablishmentSuspensionTypeOrmRepositoryMapper {
     return new EstablishmentSuspension({
       id: schema.id,
       establishmentId: Id.ensure(schema.establishmentId),
+      eventType: schema.eventType,
       suspendedAt: schema.suspendedAt,
       expiresAt: schema.expiresAt,
       suspensionReason: schema.suspensionReason,
@@ -27,6 +28,7 @@ export class EstablishmentSuspensionTypeOrmRepositoryMapper {
     return new EstablishmentSuspensionSchema({
       id: aggregate.id.value,
       establishmentId: aggregate.establishmentId.value,
+      eventType: aggregate.eventType,
       suspendedAt: aggregate.suspendedAt,
       expiresAt: aggregate.expiresAt,
       suspensionReason: aggregate.suspensionReason,

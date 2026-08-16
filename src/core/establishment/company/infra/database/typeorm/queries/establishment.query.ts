@@ -67,7 +67,8 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
       .where('e.active = :active', { active: true })
       .andWhere('(e.suspendedAt IS NULL OR e.suspensionExpiresAt <= :now)', {
         now: new Date(),
-      });
+      })
+      .andWhere('e.deactivatedAt IS NULL');
 
     if (options.search) {
       queryBuilder.andWhere(
@@ -190,6 +191,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
       .andWhere('(e.suspendedAt IS NULL OR e.suspensionExpiresAt <= :now)', {
         now: new Date(),
       })
+      .andWhere('e.deactivatedAt IS NULL')
       .getExists();
   }
 
@@ -201,6 +203,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
       .andWhere('(e.suspendedAt IS NULL OR e.suspensionExpiresAt <= :now)', {
         now: new Date(),
       })
+      .andWhere('e.deactivatedAt IS NULL')
       .getExists();
   }
 
@@ -213,6 +216,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
         active: true,
         suspendedAt: true,
         suspensionExpiresAt: true,
+        deactivatedAt: true,
       },
       where: { slug },
     });
@@ -222,7 +226,12 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
       (!establishment.suspensionExpiresAt ||
         establishment.suspensionExpiresAt > new Date());
 
-    if (!establishment || !establishment.active || isCurrentlySuspended) {
+    if (
+      !establishment ||
+      !establishment.active ||
+      isCurrentlySuspended ||
+      establishment.deactivatedAt
+    ) {
       return null;
     }
 
