@@ -51,6 +51,29 @@ describe('Promotion VO unit tests', () => {
     );
   });
 
+  it('should reject a percent value above 100', () => {
+    const promotion = new Promotion({
+      ...validProps(),
+      type: 'percent',
+      value: 150,
+    });
+
+    expect(promotion.notification.hasErrors()).toBe(true);
+    expect(promotion.notification.toJSON()).toContain(
+      ProductErrorCode.INVALID_PROMOTION_VALUE,
+    );
+  });
+
+  it('should accept a fixed value discount above 100', () => {
+    const promotion = new Promotion({
+      ...validProps(),
+      type: 'value',
+      value: 150,
+    });
+
+    expect(promotion.notification.hasErrors()).toBe(false);
+  });
+
   it('should reject when endAt equals startAt', () => {
     const sameInstant = new Date('2026-01-15');
     const promotion = new Promotion({

@@ -38,7 +38,24 @@ class ProductValidator extends ClassValidatorFields {
     const newFields = fields?.length ? fields : undefined;
 
     this.validateImagesQuantity(notification, data);
+    this.validatePromotionValue(notification, data);
     return super.validate(notification, new ProductRules(data), newFields);
+  }
+
+  private validatePromotionValue(
+    notification: Notification,
+    data: Product,
+  ): void {
+    if (
+      data.promotion &&
+      data.promotion.type === 'value' &&
+      data.promotion.value > data.price
+    ) {
+      notification.addError(
+        ProductErrorCode.INVALID_PROMOTION_VALUE,
+        'promotion',
+      );
+    }
   }
 
   private validateImagesQuantity(

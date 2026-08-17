@@ -36,6 +36,7 @@ export type FindPublishedProductByIdOutputRelatedProduct = {
   price: number;
   finalPrice: number;
   discountPercent: number | null;
+  showOriginalPrice: boolean;
   mainImageUrl: string | null;
   canBeReviewed: boolean;
   averageRating: number | null;
@@ -51,6 +52,7 @@ export type FindPublishedProductByIdOutput = {
   price: number;
   finalPrice: number;
   discountPercent: number | null;
+  showOriginalPrice: boolean;
   images: FindPublishedProductByIdOutputImage[];
   categories: FindPublishedProductByIdOutputCategory[];
   relatedProducts: FindPublishedProductByIdOutputRelatedProduct[];
@@ -149,6 +151,9 @@ export class FindPublishedProductByIdUseCase implements UseCase<
       price: product.price,
       finalPrice: activePromotion?.finalPrice ?? product.price,
       discountPercent: activePromotion?.discountPercent ?? null,
+      showOriginalPrice: activePromotion
+        ? product.promotionShowOriginal
+        : false,
       images: product.images.map((image) => ({
         id: image.id,
         position: image.position,
@@ -174,6 +179,9 @@ export class FindPublishedProductByIdUseCase implements UseCase<
           price: item.price,
           finalPrice: itemActivePromotion?.finalPrice ?? item.price,
           discountPercent: itemActivePromotion?.discountPercent ?? null,
+          showOriginalPrice: itemActivePromotion
+            ? item.promotionShowOriginal
+            : false,
           mainImageUrl: item.mainImagePath
             ? this.storageService.getUrl(item.mainImagePath)
             : null,

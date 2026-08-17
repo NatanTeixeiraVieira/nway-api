@@ -28,13 +28,34 @@ export class StorageSupabaseService implements StorageService {
     filesList: Buffer[],
     establishmetId: Id,
   ): Promise<UploadProductImagesResponse[]> {
-    const paths = await Promise.all(
+    const settled = await Promise.allSettled(
       filesList.map((file) =>
         this.uploadImage(file, 'product-images', establishmetId.value),
       ),
     );
 
-    return paths;
+    const uploaded: UploadProductImagesResponse[] = [];
+    let firstError: unknown;
+
+    for (const result of settled) {
+      if (result.status === 'fulfilled') {
+        uploaded.push(result.value);
+      } else if (!firstError) {
+        firstError = result.reason;
+      }
+    }
+
+    if (firstError) {
+      if (uploaded.length > 0) {
+        await this.deleteProductImages(uploaded.map(({ path }) => path)).catch(
+          () => {},
+        );
+      }
+
+      throw firstError;
+    }
+
+    return uploaded;
   }
 
   async uploadLogo(

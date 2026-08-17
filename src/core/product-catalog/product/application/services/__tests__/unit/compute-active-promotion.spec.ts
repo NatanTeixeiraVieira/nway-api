@@ -40,6 +40,26 @@ describe('computeActivePromotion unit tests', () => {
     ).toBeNull();
   });
 
+  it('should already be active for the whole UTC day the promotion starts on, even if now is earlier in the day than the stored start time', () => {
+    const product = makeProduct({
+      promotionStartAt: new Date('2024-01-15T15:00:00Z'),
+    });
+
+    expect(
+      computeActivePromotion(product, new Date('2024-01-15T02:00:00Z')),
+    ).not.toBeNull();
+  });
+
+  it('should still be active for the whole UTC day the promotion ends on, even if now is later in the day than the stored end time', () => {
+    const product = makeProduct({
+      promotionEndAt: new Date('2024-01-15T08:00:00Z'),
+    });
+
+    expect(
+      computeActivePromotion(product, new Date('2024-01-15T23:00:00Z')),
+    ).not.toBeNull();
+  });
+
   it('should compute the final price and discount percent for a percent-type promotion', () => {
     const product = makeProduct({
       price: 100,

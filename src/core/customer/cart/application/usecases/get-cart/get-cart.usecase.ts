@@ -17,7 +17,10 @@ export type GetCartItemOutput = {
   productId: string;
   name: string;
   mainImageUrl: string | null;
+  originalPrice: number;
   unitPrice: number;
+  discountPercent: number | null;
+  showOriginalPrice: boolean;
   quantity: number;
   subtotal: number;
   active: boolean;
@@ -58,7 +61,10 @@ export class GetCartUseCase implements UseCase<Input, GetCartOutput> {
         mainImageUrl: item.mainImagePath
           ? this.storageService.getUrl(item.mainImagePath)
           : null,
+        originalPrice: item.price,
         unitPrice,
+        discountPercent: activePromotion?.discountPercent ?? null,
+        showOriginalPrice: activePromotion ? item.promotionShowOriginal : false,
         quantity: item.quantity,
         subtotal: Math.round(unitPrice * item.quantity * 100) / 100,
         active: item.active,

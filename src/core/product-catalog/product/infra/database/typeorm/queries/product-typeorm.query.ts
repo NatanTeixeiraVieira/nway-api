@@ -24,7 +24,9 @@ const EFFECTIVE_PRICE_SQL = `
     WHEN p.promotion_active = true
      AND p.promotion_start_at IS NOT NULL
      AND p.promotion_end_at IS NOT NULL
-     AND :now BETWEEN p.promotion_start_at AND p.promotion_end_at
+     AND (:now AT TIME ZONE 'UTC')::date
+         BETWEEN (p.promotion_start_at AT TIME ZONE 'UTC')::date
+             AND (p.promotion_end_at AT TIME ZONE 'UTC')::date
     THEN CASE
       WHEN p.promotion_type = 'percent' THEN p.price * (1 - p.promotion_value / 100)
       ELSE GREATEST(p.price - p.promotion_value, 0)
@@ -186,6 +188,7 @@ export class ProductTypeOrmQuery implements ProductQuery {
         'p.promotionType',
         'p.createdAt',
         'p.promotionValue',
+        'p.promotionShowOriginal',
         'p.promotionActive',
         'p.promotionStartAt',
         'p.promotionEndAt',
@@ -303,6 +306,7 @@ export class ProductTypeOrmQuery implements ProductQuery {
         'p.price',
         'p.promotionType',
         'p.promotionValue',
+        'p.promotionShowOriginal',
         'p.promotionActive',
         'p.promotionStartAt',
         'p.promotionEndAt',

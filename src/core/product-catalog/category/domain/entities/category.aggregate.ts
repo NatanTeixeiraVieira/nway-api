@@ -96,6 +96,9 @@ export class Category extends AggregateRoot<CategoryProps, CategoryAudit> {
   }
 
   vinculateProductInCategory(props: VinculateProductInCategoryCommand) {
+    this.props.products = this.products.filter(
+      (product) => !product.productId.equals(props.productId),
+    );
     this.products.push(
       new CategoryProducts({
         position: props.position,

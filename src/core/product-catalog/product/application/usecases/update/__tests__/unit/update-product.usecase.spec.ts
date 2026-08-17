@@ -80,7 +80,7 @@ describe('UpdateProductUseCase unit tests', () => {
 
     storageService = {
       uploadProductImages: jest.fn().mockResolvedValue([]),
-      deleteProductImages: jest.fn(),
+      deleteProductImages: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<StorageService>;
 
     sut = new UpdateProductUseCase(
@@ -120,8 +120,8 @@ describe('UpdateProductUseCase unit tests', () => {
     await sut.execute(
       baseInput({
         images: [
-          { buffer: Buffer.from('a') } as never,
-          { buffer: Buffer.from('b') } as never,
+          { buffer: Buffer.from('a'), extension: '.png' } as never,
+          { buffer: Buffer.from('b'), extension: '.png' } as never,
         ],
       }),
     );
@@ -160,5 +160,32 @@ describe('UpdateProductUseCase unit tests', () => {
     await sut.execute(baseInput({ images: [] }));
 
     expect(storageService.deleteProductImages).not.toHaveBeenCalled();
+  });
+
+  it('should roll back the newly uploaded images and keep the old ones when the transaction fails', async () => {
+    const existingImages = [
+      new ProductImage({ path: '/uploads/products/old-1.png', position: 1 }),
+    ];
+    const product = ProductDataBuilder({ images: existingImages });
+    productRepository.findById.mockResolvedValueOnce(product);
+
+    storageService.uploadProductImages.mockResolvedValueOnce([
+      { path: '/uploads/products/new-1.png' },
+    ] as never);
+
+    uow.do.mockRejectedValueOnce(new Error('transaction failed'));
+
+    await expect(
+      sut.execute(
+        baseInput({
+          images: [{ buffer: Buffer.from('a'), extension: '.png' } as never],
+        }),
+      ),
+    ).rejects.toThrow('transaction failed');
+
+    expect(storageService.deleteProductImages).toHaveBeenCalledTimes(1);
+    expect(storageService.deleteProductImages).toHaveBeenCalledWith([
+      '/uploads/products/new-1.png',
+    ]);
   });
 });

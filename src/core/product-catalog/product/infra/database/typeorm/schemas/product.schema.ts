@@ -52,6 +52,11 @@ export class ProductSchema extends Schema<ProductSchema> {
     precision: 10,
     scale: 2,
     nullable: true,
+    transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) =>
+        value != null ? Number.parseFloat(value) : null,
+    },
   })
   promotionValue: number | null;
 

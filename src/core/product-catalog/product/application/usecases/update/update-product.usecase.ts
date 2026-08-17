@@ -5,8 +5,8 @@ import {
   ProductOutputMapper,
 } from '@/core/product-catalog/product/application/outputs/product.output';
 import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
+import { validateProductImageFiles } from '@/core/product-catalog/product/application/services/validate-product-image-files';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
-import { ProductImage } from '@/core/product-catalog/product/domain/vos/image.vo';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import {
   Contexts,
@@ -69,55 +69,52 @@ export class UpdateProductUseCase implements UseCase<Input, ProductOutput> {
       throw new NotFoundError(ProductErrorCodeApp.PRODUCT_NOT_FOUND);
     }
 
-    const uploadedImages = await this.handleImages(
-      input.images,
-      product.images,
+    validateProductImageFiles(input.images);
+
+    const oldImagePaths = product.images.map(({ path }) => path);
+
+    const uploadedImages = await this.storageService.uploadProductImages(
+      input.images.map(({ buffer }) => buffer),
       loggedUser.establishmentId,
     );
 
-    product.update({
-      name: input.name,
-      price: input.price,
-      description: input.description,
-      active: input.active,
-      canBeReviewed: input.canBeReviewed,
-      images: uploadedImages,
-      promotion: input.promotion,
-      updatedBy: Id.ensure(loggedUser.id),
-    });
+    const newImages = uploadedImages.map(({ path }) => ({ path }));
 
-    await this.uow.do(async () => {
-      await this.productRepository.update(product);
-      await this.vinculateProductInCategoryService.vinculate({
-        productId: product.id,
-        categories: input.categories.map((id) => ({ id: Id.ensure(id) })),
+    try {
+      product.update({
+        name: input.name,
+        price: input.price,
+        description: input.description,
+        active: input.active,
+        canBeReviewed: input.canBeReviewed,
+        images: newImages,
+        promotion: input.promotion,
+        updatedBy: Id.ensure(loggedUser.id),
       });
-    });
 
-    return this.productOutputMapper.toOutput(product);
-  }
+      await this.uow.do(async () => {
+        await this.productRepository.update(product);
+        await this.vinculateProductInCategoryService.vinculate({
+          productId: product.id,
+          categories: input.categories.map((id) => ({ id: Id.ensure(id) })),
+        });
+      });
+    } catch (error) {
+      if (newImages.length > 0) {
+        await this.storageService
+          .deleteProductImages(newImages.map(({ path }) => path))
+          .catch(() => {});
+      }
 
-  private async handleImages(
-    imagesToUpload: FileInput[],
-    imagesToDelete: ProductImage[],
-    establishmentId: Id,
-  ): Promise<{ path: string; position: number }[]> {
-    const pathsToDelete = imagesToDelete.map(({ path }) => path);
-
-    const uploadedImages = await this.storageService.uploadProductImages(
-      imagesToUpload.map(({ buffer }) => buffer),
-      establishmentId,
-    );
-
-    if (pathsToDelete.length > 0) {
-      await this.storageService.deleteProductImages(pathsToDelete);
+      throw error;
     }
 
-    if (!imagesToUpload.length) return [];
+    if (oldImagePaths.length > 0) {
+      await this.storageService
+        .deleteProductImages(oldImagePaths)
+        .catch(() => {});
+    }
 
-    return uploadedImages.map(({ path }, index) => ({
-      path,
-      position: index,
-    }));
+    return this.productOutputMapper.toOutput(product);
   }
 }

@@ -46,6 +46,12 @@ class RelatedProductPresenter {
   discountPercent: number | null;
 
   @ApiProperty({
+    description:
+      'Whether the original (non-discounted) price should be displayed struck through. False when there is no active promotion or the merchant opted out of showing it',
+  })
+  showOriginalPrice: boolean;
+
+  @ApiProperty({
     description: 'Product main image URL, null when there is no image',
   })
   mainImageUrl: string | null;
@@ -99,6 +105,12 @@ export class FindPublishedProductByIdPresenter {
   })
   discountPercent: number | null;
 
+  @ApiProperty({
+    description:
+      'Whether the original (non-discounted) price should be displayed struck through. False when there is no active promotion or the merchant opted out of showing it',
+  })
+  showOriginalPrice: boolean;
+
   @ApiProperty({ description: 'Product images, ordered by position' })
   images: PublishedProductImagePresenter[];
 
@@ -138,6 +150,7 @@ export class FindPublishedProductByIdPresenter {
     this.price = output.price;
     this.finalPrice = output.finalPrice;
     this.discountPercent = output.discountPercent;
+    this.showOriginalPrice = output.showOriginalPrice;
     this.images = output.images;
     this.categories = output.categories;
     this.canBeReviewed = output.canBeReviewed;

@@ -37,6 +37,10 @@ export class Promotion extends ValueObject {
       this.notification.addError(ProductErrorCode.INVALID_PROMOTION_VALUE);
     }
 
+    if (this.type === 'percent' && this.value > 100) {
+      this.notification.addError(ProductErrorCode.INVALID_PROMOTION_VALUE);
+    }
+
     if (this.endAt <= this.startAt) {
       this.notification.addError(ProductErrorCode.INVALID_PROMOTION_DATE_RANGE);
     }

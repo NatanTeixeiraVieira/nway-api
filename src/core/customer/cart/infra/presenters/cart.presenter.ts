@@ -34,10 +34,26 @@ class CartItemPresenter {
   })
   readonly mainImageUrl: string | null;
 
+  @ApiProperty({ description: 'Product original (non-discounted) price' })
+  readonly originalPrice: number;
+
   @ApiProperty({
     description: 'Current unit price (includes active promotion)',
   })
   readonly unitPrice: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Discount percent of the currently active promotion, null when there is none',
+    nullable: true,
+  })
+  readonly discountPercent: number | null;
+
+  @ApiProperty({
+    description:
+      'Whether the original price should be displayed struck through. False when there is no active promotion or the merchant opted out of showing it',
+  })
+  readonly showOriginalPrice: boolean;
 
   @ApiProperty({ description: 'Quantity in the cart' })
   readonly quantity: number;
@@ -54,7 +70,10 @@ class CartItemPresenter {
     this.productId = item.productId;
     this.name = item.name;
     this.mainImageUrl = item.mainImageUrl;
+    this.originalPrice = item.originalPrice;
     this.unitPrice = item.unitPrice;
+    this.discountPercent = item.discountPercent;
+    this.showOriginalPrice = item.showOriginalPrice;
     this.quantity = item.quantity;
     this.subtotal = item.subtotal;
     this.active = item.active;

@@ -14,6 +14,10 @@ export type ActivePromotion = {
   discountPercent: number;
 };
 
+function startOfUtcDay(date: Date): number {
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
 export function computeActivePromotion(
   product: ActivePromotionInput,
   now: Date = new Date(),
@@ -24,8 +28,8 @@ export function computeActivePromotion(
     product.promotionValue == null ||
     !product.promotionStartAt ||
     !product.promotionEndAt ||
-    now < product.promotionStartAt ||
-    now > product.promotionEndAt
+    startOfUtcDay(now) < startOfUtcDay(product.promotionStartAt) ||
+    startOfUtcDay(now) > startOfUtcDay(product.promotionEndAt)
   ) {
     return null;
   }

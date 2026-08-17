@@ -4,6 +4,7 @@ import {
   ProductOutput,
   ProductOutputMapper,
 } from '@/core/product-catalog/product/application/outputs/product.output';
+import { validateProductImageFiles } from '@/core/product-catalog/product/application/services/validate-product-image-files';
 import { Product } from '@/core/product-catalog/product/domain/entities/product.aggregate';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
@@ -67,6 +68,8 @@ export class CreateProductUseCase implements UseCase<Input, ProductOutput> {
       throw new ConflictError(ProductErrorCodeApp.PRODUCT_ALREADY_EXISTS);
     }
 
+    validateProductImageFiles(input.images);
+
     const imagePaths = await this.uploadImages(input.images);
 
     const product = Product.create({
@@ -81,13 +84,23 @@ export class CreateProductUseCase implements UseCase<Input, ProductOutput> {
       createdBy: Id.ensure(loggedUser.id),
     });
 
-    await this.uow.do(async () => {
-      await this.productRepository.create(product);
-      await this.vinculateProductInCategoryService.vinculate({
-        productId: product.id,
-        categories: input.categories.map((id) => ({ id: Id.ensure(id) })),
+    try {
+      await this.uow.do(async () => {
+        await this.productRepository.create(product);
+        await this.vinculateProductInCategoryService.vinculate({
+          productId: product.id,
+          categories: input.categories.map((id) => ({ id: Id.ensure(id) })),
+        });
       });
-    });
+    } catch (error) {
+      if (imagePaths.length > 0) {
+        await this.storageService
+          .deleteProductImages(imagePaths.map(({ path }) => path))
+          .catch(() => {});
+      }
+
+      throw error;
+    }
 
     return this.productOutputMapper.toOutput(product);
   }

@@ -63,6 +63,7 @@ describe('CreateOrderUseCase unit tests', () => {
         price: 50,
         promotionType: null,
         promotionValue: null,
+        promotionShowOriginal: false,
         promotionActive: false,
         promotionStartAt: null,
         promotionEndAt: null,

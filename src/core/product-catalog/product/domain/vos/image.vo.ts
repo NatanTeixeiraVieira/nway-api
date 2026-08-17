@@ -8,13 +8,12 @@ type ProductImageProps = {
   position: number;
 };
 
-const ALLOWED_EXTENSIONS = ['PNG', 'JPG', 'JPEG', 'SVG'];
-const ALLOWED_MIME_TYPES = [
-  'image/png',
-  'image/jpeg',
-  'image/jpg',
-  'image/svg+xml',
-];
+type ProductImageFileInput = {
+  extension: string;
+  buffer: Buffer;
+};
+
+export const ALLOWED_EXTENSIONS = ['PNG', 'JPG', 'JPEG', 'SVG'];
 
 export const PRODUCT_IMAGE_MAX_SIZE = 5 * 1024 * 1024;
 
@@ -69,12 +68,14 @@ export class ProductImage extends ValueObject {
     }
   }
 
-  static validateFile(file: File) {
-    if (!ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
+  static validateFile(file: ProductImageFileInput) {
+    const extension = file.extension.replace('.', '').toUpperCase();
+
+    if (!ALLOWED_EXTENSIONS.includes(extension)) {
       throw new InvalidProductImageError(ProductErrorCode.INVALID_IMAGE_TYPE);
     }
 
-    if (file.size > PRODUCT_IMAGE_MAX_SIZE) {
+    if (file.buffer.length > PRODUCT_IMAGE_MAX_SIZE) {
       throw new InvalidProductImageError(ProductErrorCode.INVALID_IMAGE_SIZE);
     }
   }

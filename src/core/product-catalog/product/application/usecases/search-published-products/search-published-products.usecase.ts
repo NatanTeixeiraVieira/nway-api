@@ -28,6 +28,7 @@ export type SearchPublishedProductsOutputItem = {
   price: number;
   finalPrice: number;
   discountPercent: number | null;
+  showOriginalPrice: boolean;
   mainImageUrl: string | null;
   canBeReviewed: boolean;
   averageRating: number | null;
@@ -108,6 +109,9 @@ export class SearchPublishedProductsUseCase implements UseCase<
           price: item.price,
           finalPrice: activePromotion?.finalPrice ?? item.price,
           discountPercent: activePromotion?.discountPercent ?? null,
+          showOriginalPrice: activePromotion
+            ? item.promotionShowOriginal
+            : false,
           mainImageUrl: item.mainImagePath
             ? this.storageService.getUrl(item.mainImagePath)
             : null,

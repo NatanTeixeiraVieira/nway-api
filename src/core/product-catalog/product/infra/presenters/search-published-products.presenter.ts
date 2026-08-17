@@ -36,6 +36,12 @@ class PublishedProductPresenter {
   discountPercent: number | null;
 
   @ApiProperty({
+    description:
+      'Whether the original (non-discounted) price should be displayed struck through. False when there is no active promotion or the merchant opted out of showing it',
+  })
+  showOriginalPrice: boolean;
+
+  @ApiProperty({
     description: 'Product main image URL, null when there is no image',
   })
   mainImageUrl: string | null;
@@ -70,6 +76,7 @@ class PublishedProductPresenter {
     this.price = output.price;
     this.finalPrice = output.finalPrice;
     this.discountPercent = output.discountPercent;
+    this.showOriginalPrice = output.showOriginalPrice;
     this.mainImageUrl = output.mainImageUrl;
     this.canBeReviewed = output.canBeReviewed;
     this.averageRating = output.averageRating;

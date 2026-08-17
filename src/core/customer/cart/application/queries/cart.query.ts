@@ -8,6 +8,7 @@ export type CartItemView = {
   price: number;
   promotionType: PromotionType | null;
   promotionValue: number | null;
+  promotionShowOriginal: boolean;
   promotionActive: boolean;
   promotionStartAt: Date | null;
   promotionEndAt: Date | null;
