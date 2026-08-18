@@ -2,6 +2,7 @@ import { CartErrorCodeApp } from '@/core/customer/cart/application/error/code/ca
 import { CartProductQuery } from '@/core/customer/cart/application/queries/cart-product.query';
 import { CartQuery } from '@/core/customer/cart/application/queries/cart.query';
 import { AddCartItemUseCase } from '@/core/customer/cart/application/usecases/add-item/add-cart-item.usecase';
+import { CartItemDataBuilder } from '@/core/customer/cart/domain/testing/helpers/cart-item-data-builder';
 import { CartItemRepository } from '@/core/customer/cart/domain/repositories/cart-item.repository';
 import {
   CustomerContext,
@@ -39,7 +40,8 @@ describe('AddCartItemUseCase unit tests', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-      findByCustomerIdAndProductId: jest.fn(),
+      findById: jest.fn(),
+      findEmptyAnswersByCustomerIdAndProductId: jest.fn(),
       findByCustomerId: jest.fn(),
       deleteAllByCustomerId: jest.fn(),
     } as unknown as jest.Mocked<CartItemRepository>;
@@ -113,5 +115,47 @@ describe('AddCartItemUseCase unit tests', () => {
     expect(cartItemRepository.deleteAllByCustomerId).toHaveBeenCalledTimes(1);
     expect(cartItemRepository.create).toHaveBeenCalledTimes(1);
     expect(deleteOrder).toBeLessThan(createOrder);
+  });
+
+  it('should increment the quantity of the existing empty-answers row for the same product', async () => {
+    const productId = Id.ensure();
+    const existingItem = CartItemDataBuilder({ quantity: 2, answers: [] });
+
+    cartProductQuery.findById.mockResolvedValueOnce({
+      id: productId.value,
+      establishmentId: Id.ensure().value,
+      active: true,
+    });
+    cartQuery.findCartEstablishmentId.mockResolvedValueOnce(null);
+    cartItemRepository.findEmptyAnswersByCustomerIdAndProductId.mockResolvedValueOnce(
+      existingItem,
+    );
+
+    await sut.execute({ productId: productId.value, quantity: 3 });
+
+    expect(cartItemRepository.update).toHaveBeenCalledWith(existingItem);
+    expect(existingItem.quantity).toBe(5);
+    expect(cartItemRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('should create a new empty-answers row when none exists for the product', async () => {
+    const productId = Id.ensure();
+
+    cartProductQuery.findById.mockResolvedValueOnce({
+      id: productId.value,
+      establishmentId: Id.ensure().value,
+      active: true,
+    });
+    cartQuery.findCartEstablishmentId.mockResolvedValueOnce(null);
+    cartItemRepository.findEmptyAnswersByCustomerIdAndProductId.mockResolvedValueOnce(
+      null,
+    );
+
+    await sut.execute({ productId: productId.value });
+
+    expect(cartItemRepository.update).not.toHaveBeenCalled();
+    expect(cartItemRepository.create).toHaveBeenCalledTimes(1);
+    const created = cartItemRepository.create.mock.calls[0][0];
+    expect(created.answers).toEqual([]);
   });
 });

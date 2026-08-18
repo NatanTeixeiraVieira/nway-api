@@ -72,7 +72,7 @@ export class AddCartItemUseCase implements UseCase<Input, Output> {
     }
 
     const existingItem =
-      await this.cartItemRepository.findByCustomerIdAndProductId(
+      await this.cartItemRepository.findEmptyAnswersByCustomerIdAndProductId(
         customerId,
         productId,
       );

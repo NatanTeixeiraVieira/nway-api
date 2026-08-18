@@ -24,6 +24,8 @@ import { UpdateProductUseCase } from '@/core/product-catalog/product/application
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { ProductTypeOrmQuery } from '@/core/product-catalog/product/infra/database/typeorm/queries/product-typeorm.query';
 import { ProductTypeOrmRepository } from '@/core/product-catalog/product/infra/database/typeorm/repositories/product-typeorm.repository';
+import { ProductCustomFieldOptionsSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-custom-field-options.schema';
+import { ProductCustomFieldsSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-custom-fields.schema';
 import { ProductImagesSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-images.schema';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
@@ -48,6 +50,8 @@ import { ProductController } from './controllers/product.controller';
       ProductSchema,
       CategoryProductsSchema,
       ProductImagesSchema,
+      ProductCustomFieldsSchema,
+      ProductCustomFieldOptionsSchema,
     ]),
   ],
   controllers: [ProductController],

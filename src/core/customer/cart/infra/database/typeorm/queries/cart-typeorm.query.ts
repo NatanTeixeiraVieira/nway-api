@@ -1,13 +1,16 @@
 import {
+  CartItemCustomFieldView,
   CartItemView,
   CartQuery,
   CartView,
 } from '@/core/customer/cart/application/queries/cart.query';
+import { CustomerCartItemCustomFieldAnswerSchema } from '@/core/customer/cart/infra/database/typeorm/schemas/customer-cart-item-custom-field-answer.schema';
 import { CustomerCartItemSchema } from '@/core/customer/cart/infra/database/typeorm/schemas/customer-cart-item.schema';
+import { ProductCustomFieldsSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-custom-fields.schema';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 export class CartTypeOrmQuery implements CartQuery {
   constructor(
@@ -15,6 +18,10 @@ export class CartTypeOrmQuery implements CartQuery {
     private readonly cartItemRepository: Repository<CustomerCartItemSchema>,
     @InjectRepository(ProductSchema)
     private readonly productRepository: Repository<ProductSchema>,
+    @InjectRepository(ProductCustomFieldsSchema)
+    private readonly productCustomFieldsRepository: Repository<ProductCustomFieldsSchema>,
+    @InjectRepository(CustomerCartItemCustomFieldAnswerSchema)
+    private readonly cartItemAnswerRepository: Repository<CustomerCartItemCustomFieldAnswerSchema>,
   ) {}
 
   async findCartByCustomerId(customerId: Id): Promise<CartView> {
@@ -60,11 +67,78 @@ export class CartTypeOrmQuery implements CartQuery {
       products.map((product) => [product.id, product]),
     );
 
+    const customFields = await this.productCustomFieldsRepository.find({
+      relations: { options: true, product: true },
+      where: { product: { id: In(productIds) } },
+    });
+
+    const customFieldsByProductId = new Map<string, typeof customFields>();
+    for (const field of customFields) {
+      const key = field.product.id;
+      const existing = customFieldsByProductId.get(key) ?? [];
+      existing.push(field);
+      customFieldsByProductId.set(key, existing);
+    }
+
+    const cartItemIds = cartItems.map((item) => item.id);
+    const answers = cartItemIds.length
+      ? await this.cartItemAnswerRepository.find({
+          relations: { cartItem: true, customField: true, answerOption: true },
+          where: { cartItem: { id: In(cartItemIds) } },
+        })
+      : [];
+
+    const answersByCartItemId = new Map<
+      string,
+      CustomerCartItemCustomFieldAnswerSchema[]
+    >();
+    for (const answer of answers) {
+      const key = answer.cartItem.id;
+      const existing = answersByCartItemId.get(key) ?? [];
+      existing.push(answer);
+      answersByCartItemId.set(key, existing);
+    }
+
     const items = cartItems.reduce<CartItemView[]>((acc, cartItem) => {
       const product = productsById.get(cartItem.productId);
       if (!product) return acc;
 
+      const itemAnswers = answersByCartItemId.get(cartItem.id) ?? [];
+      const fields = (customFieldsByProductId.get(cartItem.productId) ?? [])
+        .slice()
+        .sort((a, b) => a.displayOrder - b.displayOrder);
+
+      const itemCustomFields: CartItemCustomFieldView[] = fields.map(
+        (field) => {
+          const answer = itemAnswers.find(
+            (candidate) => candidate.customField.id === field.id,
+          );
+
+          return {
+            id: field.id,
+            label: field.label,
+            fieldType: field.fieldType,
+            required: field.required,
+            displayOrder: field.displayOrder,
+            options: [...field.options]
+              .sort((a, b) => a.displayOrder - b.displayOrder)
+              .map((option) => ({
+                id: option.id,
+                label: option.label,
+                displayOrder: option.displayOrder,
+              })),
+            currentAnswer: answer
+              ? {
+                  answerText: answer.answerText,
+                  answerOptionId: answer.answerOption?.id ?? null,
+                }
+              : null,
+          };
+        },
+      );
+
       acc.push({
+        id: cartItem.id,
         productId: cartItem.productId,
         name: product.name,
         mainImagePath: product.mainImage?.imagePath ?? null,
@@ -77,6 +151,7 @@ export class CartTypeOrmQuery implements CartQuery {
         promotionEndAt: product.promotionEndAt,
         quantity: cartItem.quantity,
         active: product.active,
+        customFields: itemCustomFields,
       });
 
       return acc;

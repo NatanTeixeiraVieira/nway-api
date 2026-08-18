@@ -7,6 +7,8 @@ import {
 import { Notification } from '@/shared/domain/validators/notification';
 
 const MAX_IMAGES_QUANTITY = 8;
+const MIN_RADIO_CUSTOM_FIELD_OPTIONS = 2;
+const MAX_RADIO_CUSTOM_FIELD_OPTIONS = 5;
 
 class ProductRules {
   name: string;
@@ -39,6 +41,7 @@ class ProductValidator extends ClassValidatorFields {
 
     this.validateImagesQuantity(notification, data);
     this.validatePromotionValue(notification, data);
+    this.validateCustomFields(notification, data);
     return super.validate(notification, new ProductRules(data), newFields);
   }
 
@@ -67,6 +70,25 @@ class ProductValidator extends ClassValidatorFields {
         ProductErrorCode.IMAGES_QUANTITY_EXCEEDED,
         'images',
       );
+    }
+  }
+
+  private validateCustomFields(
+    notification: Notification,
+    data: Product,
+  ): void {
+    for (const field of data.customFields) {
+      if (field.fieldType !== 'radio') continue;
+
+      if (
+        field.options.length < MIN_RADIO_CUSTOM_FIELD_OPTIONS ||
+        field.options.length > MAX_RADIO_CUSTOM_FIELD_OPTIONS
+      ) {
+        notification.addError(
+          ProductErrorCode.CUSTOM_FIELD_OPTIONS_QUANTITY_INVALID,
+          'customFields',
+        );
+      }
     }
   }
 }

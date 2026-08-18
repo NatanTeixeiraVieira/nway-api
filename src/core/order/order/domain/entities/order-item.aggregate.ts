@@ -1,3 +1,4 @@
+import { OrderItemAnswer } from '@/core/order/order/domain/entities/order-item-answer.entity';
 import { OrderItemValidatorFactory } from '@/core/order/order/domain/validators/order-item.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
@@ -14,6 +15,7 @@ export type OrderItemProps = {
   quantity: number;
   unitPrice: number;
   totalValue: number;
+  answers: OrderItemAnswer[];
 };
 
 type OrderItemCreateCommand = {
@@ -22,6 +24,10 @@ type OrderItemCreateCommand = {
   productName: string;
   quantity: number;
   unitPrice: number;
+  customFieldAnswers?: {
+    fieldLabel: string;
+    answerValue: string;
+  }[];
 };
 
 export interface OrderItem extends OrderItemProps {}
@@ -37,6 +43,13 @@ export class OrderItem extends AggregateRoot<OrderItemProps, OrderItemAudit> {
       quantity: props.quantity,
       unitPrice: props.unitPrice,
       totalValue,
+      answers: (props.customFieldAnswers ?? []).map(
+        (answer) =>
+          new OrderItemAnswer({
+            fieldLabel: answer.fieldLabel,
+            answerValue: answer.answerValue,
+          }),
+      ),
       audit: {
         createdAt: new Date(),
       },

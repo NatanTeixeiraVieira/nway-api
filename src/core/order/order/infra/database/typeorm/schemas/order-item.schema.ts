@@ -1,3 +1,4 @@
+import { OrderItemCustomFieldAnswerSchema } from '@/core/order/order/infra/database/typeorm/schemas/order-item-custom-field-answer.schema';
 import { OrderSchema } from '@/core/order/order/infra/database/typeorm/schemas/order.schema';
 import { ProductRefSchema } from '@/shared/infra/database/typeorm/schemas/product-ref.schema';
 import { Schema } from '@/shared/infra/database/typeorm/schemas/schema';
@@ -8,6 +9,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
 } from 'typeorm';
 
 @Entity('order_items')
@@ -66,4 +68,11 @@ export class OrderItemSchema extends Schema<OrderItemSchema> {
   @ManyToOne(() => ProductRefSchema)
   @JoinColumn({ name: 'product_id' })
   private _product?: never;
+
+  @OneToMany(
+    () => OrderItemCustomFieldAnswerSchema,
+    (answer) => answer.orderItem,
+    { cascade: ['insert'] },
+  )
+  customFieldAnswers: OrderItemCustomFieldAnswerSchema[];
 }

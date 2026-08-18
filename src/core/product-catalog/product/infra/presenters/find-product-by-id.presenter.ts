@@ -1,6 +1,44 @@
 import { FindProductByIdOutput } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
+import { CustomFieldType } from '@/core/product-catalog/product/domain/entities/custom-field.entity';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import { ApiProperty } from '@nestjs/swagger';
+
+class CustomFieldOptionPresenter {
+  @ApiProperty({ description: 'Custom field option ID' })
+  id: string;
+
+  @ApiProperty({ description: 'Custom field option label' })
+  label: string;
+
+  @ApiProperty({ description: 'Custom field option display order' })
+  displayOrder: number;
+}
+
+class CustomFieldPresenter {
+  @ApiProperty({ description: 'Custom field ID' })
+  id: string;
+
+  @ApiProperty({ description: 'Custom field label' })
+  label: string;
+
+  @ApiProperty({
+    description: 'Custom field type',
+    examples: ['text', 'radio'],
+  })
+  fieldType: CustomFieldType;
+
+  @ApiProperty({ description: 'Whether the customer must answer this field' })
+  required: boolean;
+
+  @ApiProperty({ description: 'Custom field display order' })
+  displayOrder: number;
+
+  @ApiProperty({
+    description: 'Custom field options',
+    type: [CustomFieldOptionPresenter],
+  })
+  options: CustomFieldOptionPresenter[];
+}
 
 class ProductCategoryPresenter {
   @ApiProperty({ description: 'Category ID' })
@@ -72,6 +110,12 @@ export class FindProductByIdPresenter {
   @ApiProperty({ description: 'Categories infos' })
   categories: ProductCategoryPresenter[];
 
+  @ApiProperty({
+    description: 'Custom fields infos',
+    type: [CustomFieldPresenter],
+  })
+  customFields: CustomFieldPresenter[];
+
   constructor(output: FindProductByIdOutput) {
     this.id = output.id;
     this.name = output.name;
@@ -98,6 +142,18 @@ export class FindProductByIdPresenter {
       id,
       imagePath,
       position,
+    }));
+    this.customFields = output.customFields.map((field) => ({
+      id: field.id,
+      label: field.label,
+      fieldType: field.fieldType,
+      required: field.required,
+      displayOrder: field.displayOrder,
+      options: field.options.map((option) => ({
+        id: option.id,
+        label: option.label,
+        displayOrder: option.displayOrder,
+      })),
     }));
   }
 }

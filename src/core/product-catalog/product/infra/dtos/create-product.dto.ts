@@ -1,6 +1,7 @@
+import { CustomFieldType } from '@/core/product-catalog/product/domain/entities/custom-field.entity';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import { FileDto } from '@/shared/infra/dtos/file.dto';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayNotEmpty,
@@ -8,14 +9,100 @@ import {
   IsBoolean,
   IsDate,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsPositive,
   IsString,
+  IsUUID,
+  Min,
   MaxLength,
   MinLength,
+  Validate,
   ValidateNested,
+  ValidationArguments,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
+
+@ValidatorConstraint({ name: 'radioCustomFieldOptionsCount', async: false })
+class RadioCustomFieldOptionsCountConstraint implements ValidatorConstraintInterface {
+  validate(options: unknown, args: ValidationArguments): boolean {
+    const field = args.object as CustomFieldDto;
+
+    if (field.fieldType !== 'radio') return true;
+    if (!Array.isArray(options)) return false;
+
+    return options.length >= 2 && options.length <= 5;
+  }
+
+  defaultMessage(): string {
+    return 'A radio custom field must have between 2 and 5 options';
+  }
+}
+
+class CustomFieldOptionDto {
+  @ApiPropertyOptional({
+    description: 'Existing option id (omit when creating a new option)',
+  })
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+  @ApiProperty({ description: 'Option label' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  label: string;
+
+  @ApiProperty({ description: 'Option display order' })
+  @IsInt()
+  @Min(0)
+  displayOrder: number;
+}
+
+class CustomFieldDto {
+  @ApiPropertyOptional({
+    description: 'Existing custom field id (omit when creating a new field)',
+  })
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+  @ApiProperty({ description: 'Custom field label' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  label: string;
+
+  @ApiProperty({
+    description: 'Custom field type',
+    examples: ['text', 'radio'],
+  })
+  @IsNotEmpty()
+  @IsEnum(['text', 'radio'])
+  fieldType: CustomFieldType;
+
+  @ApiProperty({ description: 'Whether the customer must answer this field' })
+  @IsBoolean()
+  @IsNotEmpty()
+  required: boolean;
+
+  @ApiProperty({ description: 'Custom field display order' })
+  @IsInt()
+  @Min(0)
+  displayOrder: number;
+
+  @ApiProperty({
+    description: 'Options (required only for radio fields, 2 to 5 items)',
+    type: [CustomFieldOptionDto],
+  })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CustomFieldOptionDto)
+  @Validate(RadioCustomFieldOptionsCountConstraint)
+  options: CustomFieldOptionDto[];
+}
 
 class PromotionDto {
   @ApiProperty({
@@ -95,6 +182,15 @@ class CreateProductDto {
   @ValidateNested({ each: true })
   @Type(() => PromotionDto)
   promotion: PromotionDto | null;
+
+  @ApiProperty({
+    description: 'Product custom fields',
+    type: [CustomFieldDto],
+  })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CustomFieldDto)
+  customFields: CustomFieldDto[];
 }
 
 export class CreateProductMultipartDto {

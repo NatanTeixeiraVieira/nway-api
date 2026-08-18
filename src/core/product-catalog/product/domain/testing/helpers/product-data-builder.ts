@@ -11,6 +11,7 @@ export function ProductDataBuilder(props?: Partial<Product>): Product {
     active: props?.active ?? faker.datatype.boolean(),
     canBeReviewed: props?.canBeReviewed ?? faker.datatype.boolean(),
     images: props?.images ?? [],
+    customFields: props?.customFields ?? [],
     promotion: props?.promotion ?? null,
     audit: {
       createdAt: props?.audit?.createdAt ?? faker.date.past(),

@@ -1,3 +1,8 @@
+import { CustomFieldOption } from '@/core/product-catalog/product/domain/entities/custom-field-option.entity';
+import {
+  CustomField,
+  CustomFieldType,
+} from '@/core/product-catalog/product/domain/entities/custom-field.entity';
 import { ProductValidatorFactory } from '@/core/product-catalog/product/domain/validators/product.validator';
 import { ProductImage } from '@/core/product-catalog/product/domain/vos/image.vo';
 import {
@@ -7,6 +12,19 @@ import {
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Id } from '@/shared/domain/vos/id.vo';
+
+export type CustomFieldCommand = {
+  id?: string;
+  label: string;
+  fieldType: CustomFieldType;
+  required: boolean;
+  displayOrder: number;
+  options: {
+    id?: string;
+    label: string;
+    displayOrder: number;
+  }[];
+};
 
 export type ProductAudit = {
   createdAt: Date;
@@ -24,6 +42,7 @@ export type ProductProps = {
   promotion: Promotion | null;
   canBeReviewed: boolean;
   images: ProductImage[];
+  customFields: CustomField[];
 };
 
 export type ProductCreateCommand = {
@@ -46,6 +65,7 @@ export type ProductCreateCommand = {
     endAt: Date;
     active: boolean;
   } | null;
+  customFields: CustomFieldCommand[];
   createdBy: Id;
 };
 
@@ -68,6 +88,7 @@ export type ProductUpdateCommand = {
     endAt: Date;
     active: boolean;
   } | null;
+  customFields: CustomFieldCommand[];
   updatedBy: Id;
 };
 
@@ -96,6 +117,7 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
             active: props.promotion.active,
           })
         : null,
+      customFields: Product.buildCustomFields(props.customFields),
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -103,6 +125,29 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
         updatedBy: props.createdBy,
       },
     });
+  }
+
+  private static buildCustomFields(
+    customFields: CustomFieldCommand[],
+  ): CustomField[] {
+    return customFields.map(
+      (field) =>
+        new CustomField({
+          id: field.id,
+          label: field.label,
+          fieldType: field.fieldType,
+          required: field.required,
+          displayOrder: field.displayOrder,
+          options: field.options.map(
+            (option) =>
+              new CustomFieldOption({
+                id: option.id,
+                label: option.label,
+                displayOrder: option.displayOrder,
+              }),
+          ),
+        }),
+    );
   }
 
   update(props: ProductUpdateCommand) {
@@ -125,6 +170,7 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
           active: props.promotion.active,
         })
       : null;
+    this.props.customFields = Product.buildCustomFields(props.customFields);
 
     if (this.props.audit) {
       this.props.audit.updatedAt = new Date();

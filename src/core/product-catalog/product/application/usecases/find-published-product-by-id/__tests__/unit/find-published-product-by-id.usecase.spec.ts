@@ -43,6 +43,7 @@ describe('FindPublishedProductByIdUseCase unit tests', () => {
     canBeReviewed: true,
     images: [],
     categories: [{ id: Id.ensure().value, name: 'Categoria A' }],
+    customFields: [],
     ...overrides,
   });
 

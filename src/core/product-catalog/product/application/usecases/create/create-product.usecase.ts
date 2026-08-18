@@ -5,7 +5,10 @@ import {
   ProductOutputMapper,
 } from '@/core/product-catalog/product/application/outputs/product.output';
 import { validateProductImageFiles } from '@/core/product-catalog/product/application/services/validate-product-image-files';
-import { Product } from '@/core/product-catalog/product/domain/entities/product.aggregate';
+import {
+  CustomFieldCommand,
+  Product,
+} from '@/core/product-catalog/product/domain/entities/product.aggregate';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import {
@@ -37,6 +40,7 @@ export type Input = {
     endAt: Date;
     active: boolean;
   } | null;
+  customFields: CustomFieldCommand[];
 };
 
 export class CreateProductUseCase implements UseCase<Input, ProductOutput> {
@@ -81,6 +85,7 @@ export class CreateProductUseCase implements UseCase<Input, ProductOutput> {
       canBeReviewed: input.canBeReviewed,
       images: imagePaths,
       promotion: input.promotion,
+      customFields: input.customFields,
       createdBy: Id.ensure(loggedUser.id),
     });
 

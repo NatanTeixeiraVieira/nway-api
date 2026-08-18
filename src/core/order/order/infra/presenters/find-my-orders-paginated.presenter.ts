@@ -13,6 +13,14 @@ class CustomerOrderStatusPresenter {
   allowCancellation: boolean;
 }
 
+class CustomerOrderItemCustomFieldAnswerPresenter {
+  @ApiProperty({ description: 'Custom field label' })
+  label: string;
+
+  @ApiProperty({ description: 'Answer value' })
+  value: string;
+}
+
 class CustomerOrderItemPresenter {
   @ApiProperty({ description: 'Order item ID' })
   id: string;
@@ -28,6 +36,13 @@ class CustomerOrderItemPresenter {
 
   @ApiProperty({ description: 'Total value for this item' })
   totalValue: number;
+
+  @ApiProperty({
+    description: 'Custom field answers given for this item',
+    type: CustomerOrderItemCustomFieldAnswerPresenter,
+    isArray: true,
+  })
+  customFieldAnswers: CustomerOrderItemCustomFieldAnswerPresenter[];
 }
 
 class CustomerOrderDeliveryAddressPresenter {

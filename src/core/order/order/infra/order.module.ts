@@ -27,6 +27,7 @@ import { OrderController } from '@/core/order/order/infra/controllers/order.cont
 import { OrderTypeOrmQuery } from '@/core/order/order/infra/database/typeorm/queries/order-typeorm.query';
 import { OrderItemTypeOrmRepository } from '@/core/order/order/infra/database/typeorm/repositories/order-item-typeorm.repository';
 import { OrderTypeOrmRepository } from '@/core/order/order/infra/database/typeorm/repositories/order-typeorm.repository';
+import { OrderItemCustomFieldAnswerSchema } from '@/core/order/order/infra/database/typeorm/schemas/order-item-custom-field-answer.schema';
 import { OrderItemSchema } from '@/core/order/order/infra/database/typeorm/schemas/order-item.schema';
 import { OrderSchema } from '@/core/order/order/infra/database/typeorm/schemas/order.schema';
 import { PaymentMethodProviders } from '@/core/order/payment-method/application/constants/providers';
@@ -49,7 +50,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([OrderSchema, OrderItemSchema]),
+    TypeOrmModule.forFeature([
+      OrderSchema,
+      OrderItemSchema,
+      OrderItemCustomFieldAnswerSchema,
+    ]),
     DatabaseModule,
     CartModule,
     CustomerAddressesModule,

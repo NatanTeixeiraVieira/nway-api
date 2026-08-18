@@ -232,6 +232,7 @@ export class OrderTypeOrmQuery implements OrderQuery {
     if (!row) return null;
 
     const orderItems = await this.orderItemRepository.find({
+      relations: { customFieldAnswers: true },
       where: { orderId: row.id },
       order: { createdAt: 'ASC' },
     });
@@ -259,6 +260,10 @@ export class OrderTypeOrmQuery implements OrderQuery {
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         totalValue: item.totalValue,
+        customFieldAnswers: (item.customFieldAnswers ?? []).map((answer) => ({
+          label: answer.fieldLabel,
+          value: answer.answerValue,
+        })),
       })),
       status: {
         id: row.statusId,
@@ -331,6 +336,7 @@ export class OrderTypeOrmQuery implements OrderQuery {
 
     const allItems = orderIds.length
       ? await this.orderItemRepository.find({
+          relations: { customFieldAnswers: true },
           where: { orderId: In(orderIds) },
           order: { createdAt: 'ASC' },
         })
@@ -361,6 +367,10 @@ export class OrderTypeOrmQuery implements OrderQuery {
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         totalValue: item.totalValue,
+        customFieldAnswers: (item.customFieldAnswers ?? []).map((answer) => ({
+          label: answer.fieldLabel,
+          value: answer.answerValue,
+        })),
       })),
       deliveryAddress: {
         postalCode: row.deliveryPostalCode,

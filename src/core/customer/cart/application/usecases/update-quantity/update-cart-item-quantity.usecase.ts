@@ -12,7 +12,7 @@ import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { Id } from '@/shared/domain/vos/id.vo';
 
 type Input = {
-  productId: string;
+  cartItemId: string;
   action: 'increment' | 'decrement';
 };
 
@@ -33,14 +33,12 @@ export class UpdateCartItemQuantityUseCase implements UseCase<Input, Output> {
     }
 
     const customerId = Id.ensure(loggedUser.id);
-    const productId = Id.ensure(input.productId);
 
-    const item = await this.cartItemRepository.findByCustomerIdAndProductId(
-      customerId,
-      productId,
+    const item = await this.cartItemRepository.findById(
+      Id.ensure(input.cartItemId),
     );
 
-    if (!item) {
+    if (!item || item.customerId.value !== customerId.value) {
       throw new NotFoundError(CartErrorCodeApp.CART_ITEM_NOT_FOUND);
     }
 

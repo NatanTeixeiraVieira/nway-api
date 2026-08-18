@@ -1,7 +1,28 @@
+import { CustomFieldType } from '@/core/product-catalog/product/domain/entities/custom-field.entity';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import { Id } from '@/shared/domain/vos/id.vo';
 
+export type CartItemCustomFieldOptionView = {
+  id: string;
+  label: string;
+  displayOrder: number;
+};
+
+export type CartItemCustomFieldView = {
+  id: string;
+  label: string;
+  fieldType: CustomFieldType;
+  required: boolean;
+  displayOrder: number;
+  options: CartItemCustomFieldOptionView[];
+  currentAnswer: {
+    answerText: string | null;
+    answerOptionId: string | null;
+  } | null;
+};
+
 export type CartItemView = {
+  id: string;
   productId: string;
   name: string;
   mainImagePath: string | null;
@@ -14,6 +35,7 @@ export type CartItemView = {
   promotionEndAt: Date | null;
   quantity: number;
   active: boolean;
+  customFields: CartItemCustomFieldView[];
 };
 
 export type CartView = {

@@ -1,5 +1,6 @@
 import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
+import { ProductCustomFieldsSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-custom-fields.schema';
 import { ProductImagesSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-images.schema';
 import { CollaboratorRefSchema } from '@/shared/infra/database/typeorm/schemas/collaborator-ref.schema';
 import { EstablishmentRefSchema } from '@/shared/infra/database/typeorm/schemas/establishment-ref.schema';
@@ -101,6 +102,13 @@ export class ProductSchema extends Schema<ProductSchema> {
     (categoryProduct) => categoryProduct.product,
   )
   categoryProducts?: CategoryProductsSchema[];
+
+  @OneToMany(
+    () => ProductCustomFieldsSchema,
+    (customField) => customField.product,
+    { cascade: ['insert', 'update'] },
+  )
+  customFields: ProductCustomFieldsSchema[];
 
   @ManyToOne(() => EstablishmentRefSchema)
   @JoinColumn({ name: 'establishment_id' })

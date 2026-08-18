@@ -106,6 +106,9 @@ export class ProductTypeOrmQuery implements ProductQuery {
         categoryProducts: {
           category: true,
         },
+        customFields: {
+          options: true,
+        },
       },
       select: {
         id: true,
@@ -132,6 +135,18 @@ export class ProductTypeOrmQuery implements ProductQuery {
             name: true,
           },
         },
+        customFields: {
+          id: true,
+          label: true,
+          fieldType: true,
+          required: true,
+          displayOrder: true,
+          options: {
+            id: true,
+            label: true,
+            displayOrder: true,
+          },
+        },
       },
       where: {
         establishmentId: establishmentId.value,
@@ -149,6 +164,14 @@ export class ProductTypeOrmQuery implements ProductQuery {
           id: category.id,
           name: category.name,
         })) ?? [],
+      customFields: (product.customFields ?? [])
+        .map((field) => ({
+          ...field,
+          options: [...field.options].sort(
+            (a, b) => a.displayOrder - b.displayOrder,
+          ),
+        }))
+        .sort((a, b) => a.displayOrder - b.displayOrder),
     };
   }
 

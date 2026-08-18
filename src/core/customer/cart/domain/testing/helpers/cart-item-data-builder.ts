@@ -8,6 +8,7 @@ export function CartItemDataBuilder(
     customerId: Id.ensure(),
     productId: Id.ensure(),
     quantity: 1,
+    answers: [],
     audit: {
       createdAt: new Date(),
     },

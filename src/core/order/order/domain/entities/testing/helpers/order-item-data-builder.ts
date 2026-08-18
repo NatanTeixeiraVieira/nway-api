@@ -11,6 +11,7 @@ export function OrderItemDataBuilder(
     quantity: 1,
     unitPrice: 10,
     totalValue: 10,
+    answers: [],
     audit: {
       createdAt: new Date(),
     },

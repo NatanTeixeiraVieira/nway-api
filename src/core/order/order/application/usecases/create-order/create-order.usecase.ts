@@ -127,10 +127,31 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
       throw new NotFoundError(OrderErrorCodeApp.SYSTEM_STATUS_NOT_FOUND);
     }
 
+    const hasMissingRequiredAnswer = cart.items.some((item) =>
+      item.customFields.some((field) => field.required && !field.currentAnswer),
+    );
+
+    if (hasMissingRequiredAnswer) {
+      throw new BadRequestError(
+        OrderErrorCodeApp.CUSTOM_FIELD_ANSWERS_REQUIRED,
+      );
+    }
+
     const pricedItems = cart.items.map((item) => {
       const activePromotion = computeActivePromotion(item);
       const unitPrice = activePromotion?.finalPrice ?? item.price;
       const totalValue = Math.round(unitPrice * item.quantity * 100) / 100;
+
+      const customFieldAnswers = item.customFields
+        .filter((field) => field.currentAnswer)
+        .map((field) => ({
+          fieldLabel: field.label,
+          answerValue:
+            field.currentAnswer!.answerText ??
+            field.options.find(
+              (option) => option.id === field.currentAnswer!.answerOptionId,
+            )!.label,
+        }));
 
       return {
         productId: item.productId,
@@ -138,6 +159,7 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
         quantity: item.quantity,
         unitPrice,
         totalValue,
+        customFieldAnswers,
       };
     });
 
@@ -172,6 +194,7 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
         productName: item.productName,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
+        customFieldAnswers: item.customFieldAnswers,
       }),
     );
 

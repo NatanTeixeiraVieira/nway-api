@@ -30,12 +30,18 @@ export type FindOrdersPaginatedParams = PaginationParams & {
   canceled?: boolean;
 };
 
+export type OrderDetailItemCustomFieldAnswer = {
+  label: string;
+  value: string;
+};
+
 export type OrderDetailItem = {
   id: string;
   productName: string;
   quantity: number;
   unitPrice: number;
   totalValue: number;
+  customFieldAnswers: OrderDetailItemCustomFieldAnswer[];
 };
 
 export type OrderDetail = {

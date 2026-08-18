@@ -1,9 +1,23 @@
+import { CustomFieldType } from '@/core/product-catalog/product/domain/entities/custom-field.entity';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import {
   Pagination,
   PaginationParams,
 } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
+
+export type FindProductByIdCustomField = {
+  id: string;
+  label: string;
+  fieldType: CustomFieldType;
+  required: boolean;
+  displayOrder: number;
+  options: {
+    id: string;
+    label: string;
+    displayOrder: number;
+  }[];
+};
 
 export type FindProductsPaginated = Pagination<{
   id: string;
@@ -45,6 +59,7 @@ export type FindProductById = {
     id: string;
     name: string;
   }[];
+  customFields: FindProductByIdCustomField[];
 };
 
 export type FindProductImageByIds = {

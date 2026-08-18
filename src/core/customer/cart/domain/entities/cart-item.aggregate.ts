@@ -1,3 +1,4 @@
+import { CartItemAnswer } from '@/core/customer/cart/domain/entities/cart-item-answer.entity';
 import { CartItemValidatorFactory } from '@/core/customer/cart/domain/validators/cart-item.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
@@ -11,12 +12,20 @@ export type CartItemProps = {
   customerId: Id;
   productId: Id;
   quantity: number;
+  answers: CartItemAnswer[];
 };
 
 type CartItemCreateCommand = {
   customerId: Id;
   productId: Id;
   quantity?: number;
+};
+
+export type CartItemAnswerCommand = {
+  id?: string;
+  customFieldId: Id;
+  answerText: string | null;
+  answerOptionId: Id | null;
 };
 
 export interface CartItem extends CartItemProps {}
@@ -27,10 +36,24 @@ export class CartItem extends AggregateRoot<CartItemProps, CartItemAudit> {
       customerId: props.customerId,
       productId: props.productId,
       quantity: props.quantity ?? 1,
+      answers: [],
       audit: {
         createdAt: new Date(),
       },
     });
+  }
+
+  setAnswers(answers: CartItemAnswerCommand[]): void {
+    this.props.answers = answers.map(
+      (answer) =>
+        new CartItemAnswer({
+          id: answer.id,
+          customFieldId: answer.customFieldId,
+          answerText: answer.answerText,
+          answerOptionId: answer.answerOptionId,
+        }),
+    );
+    this.validate();
   }
 
   increaseQuantity(): void {

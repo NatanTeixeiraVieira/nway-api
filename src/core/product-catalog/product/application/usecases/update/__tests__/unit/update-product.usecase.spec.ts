@@ -46,6 +46,7 @@ describe('UpdateProductUseCase unit tests', () => {
     categories: [],
     images: [],
     promotion: null,
+    customFields: [],
     ...overrides,
   });
 

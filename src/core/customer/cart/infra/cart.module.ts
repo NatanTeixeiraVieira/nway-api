@@ -6,12 +6,14 @@ import { AddCartItemUseCase } from '@/core/customer/cart/application/usecases/ad
 import { GetCartDeliveryQuoteUseCase } from '@/core/customer/cart/application/usecases/get-delivery-quote/get-cart-delivery-quote.usecase';
 import { GetCartUseCase } from '@/core/customer/cart/application/usecases/get-cart/get-cart.usecase';
 import { RemoveCartItemUseCase } from '@/core/customer/cart/application/usecases/remove-item/remove-cart-item.usecase';
+import { SetCartItemAnswersUseCase } from '@/core/customer/cart/application/usecases/set-item-answers/set-cart-item-answers.usecase';
 import { UpdateCartItemQuantityUseCase } from '@/core/customer/cart/application/usecases/update-quantity/update-cart-item-quantity.usecase';
 import { CartItemRepository } from '@/core/customer/cart/domain/repositories/cart-item.repository';
 import { CartController } from '@/core/customer/cart/infra/controllers/cart.controller';
 import { CartProductTypeOrmQuery } from '@/core/customer/cart/infra/database/typeorm/queries/cart-product-typeorm.query';
 import { CartTypeOrmQuery } from '@/core/customer/cart/infra/database/typeorm/queries/cart-typeorm.query';
 import { CartItemTypeOrmRepository } from '@/core/customer/cart/infra/database/typeorm/repositories/cart-item-typeorm.repository';
+import { CustomerCartItemCustomFieldAnswerSchema } from '@/core/customer/cart/infra/database/typeorm/schemas/customer-cart-item-custom-field-answer.schema';
 import { CustomerCartItemSchema } from '@/core/customer/cart/infra/database/typeorm/schemas/customer-cart-item.schema';
 import { CustomerAddressProviders } from '@/core/customer/customer-addresses/application/constants/providers';
 import { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
@@ -22,6 +24,8 @@ import { EstablishmentModule } from '@/core/establishment/company/infra/establis
 import { DeliveryPriceProviders } from '@/core/order/delivery-price/application/constants/providers';
 import { DeliveryPriceQuery } from '@/core/order/delivery-price/application/queries/status.query';
 import { DeliveryPriceModule } from '@/core/order/delivery-price/infra/delivery-price-module.module';
+import { ProductCustomFieldOptionsSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-custom-field-options.schema';
+import { ProductCustomFieldsSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product-custom-fields.schema';
 import { ProductSchema } from '@/core/product-catalog/product/infra/database/typeorm/schemas/product.schema';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
@@ -36,7 +40,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([CustomerCartItemSchema, ProductSchema]),
+    TypeOrmModule.forFeature([
+      CustomerCartItemSchema,
+      CustomerCartItemCustomFieldAnswerSchema,
+      ProductSchema,
+      ProductCustomFieldsSchema,
+      ProductCustomFieldOptionsSchema,
+    ]),
     DatabaseModule,
     CustomerAddressesModule,
     EstablishmentModule,
@@ -162,6 +172,28 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [
         Providers.UNIT_OF_WORK,
         CartProviders.CART_ITEM_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+    {
+      provide: SetCartItemAnswersUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        cartItemRepository: CartItemRepository,
+        cartProductQuery: CartProductQuery,
+        loggedUserService: LoggedUserService,
+      ) => {
+        return new SetCartItemAnswersUseCase(
+          uow,
+          cartItemRepository,
+          cartProductQuery,
+          loggedUserService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CartProviders.CART_ITEM_REPOSITORY,
+        CartProviders.CART_PRODUCT_QUERY,
         Providers.LOGGED_USER_SERVICE,
       ],
     },

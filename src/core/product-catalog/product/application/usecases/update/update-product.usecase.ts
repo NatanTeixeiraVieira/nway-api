@@ -6,6 +6,7 @@ import {
 } from '@/core/product-catalog/product/application/outputs/product.output';
 import { ProductQuery } from '@/core/product-catalog/product/application/queries/product.query';
 import { validateProductImageFiles } from '@/core/product-catalog/product/application/services/validate-product-image-files';
+import { CustomFieldCommand } from '@/core/product-catalog/product/domain/entities/product.aggregate';
 import { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import {
@@ -38,6 +39,7 @@ export type Input = {
     endAt: Date;
     active: boolean;
   } | null;
+  customFields: CustomFieldCommand[];
 };
 
 export class UpdateProductUseCase implements UseCase<Input, ProductOutput> {
@@ -89,6 +91,7 @@ export class UpdateProductUseCase implements UseCase<Input, ProductOutput> {
         canBeReviewed: input.canBeReviewed,
         images: newImages,
         promotion: input.promotion,
+        customFields: input.customFields,
         updatedBy: Id.ensure(loggedUser.id),
       });
 

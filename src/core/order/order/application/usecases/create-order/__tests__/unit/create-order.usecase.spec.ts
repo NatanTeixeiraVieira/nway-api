@@ -1,4 +1,5 @@
 import {
+  CartItemCustomFieldView,
   CartQuery,
   CartView,
 } from '@/core/customer/cart/application/queries/cart.query';
@@ -22,6 +23,7 @@ import {
   CustomerContext,
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
+import { BadRequestError } from '@/shared/application/errors/bad-request-error';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { CityQuery } from '@/shared/application/queries/city.query';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
@@ -53,10 +55,13 @@ describe('CreateOrderUseCase unit tests', () => {
     context: 'customer',
   });
 
-  const makeCart = (): CartView => ({
+  const makeCart = (
+    customFields: CartItemCustomFieldView[] = [],
+  ): CartView => ({
     establishmentId: establishmentId.value,
     items: [
       {
+        id: Id.ensure().value,
         productId: Id.ensure().value,
         name: 'Produto Teste',
         mainImagePath: null,
@@ -69,6 +74,7 @@ describe('CreateOrderUseCase unit tests', () => {
         promotionEndAt: null,
         quantity: 2,
         active: true,
+        customFields,
       },
     ],
   });
@@ -109,7 +115,8 @@ describe('CreateOrderUseCase unit tests', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
-      findByCustomerIdAndProductId: jest.fn(),
+      findById: jest.fn(),
+      findEmptyAnswersByCustomerIdAndProductId: jest.fn(),
       findByCustomerId: jest.fn(),
       deleteAllByCustomerId: jest.fn(),
     } as unknown as jest.Mocked<CartItemRepository>;
@@ -239,5 +246,97 @@ describe('CreateOrderUseCase unit tests', () => {
     expect(orderRepository.create).toHaveBeenCalledTimes(1);
     const createdOrder = orderRepository.create.mock.calls[0][0] as Order;
     expect(createdOrder.statusId).toEqual(systemStatus.id);
+  });
+
+  it('should throw BadRequestError when a cart item has an unanswered required custom field', async () => {
+    cartQuery.findCartByCustomerId.mockResolvedValueOnce(
+      makeCart([
+        {
+          id: Id.ensure().value,
+          label: 'Tamanho',
+          fieldType: 'radio',
+          required: true,
+          displayOrder: 0,
+          options: [{ id: Id.ensure().value, label: 'G', displayOrder: 0 }],
+          currentAnswer: null,
+        },
+      ]),
+    );
+
+    await expect(
+      sut.execute({ establishmentPaymentMethodId: Id.ensure().value }),
+    ).rejects.toThrow(
+      new BadRequestError(OrderErrorCodeApp.CUSTOM_FIELD_ANSWERS_REQUIRED),
+    );
+
+    expect(orderRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('should not block when a non-required custom field has no answer', async () => {
+    cartQuery.findCartByCustomerId.mockResolvedValueOnce(
+      makeCart([
+        {
+          id: Id.ensure().value,
+          label: 'Observação',
+          fieldType: 'text',
+          required: false,
+          displayOrder: 0,
+          options: [],
+          currentAnswer: null,
+        },
+      ]),
+    );
+
+    await sut.execute({ establishmentPaymentMethodId: Id.ensure().value });
+
+    expect(orderRepository.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("should snapshot a radio answer's resolved option label, not its id", async () => {
+    const optionId = Id.ensure().value;
+
+    cartQuery.findCartByCustomerId.mockResolvedValueOnce(
+      makeCart([
+        {
+          id: Id.ensure().value,
+          label: 'Tamanho',
+          fieldType: 'radio',
+          required: true,
+          displayOrder: 0,
+          options: [{ id: optionId, label: 'Grande', displayOrder: 0 }],
+          currentAnswer: { answerText: null, answerOptionId: optionId },
+        },
+      ]),
+    );
+
+    await sut.execute({ establishmentPaymentMethodId: Id.ensure().value });
+
+    const createdItem = orderItemRepository.create.mock.calls[0][0];
+    expect(createdItem.answers).toHaveLength(1);
+    expect(createdItem.answers[0].fieldLabel).toBe('Tamanho');
+    expect(createdItem.answers[0].answerValue).toBe('Grande');
+  });
+
+  it("should snapshot a text answer's raw value", async () => {
+    cartQuery.findCartByCustomerId.mockResolvedValueOnce(
+      makeCart([
+        {
+          id: Id.ensure().value,
+          label: 'Observação',
+          fieldType: 'text',
+          required: true,
+          displayOrder: 0,
+          options: [],
+          currentAnswer: { answerText: 'Sem cebola', answerOptionId: null },
+        },
+      ]),
+    );
+
+    await sut.execute({ establishmentPaymentMethodId: Id.ensure().value });
+
+    const createdItem = orderItemRepository.create.mock.calls[0][0];
+    expect(createdItem.answers).toHaveLength(1);
+    expect(createdItem.answers[0].fieldLabel).toBe('Observação');
+    expect(createdItem.answers[0].answerValue).toBe('Sem cebola');
   });
 });

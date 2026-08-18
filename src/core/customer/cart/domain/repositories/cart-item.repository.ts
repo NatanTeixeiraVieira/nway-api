@@ -2,6 +2,7 @@ import { CartItem } from '@/core/customer/cart/domain/entities/cart-item.aggrega
 import {
   CreateRepository,
   DeleteRepository,
+  FindByIdRepository,
   UpdateRepository,
 } from '@/shared/domain/repositories/repository';
 import { Id } from '@/shared/domain/vos/id.vo';
@@ -10,8 +11,9 @@ export interface CartItemRepository
   extends
     CreateRepository<CartItem>,
     UpdateRepository<CartItem>,
-    DeleteRepository<CartItem> {
-  findByCustomerIdAndProductId(
+    DeleteRepository<CartItem>,
+    FindByIdRepository<CartItem> {
+  findEmptyAnswersByCustomerIdAndProductId(
     customerId: Id,
     productId: Id,
   ): Promise<CartItem | null>;

@@ -35,6 +35,14 @@ class OrderDeliveryAddressPresenter {
   stateUf: string | null;
 }
 
+class OrderDetailItemCustomFieldAnswerPresenter {
+  @ApiProperty({ description: 'Custom field label' })
+  label: string;
+
+  @ApiProperty({ description: 'Answer value' })
+  value: string;
+}
+
 class OrderDetailItemPresenter {
   @ApiProperty({ description: 'Order item ID' })
   id: string;
@@ -50,6 +58,13 @@ class OrderDetailItemPresenter {
 
   @ApiProperty({ description: 'Total value for this item' })
   totalValue: number;
+
+  @ApiProperty({
+    description: 'Custom field answers given for this item',
+    type: OrderDetailItemCustomFieldAnswerPresenter,
+    isArray: true,
+  })
+  customFieldAnswers: OrderDetailItemCustomFieldAnswerPresenter[];
 }
 
 class OrderStatusPresenter {
