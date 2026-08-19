@@ -39,6 +39,9 @@ class EstablishmentSearchItemPresenter {
   @ApiProperty({ description: 'Establishment name' })
   name: string;
 
+  @ApiProperty({ description: 'Establishment storefront slug' })
+  slug: string;
+
   @ApiProperty({ description: 'Establishment description' })
   description: string | null;
 
@@ -63,6 +66,7 @@ class EstablishmentSearchItemPresenter {
   constructor(output: SearchEstablishmentsOutput['items'][number]) {
     this.id = output.id;
     this.name = output.name;
+    this.slug = output.slug;
     this.description = output.description;
     this.logoImagePath = output.logoImagePath;
     this.isOpenNow = output.isOpenNow;

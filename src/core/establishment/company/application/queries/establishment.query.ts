@@ -74,6 +74,7 @@ export type SearchEstablishmentsOptions = {
 export type SearchEstablishmentsItem = {
   id: string;
   name: string;
+  slug: string;
   description: string | null;
   logoImagePath: string | null;
   city: { id: string; name: string };

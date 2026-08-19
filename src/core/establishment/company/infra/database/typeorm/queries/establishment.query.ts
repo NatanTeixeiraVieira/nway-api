@@ -56,6 +56,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
       .select([
         'e.id',
         'e.name',
+        'e.slug',
         'e.description',
         'e.logoImagePath',
         'city.id',
@@ -131,6 +132,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
       items: paginated.items.map((item) => ({
         id: item.id,
         name: item.name,
+        slug: item.slug,
         description: item.description,
         logoImagePath: item.logoImagePath,
         city: { id: item.city.id, name: item.city.name },
