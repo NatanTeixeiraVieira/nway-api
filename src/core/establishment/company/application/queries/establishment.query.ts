@@ -82,10 +82,26 @@ export type SearchEstablishmentsItem = {
   openingHours: { weekdayId: string; startTime: string; endTime: string }[];
 };
 
+export type EstablishmentThemeView = {
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  surfaceColor: string;
+  textPrimaryColor: string;
+  textSecondaryColor: string;
+  fontName: string;
+  baseFontSize: number;
+};
+
 export type FindEstablishmentBySlug = {
   id: string;
   name: string;
+  description: string | null;
   logoImagePath: string | null;
+  faviconImagePath: string | null;
+  showRelatedProducts: boolean | null;
+  theme: EstablishmentThemeView | null;
   openingHours: { weekdayId: string; startTime: string; endTime: string }[];
 };
 

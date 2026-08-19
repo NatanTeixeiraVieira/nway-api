@@ -47,6 +47,9 @@ export class FindEstablishmentBySlugUseCase implements UseCase<
       logoImagePath: establishment.logoImagePath
         ? this.storageService.getUrl(establishment.logoImagePath)
         : null,
+      faviconImagePath: establishment.faviconImagePath
+        ? this.storageService.getUrl(establishment.faviconImagePath)
+        : null,
       isOpenNow: boundary.isOpenNow,
       nextBoundaryType: boundary.nextBoundaryType,
       nextBoundaryTime: boundary.nextBoundaryTime,

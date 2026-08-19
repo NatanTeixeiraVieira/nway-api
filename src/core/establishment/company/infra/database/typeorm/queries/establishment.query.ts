@@ -211,14 +211,33 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
 
   async findBySlug(slug: string): Promise<FindEstablishmentBySlug | null> {
     const establishment = await this.establishmentQuery.findOne({
+      relations: {
+        theme: {
+          font: true,
+        },
+      },
       select: {
         id: true,
         name: true,
+        description: true,
         logoImagePath: true,
+        faviconImagePath: true,
+        showRelatedProducts: true,
         active: true,
         suspendedAt: true,
         suspensionExpiresAt: true,
         deactivatedAt: true,
+        theme: {
+          primaryColor: true,
+          secondaryColor: true,
+          accentColor: true,
+          backgroundColor: true,
+          surfaceColor: true,
+          textPrimaryColor: true,
+          textSecondaryColor: true,
+          baseFontSize: true,
+          font: { id: true, name: true },
+        },
       },
       where: { slug },
     });
@@ -250,7 +269,23 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
     return {
       id: establishment.id,
       name: establishment.name,
+      description: establishment.description,
       logoImagePath: establishment.logoImagePath,
+      faviconImagePath: establishment.faviconImagePath,
+      showRelatedProducts: establishment.showRelatedProducts,
+      theme: establishment.theme
+        ? {
+            primaryColor: establishment.theme.primaryColor,
+            secondaryColor: establishment.theme.secondaryColor,
+            accentColor: establishment.theme.accentColor,
+            backgroundColor: establishment.theme.backgroundColor,
+            surfaceColor: establishment.theme.surfaceColor,
+            textPrimaryColor: establishment.theme.textPrimaryColor,
+            textSecondaryColor: establishment.theme.textSecondaryColor,
+            fontName: establishment.theme.font.name,
+            baseFontSize: establishment.theme.baseFontSize,
+          }
+        : null,
       openingHours: openingHours.map((window) => ({
         weekdayId: window.weekday.id,
         startTime: window.startTime,
