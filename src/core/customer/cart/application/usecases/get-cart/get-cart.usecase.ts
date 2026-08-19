@@ -1,4 +1,7 @@
-import { CartQuery } from '@/core/customer/cart/application/queries/cart.query';
+import {
+  CartItemCustomFieldView,
+  CartQuery,
+} from '@/core/customer/cart/application/queries/cart.query';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { computeActivePromotion } from '@/core/product-catalog/product/application/services/compute-active-promotion';
 import {
@@ -14,6 +17,7 @@ import { Id } from '@/shared/domain/vos/id.vo';
 type Input = void;
 
 export type GetCartItemOutput = {
+  id: string;
   productId: string;
   name: string;
   mainImageUrl: string | null;
@@ -24,6 +28,7 @@ export type GetCartItemOutput = {
   quantity: number;
   subtotal: number;
   active: boolean;
+  customFields: CartItemCustomFieldView[];
 };
 
 export type GetCartOutput = {
@@ -56,6 +61,7 @@ export class GetCartUseCase implements UseCase<Input, GetCartOutput> {
       const unitPrice = activePromotion?.finalPrice ?? item.price;
 
       return {
+        id: item.id,
         productId: item.productId,
         name: item.name,
         mainImageUrl: item.mainImagePath
@@ -68,6 +74,7 @@ export class GetCartUseCase implements UseCase<Input, GetCartOutput> {
         quantity: item.quantity,
         subtotal: Math.round(unitPrice * item.quantity * 100) / 100,
         active: item.active,
+        customFields: item.customFields,
       };
     });
 

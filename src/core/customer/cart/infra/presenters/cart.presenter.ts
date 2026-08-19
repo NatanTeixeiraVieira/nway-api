@@ -2,6 +2,7 @@ import {
   GetCartItemOutput,
   GetCartOutput,
 } from '@/core/customer/cart/application/usecases/get-cart/get-cart.usecase';
+import { CartItemCustomFieldView } from '@/core/customer/cart/application/queries/cart.query';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 class CartEstablishmentPresenter {
@@ -21,7 +22,81 @@ class CartEstablishmentPresenter {
   }
 }
 
+class CartItemCustomFieldOptionPresenter {
+  @ApiProperty({ description: 'Option ID' })
+  readonly id: string;
+
+  @ApiProperty({ description: 'Option label' })
+  readonly label: string;
+
+  @ApiProperty({ description: 'Display order within the field' })
+  readonly displayOrder: number;
+
+  constructor(option: CartItemCustomFieldView['options'][number]) {
+    this.id = option.id;
+    this.label = option.label;
+    this.displayOrder = option.displayOrder;
+  }
+}
+
+class CartItemCustomFieldAnswerPresenter {
+  @ApiPropertyOptional({ nullable: true })
+  readonly answerText: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  readonly answerOptionId: string | null;
+
+  constructor(answer: NonNullable<CartItemCustomFieldView['currentAnswer']>) {
+    this.answerText = answer.answerText;
+    this.answerOptionId = answer.answerOptionId;
+  }
+}
+
+class CartItemCustomFieldPresenter {
+  @ApiProperty({ description: 'Custom field ID' })
+  readonly id: string;
+
+  @ApiProperty({ description: 'Custom field label' })
+  readonly label: string;
+
+  @ApiProperty({ description: 'Custom field type' })
+  readonly fieldType: CartItemCustomFieldView['fieldType'];
+
+  @ApiProperty({ description: 'Whether an answer is required to check out' })
+  readonly required: boolean;
+
+  @ApiProperty({ description: 'Display order within the product' })
+  readonly displayOrder: number;
+
+  @ApiProperty({ type: [CartItemCustomFieldOptionPresenter] })
+  readonly options: CartItemCustomFieldOptionPresenter[];
+
+  @ApiPropertyOptional({
+    type: CartItemCustomFieldAnswerPresenter,
+    nullable: true,
+    description: 'Answer already saved for this cart item, null when pending',
+  })
+  readonly currentAnswer: CartItemCustomFieldAnswerPresenter | null;
+
+  constructor(field: CartItemCustomFieldView) {
+    this.id = field.id;
+    this.label = field.label;
+    this.fieldType = field.fieldType;
+    this.required = field.required;
+    this.displayOrder = field.displayOrder;
+    this.options = field.options.map(
+      (option) => new CartItemCustomFieldOptionPresenter(option),
+    );
+    this.currentAnswer = field.currentAnswer
+      ? new CartItemCustomFieldAnswerPresenter(field.currentAnswer)
+      : null;
+  }
+}
+
 class CartItemPresenter {
+  @ApiProperty({ description: 'Cart item ID' })
+  readonly id: string;
+
   @ApiProperty({ description: 'Product ID' })
   readonly productId: string;
 
@@ -66,7 +141,11 @@ class CartItemPresenter {
   })
   readonly active: boolean;
 
+  @ApiProperty({ type: [CartItemCustomFieldPresenter] })
+  readonly customFields: CartItemCustomFieldPresenter[];
+
   constructor(item: GetCartItemOutput) {
+    this.id = item.id;
     this.productId = item.productId;
     this.name = item.name;
     this.mainImageUrl = item.mainImageUrl;
@@ -77,6 +156,9 @@ class CartItemPresenter {
     this.quantity = item.quantity;
     this.subtotal = item.subtotal;
     this.active = item.active;
+    this.customFields = item.customFields.map(
+      (field) => new CartItemCustomFieldPresenter(field),
+    );
   }
 }
 
