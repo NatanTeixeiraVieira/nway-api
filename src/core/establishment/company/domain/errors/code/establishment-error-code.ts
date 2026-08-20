@@ -1,5 +1,6 @@
 export class EstablishmentErrorCode {
   static readonly INVALID_SLUG = 'INVALID_SLUG';
+  static readonly RESERVED_SLUG = 'RESERVED_SLUG';
   static readonly ESTABLISHMENT_ACTIVE_REQUIRES_PAYER =
     'ESTABLISHMENT_ACTIVE_REQUIRES_PAYER';
   static readonly ESTABLISHMENT_ACTIVE_REQUIRES_NEXT_DUE_DATE =

@@ -31,4 +31,21 @@ describe('Slug VO unit tests', () => {
       slug: [EstablishmentErrorCode.INVALID_SLUG],
     });
   });
+
+  it('should reject a slug that collides with a frontend routing segment', () => {
+    for (const reserved of ['establishment', 'customer', 'super-admin']) {
+      const slug = new Slug(reserved);
+
+      expect(slug.notification.toJSON()).toContainEqual({
+        slug: [EstablishmentErrorCode.RESERVED_SLUG],
+      });
+    }
+  });
+
+  it('should allow a slug that merely starts with a reserved word', () => {
+    const slug = new Slug('establishment-do-joao');
+
+    expect(slug.notification.hasErrors()).toBe(false);
+    expect(slug.value).toBe('establishment-do-joao');
+  });
 });
