@@ -45,6 +45,7 @@ describe('computeNextOpeningBoundary unit tests', () => {
       isOpenNow: true,
       nextBoundaryType: 'closes',
       nextBoundaryTime: '18:00',
+      nextBoundaryWeekdayId: null,
     });
   });
 
@@ -71,10 +72,11 @@ describe('computeNextOpeningBoundary unit tests', () => {
       isOpenNow: false,
       nextBoundaryType: 'opens',
       nextBoundaryTime: '14:00',
+      nextBoundaryWeekdayId: MONDAY_ID,
     });
   });
 
-  it('should walk forward to the next day with a configured window', () => {
+  it('should walk forward to the next day with a configured window, returning that day', () => {
     const openingHours: OpeningHourWindow[] = [
       { weekdayId: WEDNESDAY_ID, startTime: '09:00:00', endTime: '18:00:00' },
     ];
@@ -84,6 +86,7 @@ describe('computeNextOpeningBoundary unit tests', () => {
       isOpenNow: false,
       nextBoundaryType: 'opens',
       nextBoundaryTime: '09:00',
+      nextBoundaryWeekdayId: WEDNESDAY_ID,
     });
   });
 
@@ -98,6 +101,7 @@ describe('computeNextOpeningBoundary unit tests', () => {
       isOpenNow: false,
       nextBoundaryType: 'opens',
       nextBoundaryTime: '10:00',
+      nextBoundaryWeekdayId: TUESDAY_ID,
     });
   });
 
@@ -108,6 +112,7 @@ describe('computeNextOpeningBoundary unit tests', () => {
       isOpenNow: false,
       nextBoundaryType: null,
       nextBoundaryTime: null,
+      nextBoundaryWeekdayId: null,
     });
   });
 });

@@ -4,6 +4,7 @@ import {
   FindEstablishmentBySlug,
 } from '@/core/establishment/company/application/queries/establishment.query';
 import { computeNextOpeningBoundary } from '@/core/establishment/company/application/services/compute-is-open-now';
+import { WeekdaysMapper } from '@/core/establishment/company/domain/vos/weekday.vo';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -19,6 +20,7 @@ export type FindEstablishmentBySlugOutput = Omit<
   isOpenNow: boolean;
   nextBoundaryType: 'opens' | 'closes' | null;
   nextBoundaryTime: string | null;
+  nextBoundaryWeekdayName: string | null;
 };
 
 export class FindEstablishmentBySlugUseCase implements UseCase<
@@ -41,6 +43,9 @@ export class FindEstablishmentBySlugUseCase implements UseCase<
 
     const { openingHours, ...rest } = establishment;
     const boundary = computeNextOpeningBoundary(openingHours);
+    const nextBoundaryWeekdayName = boundary.nextBoundaryWeekdayId
+      ? WeekdaysMapper[boundary.nextBoundaryWeekdayId].name
+      : null;
 
     return {
       ...rest,
@@ -53,6 +58,7 @@ export class FindEstablishmentBySlugUseCase implements UseCase<
       isOpenNow: boundary.isOpenNow,
       nextBoundaryType: boundary.nextBoundaryType,
       nextBoundaryTime: boundary.nextBoundaryTime,
+      nextBoundaryWeekdayName,
     };
   }
 }

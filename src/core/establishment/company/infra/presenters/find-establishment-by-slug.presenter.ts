@@ -88,6 +88,12 @@ export class FindEstablishmentBySlugPresenter {
   })
   nextBoundaryTime: string | null;
 
+  @ApiProperty({
+    description:
+      'Weekday name (pt-BR) of the next opening, null when the next boundary is not an opening or there are no opening hours configured',
+  })
+  nextBoundaryWeekdayName: string | null;
+
   constructor(output: FindEstablishmentBySlugOutput) {
     this.id = output.id;
     this.name = output.name;
@@ -101,5 +107,6 @@ export class FindEstablishmentBySlugPresenter {
     this.isOpenNow = output.isOpenNow;
     this.nextBoundaryType = output.nextBoundaryType;
     this.nextBoundaryTime = output.nextBoundaryTime;
+    this.nextBoundaryWeekdayName = output.nextBoundaryWeekdayName;
   }
 }

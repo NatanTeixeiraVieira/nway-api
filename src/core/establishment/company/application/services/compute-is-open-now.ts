@@ -78,6 +78,7 @@ export type OpeningHoursBoundary = {
   isOpenNow: boolean;
   nextBoundaryType: 'opens' | 'closes' | null;
   nextBoundaryTime: string | null;
+  nextBoundaryWeekdayId: string | null;
 };
 
 function truncateToMinutes(time: string): string {
@@ -113,6 +114,7 @@ export function computeNextOpeningBoundary(
       isOpenNow: true,
       nextBoundaryType: 'closes',
       nextBoundaryTime: truncateToMinutes(closesAt),
+      nextBoundaryWeekdayId: null,
     };
   }
 
@@ -138,8 +140,14 @@ export function computeNextOpeningBoundary(
       isOpenNow: false,
       nextBoundaryType: 'opens',
       nextBoundaryTime: truncateToMinutes(opensAt),
+      nextBoundaryWeekdayId: weekdayId,
     };
   }
 
-  return { isOpenNow: false, nextBoundaryType: null, nextBoundaryTime: null };
+  return {
+    isOpenNow: false,
+    nextBoundaryType: null,
+    nextBoundaryTime: null,
+    nextBoundaryWeekdayId: null,
+  };
 }
