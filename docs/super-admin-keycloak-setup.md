@@ -43,11 +43,19 @@ No admin console do Keycloak (`http://localhost:8080` em dev local):
 
 Realm settings → Tokens:
 
-- **Access Token Lifespan**: `15 minutes`
-- **Client Session Idle** / **Client Session Max**: `2 hours`
+- **Access Token Lifespan**: `10 minutes`
+- **SSO Session Idle** / **SSO Session Max**: `1 day`
+- **Client Session Idle** / **Client Session Max**: `1 day`
+
+O Keycloak não expõe um campo único "refresh token lifespan": a duração
+efetiva de um refresh token recém-emitido (com `Revoke Refresh Token`
+desligado, que é o caso aqui) é `min(SSO Session Idle, SSO Session Max)`,
+e o Client Session Idle/Max do client `nway-super-admin` sobrescreve esses
+valores se for diferente de `0`/herdado — por isso os quatro campos acima
+precisam ficar todos em `1 day`, não só o Client Session.
 
 Esses valores precisam bater com `SUPER_ADMIN_ACCESS_TOKEN_EXPIRES_IN`
-(900s) e `SUPER_ADMIN_REFRESH_TOKEN_EXPIRES_IN` (7200s) no arquivo de env
+(600s) e `SUPER_ADMIN_REFRESH_TOKEN_EXPIRES_IN` (86400s) no arquivo de env
 do backend — o `maxAge` do cookie é só uma dica do lado cliente, os
 valores efetivamente aplicados contra replay/expiração vivem no próprio
 Keycloak.
@@ -90,7 +98,7 @@ sem saída). Access tokens, porém, são JWTs stateless — assim como nos
 fluxos existentes de `customer`/`establishment`, não há checagem de
 revocation-list ou introspection a cada requisição. Uma requisição já em
 andamento com um access token ainda válido, não expirado, continuará
-tendo sucesso até a expiração natural desse token (~15 minutos), mesmo
+tendo sucesso até a expiração natural desse token (~10 minutos), mesmo
 após o logout. Isso é esperado e segue o mesmo modelo pré-existente dos
 outros dois perfis, não é uma lacuna introduzida por esta feature.
 
