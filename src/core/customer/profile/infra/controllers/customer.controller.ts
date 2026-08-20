@@ -28,6 +28,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { FastifyRequest } from 'fastify';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('customer')
 export class CustomerController {
@@ -42,6 +43,7 @@ export class CustomerController {
   ) {}
 
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post()
   async registerCustomer(
     @Body() registerCustomerDto: RegisterCustomerDto,
@@ -53,6 +55,7 @@ export class CustomerController {
 
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('/login')
   async login(@Body() loginDto: CustomerLoginDto): Promise<void> {
     return await this.customerLoginUseCase.execute(loginDto);
@@ -68,6 +71,7 @@ export class CustomerController {
   @CustomerRefreshTokenDocResponse()
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post('/refresh')
   async refreshToken(@Req() req: FastifyRequest): Promise<void> {
     return await this.customerRefreshTokenUseCase.execute({

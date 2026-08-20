@@ -51,6 +51,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('establishment')
 export class EstablishmentController {
@@ -117,6 +118,7 @@ export class EstablishmentController {
   }
 
   @EstablishmentRegisterDocResponse()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('/register')
   @Public()
   async registerEstablishment(

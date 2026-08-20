@@ -21,6 +21,7 @@ export type CollaboratorProps = {
   emailVerified: Date | null;
   verifyEmailCode: string | null;
   verifyEmailCodeCreatedAt: Date | null;
+  verifyEmailCodeAttempts: number;
   forgotPasswordEmailVerificationToken: string | null;
   roleId: Id;
   active: boolean;
@@ -59,6 +60,11 @@ export interface Collaborator extends CollaboratorProps {}
 
 export const verifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
 
+// A 6-digit numeric code is a 10^6 space. The expiry window alone does not
+// make that safe to guess at, so a code is burned after this many wrong
+// tries and the collaborator has to request a fresh one.
+export const verifyEmailCodeMaxAttempts = 5;
+
 export class Collaborator extends AggregateRoot<
   CollaboratorProps,
   CollaboratorAudit
@@ -73,6 +79,7 @@ export class Collaborator extends AggregateRoot<
       emailVerified: null,
       verifyEmailCodeCreatedAt: new Date(),
       verifyEmailCode: props.verifyEmailCode,
+      verifyEmailCodeAttempts: 0,
       forgotPasswordEmailVerificationToken: null,
       roleId: props.roleId,
       active: false,
@@ -95,6 +102,7 @@ export class Collaborator extends AggregateRoot<
       emailVerified: new Date(),
       verifyEmailCodeCreatedAt: null,
       verifyEmailCode: null,
+      verifyEmailCodeAttempts: 0,
       forgotPasswordEmailVerificationToken: null,
       roleId: props.roleId,
       active: props.active,
@@ -142,7 +150,23 @@ export class Collaborator extends AggregateRoot<
       this.props.emailVerified = new Date();
       this.props.verifyEmailCode = null;
       this.props.verifyEmailCodeCreatedAt = null;
+      this.props.verifyEmailCodeAttempts = 0;
       this.validate();
+      return;
+    }
+
+    this.props.verifyEmailCodeAttempts =
+      (this.props.verifyEmailCodeAttempts ?? 0) + 1;
+
+    if (this.props.verifyEmailCodeAttempts >= verifyEmailCodeMaxAttempts) {
+      this.props.verifyEmailCode = null;
+      this.props.verifyEmailCodeCreatedAt = null;
+
+      this.notification.addError(
+        CollaboratorErrorCode.VERIFY_EMAIL_CODE_ATTEMPTS_EXCEEDED,
+        'verifyEmailCode',
+      );
+
       return;
     }
 

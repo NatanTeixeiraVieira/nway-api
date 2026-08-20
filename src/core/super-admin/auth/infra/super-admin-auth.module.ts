@@ -11,15 +11,9 @@ import { CookiesService } from '@/shared/application/services/cookies.service';
 import { CookiesModule } from '@/shared/infra/services/cookies/cookies.module';
 import { Module } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
-  imports: [
-    CookiesModule,
-    // Scoped to this module only - login/refresh rate limiting must not
-    // affect the existing global establishment/customer endpoints.
-    ThrottlerModule.forRoot([{ name: 'default', ttl: 60000, limit: 20 }]),
-  ],
+  imports: [CookiesModule],
   controllers: [SuperAdminController],
   providers: [
     {

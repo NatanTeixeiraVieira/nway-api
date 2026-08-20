@@ -35,6 +35,13 @@ export class CheckEmailUseCase implements UseCase<Input, CollaboratorOutput> {
     collaborator.checkEmail(input.checkEmailCode);
 
     if (collaborator.hasErrors()) {
+      // Persist before throwing: the attempt counter is the whole point of
+      // the rejection, and rolling it back with the request would leave the
+      // code guessable indefinitely.
+      await this.uow.do(async () => {
+        await this.collaboratorRepository.update(collaborator);
+      });
+
       throw new EntityValidationError(collaborator.notification.toJSON());
     }
 

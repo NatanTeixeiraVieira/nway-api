@@ -1,9 +1,11 @@
+import { PRODUCT_MAX_IMAGES } from '@/core/product-catalog/product/domain/vos/image.vo';
 import { CustomFieldType } from '@/core/product-catalog/product/domain/entities/custom-field.entity';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import { FileDto } from '@/shared/infra/dtos/file.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayNotEmpty,
   IsArray,
   IsBoolean,
@@ -204,5 +206,6 @@ export class CreateProductMultipartDto {
   @IsNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => FileDto)
+  @ArrayMaxSize(PRODUCT_MAX_IMAGES)
   images: FileDto[] | null;
 }

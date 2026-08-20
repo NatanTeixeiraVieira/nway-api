@@ -246,11 +246,24 @@ export class AuthKeycloackService implements AuthService {
   async generateEmailVerificationCode(): Promise<string> {
     const characters = '0123456789';
     const length = 6;
-    const bytes = randomBytes(length);
+
+    // Rejection sampling rather than `byte % 10`: 256 is not a multiple of
+    // 10, so the modulo would make digits 0-5 measurably likelier than 6-9.
+    // Bytes at or above the largest multiple of 10 are discarded instead.
+    const limit = Math.floor(256 / characters.length) * characters.length;
+
     let result = '';
-    for (const byte of bytes) {
-      result += characters[byte % characters.length];
+
+    while (result.length < length) {
+      for (const byte of randomBytes(length)) {
+        if (byte >= limit) continue;
+
+        result += characters[byte % characters.length];
+
+        if (result.length === length) break;
+      }
     }
+
     return result;
   }
 

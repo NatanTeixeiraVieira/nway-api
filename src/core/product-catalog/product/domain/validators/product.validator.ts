@@ -1,3 +1,4 @@
+import { PRODUCT_MAX_IMAGES } from '@/core/product-catalog/product/domain/vos/image.vo';
 import { Product } from '@/core/product-catalog/product/domain/entities/product.aggregate';
 import { ProductErrorCode } from '@/core/product-catalog/product/domain/errors/code/product-error-code';
 import {
@@ -6,7 +7,6 @@ import {
 } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
 
-const MAX_IMAGES_QUANTITY = 8;
 const MIN_RADIO_CUSTOM_FIELD_OPTIONS = 2;
 const MAX_RADIO_CUSTOM_FIELD_OPTIONS = 5;
 
@@ -65,7 +65,7 @@ class ProductValidator extends ClassValidatorFields {
     notification: Notification,
     data: Product,
   ): void {
-    if (data.images.length > MAX_IMAGES_QUANTITY) {
+    if (data.images.length > PRODUCT_MAX_IMAGES) {
       notification.addError(
         ProductErrorCode.IMAGES_QUANTITY_EXCEEDED,
         'images',

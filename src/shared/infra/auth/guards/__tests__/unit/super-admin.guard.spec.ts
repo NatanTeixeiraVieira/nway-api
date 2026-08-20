@@ -65,7 +65,9 @@ describe('SuperAdminGuard unit tests', () => {
         algorithms: ['RS256'],
       }),
     );
-    expect(envConfigService.getEstablishmentJwtPublicKey).not.toHaveBeenCalled();
+    expect(
+      envConfigService.getEstablishmentJwtPublicKey,
+    ).not.toHaveBeenCalled();
     expect(envConfigService.getCustomerJwtPublicKey).not.toHaveBeenCalled();
   });
 

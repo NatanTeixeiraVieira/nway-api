@@ -16,6 +16,7 @@ export function CollaboratorDataBuilder(
     emailVerified: null,
     verifyEmailCode: '123456',
     verifyEmailCodeCreatedAt: new Date(),
+    verifyEmailCodeAttempts: 0,
     forgotPasswordEmailVerificationToken: null,
     roleId: roleId,
     active: false,

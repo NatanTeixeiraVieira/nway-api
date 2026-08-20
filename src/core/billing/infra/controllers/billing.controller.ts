@@ -16,6 +16,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { FastifyRequest } from 'fastify';
+import { SkipThrottle } from '@nestjs/throttler';
 
 @Controller('billing')
 export class BillingController {
@@ -40,6 +41,9 @@ export class BillingController {
   @EstablishmentRegisterWebhookDocResponse()
   @HttpCode(HttpStatus.OK)
   @Public()
+  // Stripe's own retry machinery is the caller here, not a user; the
+  // request is authenticated by its signature.
+  @SkipThrottle()
   @Post('/webhooks/stripe')
   async establishmentRegisterWebhook(
     @Req() req: RawBodyRequest<FastifyRequest>,

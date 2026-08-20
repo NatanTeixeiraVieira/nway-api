@@ -1,6 +1,9 @@
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorDataBuilder } from '@/core/establishment/collaborator/domain/testing/helpers/collaborator-data-builder';
-import { verifyEmailCodeExpiresTimeInMs } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
+import {
+  verifyEmailCodeExpiresTimeInMs,
+  verifyEmailCodeMaxAttempts,
+} from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
 
 describe('Collaborator aggregate unit tests', () => {
   describe('checkEmail', () => {
@@ -80,6 +83,60 @@ describe('Collaborator aggregate unit tests', () => {
       collaborator.checkEmail('123456');
 
       expect(collaborator.hasErrors()).toBe(false);
+      expect(collaborator.emailVerified).not.toBeNull();
+    });
+  });
+
+  describe('verify-email code attempt limit', () => {
+    it('should burn the code once the attempt limit is reached, so it cannot be guessed further', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCode: '123456',
+        verifyEmailCodeCreatedAt: new Date(),
+        verifyEmailCodeAttempts: verifyEmailCodeMaxAttempts - 1,
+        emailVerified: null,
+      });
+
+      collaborator.checkEmail('000000');
+
+      expect(collaborator.verifyEmailCodeAttempts).toBe(
+        verifyEmailCodeMaxAttempts,
+      );
+      expect(collaborator.verifyEmailCode).toBeNull();
+      expect(collaborator.verifyEmailCodeCreatedAt).toBeNull();
+      expect(collaborator.emailVerified).toBeNull();
+      expect(collaborator.notification.toJSON()).toContainEqual({
+        verifyEmailCode: [
+          CollaboratorErrorCode.VERIFY_EMAIL_CODE_ATTEMPTS_EXCEEDED,
+        ],
+      });
+    });
+
+    it('should keep the code usable while attempts remain', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCode: '123456',
+        verifyEmailCodeCreatedAt: new Date(),
+        verifyEmailCodeAttempts: 0,
+        emailVerified: null,
+      });
+
+      collaborator.checkEmail('000000');
+
+      expect(collaborator.verifyEmailCodeAttempts).toBe(1);
+      expect(collaborator.verifyEmailCode).toBe('123456');
+    });
+
+    it('should reset the counter when the correct code is finally supplied', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCode: '123456',
+        verifyEmailCodeCreatedAt: new Date(),
+        verifyEmailCodeAttempts: verifyEmailCodeMaxAttempts - 2,
+        emailVerified: null,
+      });
+
+      collaborator.checkEmail('123456');
+
+      expect(collaborator.hasErrors()).toBe(false);
+      expect(collaborator.verifyEmailCodeAttempts).toBe(0);
       expect(collaborator.emailVerified).not.toBeNull();
     });
   });

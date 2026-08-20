@@ -38,6 +38,14 @@ export class CollaboratorSchema extends CollaboratorRefSchema<CollaboratorSchema
   verifyEmailCodeCreatedAt: Date | null;
 
   @Column({
+    name: 'verify_email_code_attempts',
+    type: 'int',
+    nullable: false,
+    default: 0,
+  })
+  verifyEmailCodeAttempts: number;
+
+  @Column({
     name: 'forgot_password_email_verification_token',
     type: 'uuid',
     nullable: true,

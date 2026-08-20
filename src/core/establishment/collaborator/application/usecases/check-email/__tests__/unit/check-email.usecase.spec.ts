@@ -71,7 +71,10 @@ describe('CheckEmailUseCase unit tests', () => {
       }),
     ).rejects.toThrow(EntityValidationError);
 
-    expect(collaboratorRepository.update).not.toHaveBeenCalled();
+    // The failed attempt is persisted on purpose - it is what makes the
+    // code un-guessable. What must not happen is the email being confirmed.
+    expect(collaboratorRepository.update).toHaveBeenCalledTimes(1);
+    expect(collaborator.verifyEmailCodeAttempts).toBe(1);
     expect(authService.checkEmail).not.toHaveBeenCalled();
   });
 

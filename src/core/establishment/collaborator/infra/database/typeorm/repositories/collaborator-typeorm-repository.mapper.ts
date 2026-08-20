@@ -15,6 +15,7 @@ export class CollaboratorTypeOrmRepositoryMapper {
       emailVerified: collaboratorSchema.emailVerified,
       verifyEmailCode: collaboratorSchema.verifyEmailCode,
       verifyEmailCodeCreatedAt: collaboratorSchema.verifyEmailCodeCreatedAt,
+      verifyEmailCodeAttempts: collaboratorSchema.verifyEmailCodeAttempts ?? 0,
 
       forgotPasswordEmailVerificationToken:
         collaboratorSchema.forgotPasswordEmailVerificationToken,
@@ -45,6 +46,7 @@ export class CollaboratorTypeOrmRepositoryMapper {
       emailVerified: aggregate.emailVerified,
       verifyEmailCode: aggregate.verifyEmailCode,
       verifyEmailCodeCreatedAt: aggregate.verifyEmailCodeCreatedAt,
+      verifyEmailCodeAttempts: aggregate.verifyEmailCodeAttempts,
       forgotPasswordEmailVerificationToken:
         aggregate.forgotPasswordEmailVerificationToken,
       active: aggregate.active,

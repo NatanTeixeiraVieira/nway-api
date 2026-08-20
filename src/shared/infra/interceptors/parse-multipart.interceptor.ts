@@ -1,3 +1,5 @@
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { BadRequestError } from '@/shared/application/errors/bad-request-error';
 import { FileDto } from '@/shared/infra/dtos/file.dto';
 import {
   CallHandler,
@@ -26,7 +28,17 @@ export class ParseMultipartInterceptor implements NestInterceptor {
 
     for await (const part of parts) {
       if ('file' in part) {
-        const buffer = await part.toBuffer();
+        // @fastify/multipart aborts the stream once a limit is hit and
+        // surfaces it here. Without this the failure would reach the global
+        // filter as an unknown error and be reported as a 500, when it is
+        // squarely the caller's fault.
+        let buffer: Buffer;
+
+        try {
+          buffer = await part.toBuffer();
+        } catch (error) {
+          throw this.toDomainError(error);
+        }
 
         const extension = extname(part.filename);
 
@@ -58,5 +70,19 @@ export class ParseMultipartInterceptor implements NestInterceptor {
     request.body = result;
 
     return next.handle().pipe(map((data) => data));
+  }
+
+  private toDomainError(error: unknown): Error {
+    const code = (error as { code?: string })?.code;
+
+    if (code === 'FST_REQ_FILE_TOO_LARGE') {
+      return new BadRequestError(ErrorCodeApp.FILE_TOO_LARGE);
+    }
+
+    if (code === 'FST_FILES_LIMIT' || code === 'FST_PARTS_LIMIT') {
+      return new BadRequestError(ErrorCodeApp.TOO_MANY_FILES);
+    }
+
+    return error instanceof Error ? error : new Error(String(error));
   }
 }

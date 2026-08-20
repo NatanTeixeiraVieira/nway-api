@@ -1,3 +1,4 @@
+import { PRODUCT_IMAGE_MAX_SIZE } from '@/core/product-catalog/product/domain/vos/image.vo';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { BadRequestErrorFilter } from '@/shared/infra/exception-filters/bad-request-error/bad-request-error.filter';
 import { ConflictErrorFilter } from '@/shared/infra/exception-filters/conflict-error/conflict-error.filter';
@@ -8,6 +9,7 @@ import { NotFoundErrorFilter } from '@/shared/infra/exception-filters/not-found-
 import { UnauthorizedErrorFilter } from '@/shared/infra/exception-filters/unauthorized-error/unauthorized-error.filter';
 import { buildValidationExceptionFactory } from '@/shared/infra/exception-filters/validation-pipe-exception-factory';
 import fastifyCookie from '@fastify/cookie';
+import helmet from '@fastify/helmet';
 import multipart from '@fastify/multipart';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -34,6 +36,22 @@ export async function applyGlobalConfigs(
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api/docs', app, document);
   }
+
+  // Security headers. This process serves JSON to a separate frontend origin,
+  // so what earns its keep here is the transport and sniffing protection
+  // (HSTS, nosniff, no referrer leakage). CSP is off: the only HTML this
+  // process ever serves is the development-only Swagger UI, whose inline
+  // scripts a default policy would break — the Next app sets its own CSP for
+  // the pages users actually load. CORP is widened to cross-origin because
+  // the frontend runs on a different origin.
+  await app.register(helmet, {
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    hsts:
+      envConfigService.getNodeEnv() === 'development'
+        ? false
+        : { maxAge: 31536000, includeSubDomains: true, preload: true },
+  });
 
   // Cors configs
   app.enableCors({
@@ -71,9 +89,18 @@ export async function applyGlobalConfigs(
     new ForbiddenErrorFilter(),
   );
 
+  // Every part is buffered in full by ParseMultipartInterceptor, so these
+  // limits are the only thing standing between one request and the heap.
+  // They mirror the rules the domain already enforces (ProductImage caps a
+  // single image at PRODUCT_IMAGE_MAX_SIZE, and a product at 8 images), with
+  // headroom for the logo/favicon pair, so an upload that would be rejected
+  // later is now refused before it is read.
   await app.register(multipart, {
     limits: {
-      fileSize: 600 * 1024 * 1024, // 600 MB
+      fileSize: PRODUCT_IMAGE_MAX_SIZE,
+      files: 10,
+      fields: 20,
+      parts: 40,
     },
   });
 }

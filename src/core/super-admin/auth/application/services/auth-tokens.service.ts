@@ -9,7 +9,10 @@ export class SuperAdminAuthTokenService {
   ) {}
 
   setTokensInCookies(accessToken: string, refreshToken: string): void {
-    const isSecure = this.envConfigService.getNodeEnv() === 'production';
+    // Anything that is not local development is assumed to be served over
+    // HTTPS. Keying this on `=== 'production'` meant a staging deployment on
+    // real HTTPS shipped its session cookies without the Secure flag.
+    const isSecure = this.envConfigService.getNodeEnv() !== 'development';
 
     this.cookiesService.setCookie(
       CookiesConstants.SUPER_ADMIN_REFRESH_TOKEN,

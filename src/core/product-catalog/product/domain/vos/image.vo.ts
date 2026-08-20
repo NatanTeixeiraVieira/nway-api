@@ -17,6 +17,8 @@ export const ALLOWED_EXTENSIONS = ['PNG', 'JPG', 'JPEG', 'SVG'];
 
 export const PRODUCT_IMAGE_MAX_SIZE = 5 * 1024 * 1024;
 
+export const PRODUCT_MAX_IMAGES = 8;
+
 export class ProductImage extends ValueObject {
   readonly path: string;
   readonly position: number;

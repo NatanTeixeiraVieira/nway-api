@@ -14,6 +14,7 @@ import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { BillingModule } from './core/billing/infra/billing.module';
 import { CartModule } from './core/customer/cart/infra/cart.module';
 import { CustomerAddressesModule } from './core/customer/customer-addresses/infra/customer-addresses.module';
@@ -80,8 +81,15 @@ import { StorageModule } from './shared/infra/services/storage/storage.module';
     SuperAdminEstablishmentModule,
     AuthModule,
     ScheduleModule.forRoot(),
+    // Global baseline. Individual auth endpoints tighten this with
+    // @Throttle; the Stripe webhook opts out with @SkipThrottle, since its
+    // caller is Stripe's retry machinery, not a user.
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60000, limit: 120 }]),
   ],
   providers: [
+    // Order matters: throttling runs first so an unauthenticated flood is
+    // rejected before AuthGuard spends a DB round-trip on it.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     {
       provide: APP_INTERCEPTOR,

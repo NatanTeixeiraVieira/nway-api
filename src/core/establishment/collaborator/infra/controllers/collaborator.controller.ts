@@ -39,6 +39,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { FastifyRequest } from 'fastify';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('collaborator')
 export class CollaboratorController {
@@ -92,6 +93,7 @@ export class CollaboratorController {
   @CollaboratorCheckEmailDocResponse()
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('/check-email')
   async checkEmail(@Body() checkEmailDto: CheckEmailDto): Promise<void> {
     await this.checkEmailUseCase.execute(checkEmailDto);
@@ -100,6 +102,7 @@ export class CollaboratorController {
   @CollaboratorLoginDocResponse()
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('/login')
   async login(@Body() loginDto: CollaboratorLoginDto): Promise<void> {
     return await this.collaboratorLoginUseCase.execute(loginDto);
@@ -115,6 +118,7 @@ export class CollaboratorController {
   @CollaboratorRefreshTokenDocResponse()
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post('/refresh')
   async refreshToken(@Req() req: FastifyRequest): Promise<void> {
     return await this.collaboratorRefreshTokenUseCase.execute({

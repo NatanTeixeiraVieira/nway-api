@@ -17,7 +17,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import { FastifyRequest } from 'fastify';
 
 @Controller('super-admin')
@@ -34,7 +34,6 @@ export class SuperAdminController {
   // required" - login/refresh legitimately need no prior token, and logout
   // below carries its own SuperAdminGuard as the real check.
   @SuperAdminLoginDocResponse()
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @Public()
@@ -44,7 +43,6 @@ export class SuperAdminController {
   }
 
   @SuperAdminRefreshTokenDocResponse()
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @Public()
