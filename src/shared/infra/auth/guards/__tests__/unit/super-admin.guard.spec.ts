@@ -45,60 +45,7 @@ describe('SuperAdminGuard unit tests', () => {
     expect(jwtService.verify).not.toHaveBeenCalled();
   });
 
-  it('should throw UnauthorizedError when the token fails verification against every known realm key', async () => {
-    const context = makeContext({
-      [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'garbage-token',
-    });
-    jwtService.verify.mockImplementation(() => {
-      throw new Error('invalid signature');
-    });
-
-    await expect(sut.canActivate(context)).rejects.toThrow(
-      new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN),
-    );
-    expect(jwtService.verify).toHaveBeenCalledTimes(3);
-  });
-
-  it('should throw ForbiddenError (not Unauthorized) when a valid super-admin-realm token lacks the super-admin role', async () => {
-    const context = makeContext({
-      [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'valid-token',
-    });
-    jwtService.verify.mockReturnValueOnce({
-      sub: '1',
-      email: 'user@nway.com',
-      realm_access: { roles: [] },
-    });
-
-    await expect(sut.canActivate(context)).rejects.toThrow(
-      new ForbiddenError(ErrorCodeApp.FORBIDDEN),
-    );
-  });
-
-  it('should throw ForbiddenError when a genuine establishment/customer token is used against a super-admin route', async () => {
-    const context = makeContext({
-      [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'establishment-token',
-    });
-
-    // Fails against the super-admin key, succeeds against the
-    // establishment key - simulating a curl request that reuses a real
-    // establishment collaborator's token against a super-admin endpoint.
-    jwtService.verify
-      .mockImplementationOnce(() => {
-        throw new Error('invalid signature');
-      })
-      .mockReturnValueOnce({
-        sub: '1',
-        email: 'collaborator@nway.com',
-        realm_access: { roles: ['ESTABLISHMENT_ADMIN'] },
-      });
-
-    await expect(sut.canActivate(context)).rejects.toThrow(
-      new ForbiddenError(ErrorCodeApp.FORBIDDEN),
-    );
-    expect(jwtService.verify).toHaveBeenCalledTimes(2);
-  });
-
-  it('should allow access when the token verifies against the super-admin key and carries the super-admin role', async () => {
+  it('should verify against the super-admin key only, never the establishment or customer keys', async () => {
     const context = makeContext({
       [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'valid-token',
     });
@@ -109,5 +56,80 @@ describe('SuperAdminGuard unit tests', () => {
     });
 
     await expect(sut.canActivate(context)).resolves.toBe(true);
+
+    expect(jwtService.verify).toHaveBeenCalledTimes(1);
+    expect(jwtService.verify).toHaveBeenCalledWith(
+      'valid-token',
+      expect.objectContaining({
+        publicKey: 'super-admin-key',
+        algorithms: ['RS256'],
+      }),
+    );
+    expect(envConfigService.getEstablishmentJwtPublicKey).not.toHaveBeenCalled();
+    expect(envConfigService.getCustomerJwtPublicKey).not.toHaveBeenCalled();
+  });
+
+  // A token minted by the establishment or customer realm is signed with a
+  // different key, so it now fails the signature check outright instead of
+  // being admitted and judged on a role name alone.
+  it('should throw ForbiddenError when a token from another realm is used against a super-admin route', async () => {
+    const context = makeContext({
+      [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'establishment-token',
+    });
+    jwtService.verify.mockImplementation(() => {
+      throw new Error('invalid signature');
+    });
+
+    await expect(sut.canActivate(context)).rejects.toThrow(
+      new ForbiddenError(ErrorCodeApp.FORBIDDEN),
+    );
+    expect(jwtService.verify).toHaveBeenCalledTimes(1);
+  });
+
+  // Same 403 as a missing role, so the caller cannot tell a bad signature
+  // from insufficient privileges.
+  it('should throw ForbiddenError, not UnauthorizedError, when the signature fails', async () => {
+    const context = makeContext({
+      [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'garbage-token',
+    });
+    jwtService.verify.mockImplementation(() => {
+      throw new Error('invalid signature');
+    });
+
+    await expect(sut.canActivate(context)).rejects.not.toBeInstanceOf(
+      UnauthorizedError,
+    );
+  });
+
+  it('should throw ForbiddenError when a token carrying another realm issuer somehow verifies', async () => {
+    const context = makeContext({
+      [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'cross-realm-token',
+    });
+    jwtService.verify.mockReturnValueOnce({
+      sub: '1',
+      email: 'customer@nway.com',
+      iss: 'https://auth.nway.com/realms/customer',
+      realm_access: { roles: ['super-admin'] },
+    });
+
+    await expect(sut.canActivate(context)).rejects.toThrow(
+      new ForbiddenError(ErrorCodeApp.FORBIDDEN),
+    );
+  });
+
+  it('should throw ForbiddenError when a valid super-admin-realm token lacks the super-admin role', async () => {
+    const context = makeContext({
+      [CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN]: 'valid-token',
+    });
+    jwtService.verify.mockReturnValueOnce({
+      sub: '1',
+      email: 'user@nway.com',
+      iss: 'https://auth.nway.com/realms/super-admin',
+      realm_access: { roles: [] },
+    });
+
+    await expect(sut.canActivate(context)).rejects.toThrow(
+      new ForbiddenError(ErrorCodeApp.FORBIDDEN),
+    );
   });
 });

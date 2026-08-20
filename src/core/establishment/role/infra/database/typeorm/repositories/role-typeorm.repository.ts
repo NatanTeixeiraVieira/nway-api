@@ -5,7 +5,7 @@ import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/sch
 import { RoleFunctionalitySchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role_functionality.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsRelations, Repository } from 'typeorm';
+import { FindOptionsRelations, IsNull, Repository } from 'typeorm';
 
 export class RoleTypeOrmRepository implements RoleRepository {
   constructor(
@@ -40,9 +40,9 @@ export class RoleTypeOrmRepository implements RoleRepository {
     return RoleTypeOrmRepositoryMapper.toEntity(roleSchema);
   }
 
-  async findByName(name: string): Promise<Role | null> {
+  async findGlobalByName(name: string): Promise<Role | null> {
     const roleSchema = await this.roleRepository.findOne({
-      where: { name },
+      where: { name, establishment: IsNull() },
       relations: {
         establishment: true,
         createdBy: true,

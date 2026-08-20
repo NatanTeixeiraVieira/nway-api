@@ -41,6 +41,15 @@ type RoleDeleteCommand = {
 
 export const RoleAdminName = RoleMapper.ESTABLISHMENT_ADMIN;
 
+// Names that identify platform-level roles. Those live as global rows
+// (establishmentId === null) and are resolved by name downstream — in the
+// permission query and in AuthGuard's @Roles check — so a tenant must never
+// be able to mint a role carrying one of them.
+const RESERVED_ROLE_NAMES = new Set<string>(Object.values(RoleMapper));
+
+const isReservedRoleName = (name: string): boolean =>
+  RESERVED_ROLE_NAMES.has((name ?? '').trim().toUpperCase());
+
 export interface Role extends RoleProps {}
 
 export class Role extends AggregateRoot<RoleProps, RoleAudit> {
@@ -79,8 +88,16 @@ export class Role extends AggregateRoot<RoleProps, RoleAudit> {
   }
 
   protected validate(): void {
-    if (this.name !== RoleAdminName && !this.establishmentId) {
+    const reservedName = isReservedRoleName(this.name);
+
+    if (!reservedName && !this.establishmentId) {
       this.notification.addError(RoleErrorCode.ESTABLISHMENT_ID_IS_REQUIRED);
+    }
+
+    // The rule lives here rather than in the DTO so it covers every creation
+    // path, not just the HTTP one.
+    if (reservedName && this.establishmentId) {
+      this.notification.addError(RoleErrorCode.ROLE_NAME_RESERVED, 'name');
     }
 
     // TODO Add validator

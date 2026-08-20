@@ -3,7 +3,9 @@ import { EstablishmentScopedRepository } from '@/shared/domain/repositories/esta
 import { Id } from '@/shared/domain/vos/id.vo';
 
 export interface RoleRepository extends EstablishmentScopedRepository<Role> {
-  findByName(name: string): Promise<Role | null>;
+  // Platform-level roles are the rows with no establishment. Scoped by
+  // design: a tenant role sharing the name must never be returned here.
+  findGlobalByName(name: string): Promise<Role | null>;
   findByCollaboratorId(collaboratorId: Id): Promise<Role | null>;
   existsByNameAndEstablishmentId(
     name: string,

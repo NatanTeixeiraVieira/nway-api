@@ -34,7 +34,7 @@ export class FindRoleService {
   }
 
   async findAdminRole(): Promise<Role> {
-    const adminRole = await this.roleRepository.findByName(RoleAdminName);
+    const adminRole = await this.roleRepository.findGlobalByName(RoleAdminName);
 
     if (!adminRole) {
       throw new InternalServerError('Role not found');

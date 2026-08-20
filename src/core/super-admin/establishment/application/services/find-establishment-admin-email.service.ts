@@ -15,7 +15,7 @@ export class FindEstablishmentAdminEmailService {
     // Role.aggregate's admin-role exemption), so it can't be looked up
     // scoped to an establishment. Only the collaborator lookup below is
     // establishment-scoped.
-    const adminRole = await this.roleRepository.findByName(RoleAdminName);
+    const adminRole = await this.roleRepository.findGlobalByName(RoleAdminName);
 
     if (!adminRole) return null;
 

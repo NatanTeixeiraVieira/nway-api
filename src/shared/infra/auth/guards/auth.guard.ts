@@ -17,6 +17,10 @@ import { ROLES_KEY } from '@/shared/infra/auth/decorators/role.decorator';
 import { CaslAbilityService } from '@/shared/infra/auth/services/casl/casl-ability.service';
 import { TokenPayload } from '@/shared/infra/auth/types/token-payload';
 import {
+  AuthRealms,
+  verifyRealmToken,
+} from '@/shared/infra/auth/utils/verify-realm-token';
+import {
   CanActivate,
   ExecutionContext,
   Inject,
@@ -66,13 +70,8 @@ export class AuthGuard implements CanActivate {
     let payload: TokenPayload;
 
     try {
-      payload = this.jwtService.verify<TokenPayload>(extracted.token, {
-        publicKey:
-          extracted.context === 'customer'
-            ? this.envConfigService.getCustomerJwtPublicKey()
-            : this.envConfigService.getEstablishmentJwtPublicKey(),
-      });
-    } catch (error) {
+      payload = this.verifyForContext(extracted.token, extracted.context);
+    } catch {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
     }
 
@@ -155,12 +154,7 @@ export class AuthGuard implements CanActivate {
     if (!extracted) return;
 
     try {
-      const payload = this.jwtService.verify<TokenPayload>(extracted.token, {
-        publicKey:
-          extracted.context === 'customer'
-            ? this.envConfigService.getCustomerJwtPublicKey()
-            : this.envConfigService.getEstablishmentJwtPublicKey(),
-      });
+      const payload = this.verifyForContext(extracted.token, extracted.context);
 
       if (extracted.context === 'customer') {
         const customerContext = await this.findCustomerById.findByEmail(
@@ -185,6 +179,25 @@ export class AuthGuard implements CanActivate {
       // Invalid/expired token on a public route: proceed as anonymous
       // instead of blocking access.
     }
+  }
+
+  private verifyForContext(
+    token: string,
+    context: 'collaborator' | 'customer',
+  ): TokenPayload {
+    return context === 'customer'
+      ? verifyRealmToken(
+          this.jwtService,
+          token,
+          this.envConfigService.getCustomerJwtPublicKey(),
+          AuthRealms.CUSTOMER,
+        )
+      : verifyRealmToken(
+          this.jwtService,
+          token,
+          this.envConfigService.getEstablishmentJwtPublicKey(),
+          AuthRealms.ESTABLISHMENT,
+        );
   }
 
   private extractToken(

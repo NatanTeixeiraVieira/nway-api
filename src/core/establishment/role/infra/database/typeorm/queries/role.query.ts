@@ -54,9 +54,17 @@ export class RoleTypeOrmQuery implements RoleQuery {
     id: Id,
     establishmentId: Id,
   ): Promise<[RolePermissions[], number]> {
-    const role = await this.roleRepository.findOneBy({ id: id.value });
+    // The platform admin role is the *global* row (establishment_id IS NULL).
+    // Matching on the name alone would hand every functionality to any tenant
+    // role that happens to carry that name.
+    const role = await this.roleRepository
+      .createQueryBuilder('r')
+      .select(['r.id', 'r.name', 'e.id'])
+      .leftJoin('r.establishment', 'e')
+      .where('r.id = :id', { id: id.value })
+      .getOne();
 
-    if (role?.name === RoleAdminName) {
+    if (role?.name === RoleAdminName && !role.establishment) {
       return [
         FUNCTIONALITIES.map(({ code }) => ({ code })),
         FUNCTIONALITIES.length,

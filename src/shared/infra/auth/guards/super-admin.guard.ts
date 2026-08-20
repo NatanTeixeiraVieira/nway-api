@@ -5,7 +5,11 @@ import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ForbiddenError } from '@/shared/application/errors/forbidden-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { SUPER_ADMIN_REALM_ROLE } from '@/shared/domain/auth/roles/super-admin-role';
-import { verifyTokenAgainstKeys } from '@/shared/infra/auth/utils/verify-token-against-keys';
+import { TokenPayload } from '@/shared/infra/auth/types/token-payload';
+import {
+  AuthRealms,
+  verifyRealmToken,
+} from '@/shared/infra/auth/utils/verify-realm-token';
 import {
   CanActivate,
   ExecutionContext,
@@ -23,12 +27,17 @@ export class SuperAdminGuard implements CanActivate {
     private readonly jwtService: JwtService,
   ) {}
 
-  // Verifies against all three realms' public keys, not just the
-  // super-admin one: a valid establishment/customer token must fail the
-  // *role* check (403), not the *signature* check (401) — otherwise a
-  // request authenticated by a different nway realm would surface as
-  // "invalid token" instead of "not authorized", leaking which failure it
-  // is and violating the "don't reveal why" requirement.
+  // Only the super-admin realm's key is accepted. Accepting the
+  // establishment/customer keys as well would reduce the whole boundary to a
+  // role *name* carried by a token minted in a lower-trust realm — any realm
+  // that ever gained a role called `super-admin` would grant platform-wide
+  // powers.
+  //
+  // The original reason for the wider check was to avoid leaking *which*
+  // check failed (401 vs 403). That is preserved by collapsing both failures
+  // onto the same 403: a caller cannot tell a bad signature from a missing
+  // role. A missing cookie stays a 401 because "not authenticated" is not a
+  // secret.
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<FastifyRequest>();
     const token = request.cookies[CookiesConstants.SUPER_ADMIN_ACCESS_TOKEN];
@@ -37,14 +46,17 @@ export class SuperAdminGuard implements CanActivate {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
     }
 
-    const payload = verifyTokenAgainstKeys(this.jwtService, token, [
-      this.envConfigService.getSuperAdminJwtPublicKey(),
-      this.envConfigService.getEstablishmentJwtPublicKey(),
-      this.envConfigService.getCustomerJwtPublicKey(),
-    ]);
+    let payload: TokenPayload;
 
-    if (!payload) {
-      throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
+    try {
+      payload = verifyRealmToken(
+        this.jwtService,
+        token,
+        this.envConfigService.getSuperAdminJwtPublicKey(),
+        AuthRealms.SUPER_ADMIN,
+      );
+    } catch {
+      throw new ForbiddenError(ErrorCodeApp.FORBIDDEN);
     }
 
     const hasRole = payload.realm_access?.roles?.includes(
