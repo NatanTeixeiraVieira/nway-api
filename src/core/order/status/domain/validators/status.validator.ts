@@ -1,13 +1,18 @@
 import { Status } from '@/core/order/status/domain/entities/status.aggregate';
 import {
   ClassValidatorFields,
+  MaxLength,
   MinLength,
 } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
 
 class StatusRules {
   @MinLength(3)
+  @MaxLength(100)
   name: string;
+
+  @MinLength(3)
+  @MaxLength(1000)
   description: string;
   allowCancellation: boolean;
 

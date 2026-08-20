@@ -1,5 +1,13 @@
+import { MAX_ITEM_QUANTITY } from '@/shared/domain/constants/limits';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsInt, IsOptional, IsUUID, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsUUID,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class AddCartItemDto {
   @ApiProperty({ description: 'Product ID' })
@@ -10,6 +18,7 @@ export class AddCartItemDto {
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(MAX_ITEM_QUANTITY)
   quantity?: number;
 
   @ApiPropertyOptional({

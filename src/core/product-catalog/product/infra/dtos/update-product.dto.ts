@@ -1,3 +1,4 @@
+import { MAX_PRODUCT_PRICE } from '@/shared/domain/constants/limits';
 import { PRODUCT_MAX_IMAGES } from '@/core/product-catalog/product/domain/vos/image.vo';
 import { CustomFieldType } from '@/core/product-catalog/product/domain/entities/custom-field.entity';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
@@ -14,10 +15,12 @@ import {
   IsInt,
   IsNotEmpty,
   IsOptional,
+  IsNumber,
   IsPositive,
   IsString,
   IsUUID,
   Min,
+  Max,
   MaxLength,
   MinLength,
   Validate,
@@ -117,7 +120,9 @@ class PromotionDto {
 
   @ApiProperty({ description: 'promotion value' })
   @IsNotEmpty()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
+  @Max(MAX_PRODUCT_PRICE)
   value: number;
 
   @ApiProperty({ description: 'Show original price strikethrough' })
@@ -151,9 +156,14 @@ class UpdateProductDto {
   @MaxLength(250)
   name: string;
 
-  @ApiProperty({ description: 'Product price' })
+  @ApiProperty({
+    description: 'Product price',
+    maximum: MAX_PRODUCT_PRICE,
+  })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   @IsNotEmpty()
+  @Max(MAX_PRODUCT_PRICE)
   price: number;
 
   @ApiProperty({ description: 'Product description' })

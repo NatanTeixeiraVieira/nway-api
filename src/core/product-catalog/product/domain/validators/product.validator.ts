@@ -1,9 +1,11 @@
 import { PRODUCT_MAX_IMAGES } from '@/core/product-catalog/product/domain/vos/image.vo';
 import { Product } from '@/core/product-catalog/product/domain/entities/product.aggregate';
 import { ProductErrorCode } from '@/core/product-catalog/product/domain/errors/code/product-error-code';
+import { MAX_PRODUCT_PRICE } from '@/shared/domain/constants/limits';
 import {
   ClassValidatorFields,
   IsPositive,
+  Max,
 } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
 
@@ -14,6 +16,7 @@ class ProductRules {
   name: string;
   description: string | null;
   @IsPositive()
+  @Max(MAX_PRODUCT_PRICE)
   price: number;
   active: boolean;
   canBeReviewed: boolean;

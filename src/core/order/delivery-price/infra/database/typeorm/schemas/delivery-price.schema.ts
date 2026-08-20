@@ -36,7 +36,9 @@ export class DeliveryPriceSchema extends Schema<DeliveryPriceSchema> {
   @Column({
     name: 'radius_km',
     type: 'numeric',
-    precision: 2,
+    // precision 2 capped the column at 9.9 km while the DTO accepted up to
+    // 1000, so any ordinary radius overflowed on insert.
+    precision: 5,
     scale: 1,
     nullable: false,
     transformer: {
