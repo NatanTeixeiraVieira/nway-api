@@ -170,6 +170,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
         { establishmentId: options.establishmentId.value },
       )
       .orderBy('w.createdAt', 'ASC')
+      .addOrderBy('oh.startTime', 'ASC')
       .getManyAndCount();
 
     return [

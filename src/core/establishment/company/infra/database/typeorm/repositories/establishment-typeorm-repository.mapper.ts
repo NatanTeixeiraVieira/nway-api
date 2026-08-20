@@ -80,7 +80,7 @@ export class EstablishmentTypeOrmRepositoryMapper {
                 : null,
             },
             endDate: openingHour.endTime,
-            startDate: openingHour.endTime,
+            startDate: openingHour.startTime,
             weekday: new Weekday(WeekdaysMapper[openingHour.weekday.id]),
           }),
       ),
