@@ -1,7 +1,7 @@
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
-import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
-import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
-import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
+import { CollaboratorQuery } from '@/core/establishment/collaborator/application/queries/collaborator.query';
+import { RoleProviders } from '@/core/establishment/role/application/constants/providers';
+import { RoleQuery } from '@/core/establishment/role/application/queries/role.query';
 import {
   OrderCanceledEvent,
   OrderCreatedEvent,
@@ -12,7 +12,15 @@ import {
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
-import { TokenPayload } from '@/shared/infra/auth/types/token-payload';
+import {
+  extractPermission,
+  Permissions,
+} from '@/shared/domain/auth/permissions/permissions';
+import { Id } from '@/shared/domain/vos/id.vo';
+import {
+  AuthRealms,
+  verifyRealmToken,
+} from '@/shared/infra/auth/utils/verify-realm-token';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
@@ -47,10 +55,10 @@ export class OrdersGateway
   }
 
   constructor(
-    @Inject(CollaboratorProviders.COLLABORATOR_REPOSITORY)
-    private readonly collaboratorRepository: CollaboratorRepository,
-    @Inject(EstablishmentProviders.ESTABLISHMENT_REPOSITORY)
-    private readonly establishmentRepository: EstablishmentRepository,
+    @Inject(CollaboratorProviders.COLLABORATOR_QUERY)
+    private readonly collaboratorQuery: CollaboratorQuery,
+    @Inject(RoleProviders.ROLE_QUERY)
+    private readonly roleQuery: RoleQuery,
     @Inject(Providers.ENV_CONFIG_SERVICE)
     private readonly envConfigService: EnvConfigService,
     private readonly jwtService: JwtService,
@@ -65,33 +73,30 @@ export class OrdersGateway
         return;
       }
 
-      const payload = this.jwtService.verify<TokenPayload>(token, {
-        publicKey: this.envConfigService.getEstablishmentJwtPublicKey(),
-      });
+      const payload = verifyRealmToken(
+        this.jwtService,
+        token,
+        this.envConfigService.getEstablishmentJwtPublicKey(),
+        AuthRealms.ESTABLISHMENT,
+      );
 
-      const collaborator = await this.collaboratorRepository.findByEmail(
+      // Same projection AuthGuard uses, so the socket and the REST API agree
+      // on who this is and whether they are still enabled.
+      const authContext = await this.collaboratorQuery.findAuthContextByEmail(
         payload.email,
       );
 
-      if (!collaborator) {
+      if (!authContext?.isEnabled) {
         client.disconnect();
         return;
       }
 
-      const establishment = await this.establishmentRepository.findById(
-        collaborator.establishmentId,
-      );
-
-      if (
-        !establishment ||
-        !collaborator.isEnabled() ||
-        !establishment.isEnabled()
-      ) {
+      if (!(await this.mayWatchOrders(authContext))) {
         client.disconnect();
         return;
       }
 
-      await client.join(this.roomFor(collaborator.establishmentId.value));
+      await client.join(this.roomFor(authContext.establishmentId));
     } catch {
       client.disconnect();
     }
@@ -156,6 +161,30 @@ export class OrdersGateway
     this.server
       .to(this.roomFor(establishmentId))
       .emit('order.canceled', payload);
+  }
+
+  // The handshake authenticates; this authorises. Without it, every
+  // collaborator of the establishment received order.created - customer name
+  // and phone included - regardless of whether their role grants any access
+  // to orders at all.
+  //
+  // CaslAbilityService is request-scoped and cannot be injected here (see the
+  // class comment), but permissions are plain `resource:action` codes, so
+  // membership is all the check needs.
+  private async mayWatchOrders(authContext: {
+    roleId: string;
+    establishmentId: string;
+    isGlobalAdminRole: boolean;
+  }): Promise<boolean> {
+    const [permissions] = await this.roleQuery.findPermissions(
+      Id.ensure(authContext.roleId),
+      Id.ensure(authContext.establishmentId),
+      authContext.isGlobalAdminRole,
+    );
+
+    const required = extractPermission(Permissions.ORDER_FIND_ALL_PAGINATED);
+
+    return permissions.some(({ code }) => code === required);
   }
 
   private roomFor(establishmentId: string): string {

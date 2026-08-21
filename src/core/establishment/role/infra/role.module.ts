@@ -125,6 +125,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     },
     { provide: RoleProviders.ROLE_REPOSITORY, useClass: RoleTypeOrmRepository },
   ],
-  exports: [RoleProviders.FIND_ROLE_SERVICE, RoleProviders.ROLE_REPOSITORY],
+  exports: [
+    RoleProviders.FIND_ROLE_SERVICE,
+    RoleProviders.ROLE_REPOSITORY,
+    RoleProviders.ROLE_QUERY,
+  ],
 })
 export class RoleModule {}
