@@ -122,10 +122,16 @@ import { CustomerController } from './controllers/customer.controller';
     },
     {
       provide: CustomerLogoutUseCase,
-      useFactory: (authTokenService: CustomerAuthTokenService) => {
-        return new CustomerLogoutUseCase(authTokenService);
+      useFactory: (
+        authService: AuthService,
+        authTokenService: CustomerAuthTokenService,
+      ) => {
+        return new CustomerLogoutUseCase(authService, authTokenService);
       },
-      inject: [CustomerProviders.CUSTOMER_AUTH_TOKEN_SERVICE],
+      inject: [
+        Providers.AUTH_SERVICE_CUSTOMER,
+        CustomerProviders.CUSTOMER_AUTH_TOKEN_SERVICE,
+      ],
     },
     {
       provide: CustomerRefreshTokenUseCase,

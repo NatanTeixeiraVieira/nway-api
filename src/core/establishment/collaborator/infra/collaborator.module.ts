@@ -243,10 +243,16 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     },
     {
       provide: CollaboratorLogoutUseCase,
-      useFactory: (authTokenService: AuthTokenService) => {
-        return new CollaboratorLogoutUseCase(authTokenService);
+      useFactory: (
+        authService: AuthService,
+        authTokenService: AuthTokenService,
+      ) => {
+        return new CollaboratorLogoutUseCase(authService, authTokenService);
       },
-      inject: [CollaboratorProviders.AUTH_TOKEN_SERVICE],
+      inject: [
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
+        CollaboratorProviders.AUTH_TOKEN_SERVICE,
+      ],
     },
     {
       provide: CollaboratorRefreshTokenUseCase,
@@ -271,12 +277,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         collaboratorRepository: CollaboratorRepository,
         loggedUserService: LoggedUserService,
         authService: AuthService,
+        findRoleService: FindRoleService,
       ) => {
         return new DeleteCollaboratorUseCase(
           uow,
           collaboratorRepository,
           loggedUserService,
           authService,
+          findRoleService,
         );
       },
       inject: [
@@ -284,6 +292,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         Providers.AUTH_SERVICE_ESTABLISHMENT,
+        RoleProviders.FIND_ROLE_SERVICE,
       ],
     },
   ],

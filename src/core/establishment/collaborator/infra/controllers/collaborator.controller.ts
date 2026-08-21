@@ -111,8 +111,11 @@ export class CollaboratorController {
   @CollaboratorLogoutDocResponse()
   @HttpCode(HttpStatus.OK)
   @Post('/logout')
-  async logout(): Promise<void> {
-    await this.collaboratorLogoutUseCase.execute();
+  async logout(@Req() req: FastifyRequest): Promise<void> {
+    await this.collaboratorLogoutUseCase.execute({
+      refreshToken:
+        req.cookies[CookiesConstants.ESTABLISHMENT_REFRESH_TOKEN] ?? '',
+    });
   }
 
   @CollaboratorRefreshTokenDocResponse()

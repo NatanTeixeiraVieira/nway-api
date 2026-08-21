@@ -13,7 +13,12 @@ type ProductImageFileInput = {
   buffer: Buffer;
 };
 
-export const ALLOWED_EXTENSIONS = ['PNG', 'JPG', 'JPEG', 'SVG'];
+// SVG is deliberately absent: it is an active document, not just an
+// image. Uploads land in a public Supabase bucket and are served from
+// that origin, so an <svg> carrying a <script> would be stored XSS there
+// - and the app's own CSP cannot help, because the file is served from a
+// different origin entirely.
+export const ALLOWED_EXTENSIONS = ['PNG', 'JPG', 'JPEG'];
 
 export const PRODUCT_IMAGE_MAX_SIZE = 5 * 1024 * 1024;
 

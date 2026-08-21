@@ -133,13 +133,9 @@ export class StorageSupabaseService implements StorageService {
     ) {
       return 'image/png';
     }
-    if (
-      buffer.subarray(0, 5).toString('ascii') === '<?xml' ||
-      buffer.subarray(0, 4).toString('ascii') === '<svg'
-    ) {
-      return 'image/svg+xml';
-    }
-
+    // SVG used to be accepted here. See ALLOWED_EXTENSIONS in image.vo.ts for
+    // why it no longer is. The old test also matched on a leading '<?xml',
+    // which is any XML document, not just SVG.
     throw new BadRequestException('Not supported Media type');
   }
 
@@ -147,7 +143,6 @@ export class StorageSupabaseService implements StorageService {
     const extensions: Record<string, string> = {
       'image/jpeg': 'jpg',
       'image/png': 'png',
-      'image/svg+xml': 'svg',
     };
 
     return extensions[contentType];

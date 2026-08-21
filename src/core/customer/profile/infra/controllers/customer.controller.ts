@@ -64,8 +64,10 @@ export class CustomerController {
   @CustomerLogoutDocResponse()
   @HttpCode(HttpStatus.OK)
   @Post('/logout')
-  async logout(): Promise<void> {
-    await this.customerLogoutUseCase.execute();
+  async logout(@Req() req: FastifyRequest): Promise<void> {
+    await this.customerLogoutUseCase.execute({
+      refreshToken: req.cookies[CookiesConstants.CUSTOMER_REFRESH_TOKEN] ?? '',
+    });
   }
 
   @CustomerRefreshTokenDocResponse()
