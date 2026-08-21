@@ -59,6 +59,7 @@ export class ProductTypeOrmQuery implements ProductQuery {
         'p.promotionValue',
         'p.promotionShowOriginal',
         'p.promotionActive',
+        'p.createdAt',
         'c.id',
         'c.name',
       ])
