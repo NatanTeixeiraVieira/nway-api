@@ -23,5 +23,6 @@ import { FunctionalityController } from './controllers/functionality.controller'
       inject: [FuncionalityProviders.FUNCTIONALITY_QUERY],
     },
   ],
+  exports: [FuncionalityProviders.FUNCTIONALITY_QUERY],
 })
 export class FunctionalityModule {}

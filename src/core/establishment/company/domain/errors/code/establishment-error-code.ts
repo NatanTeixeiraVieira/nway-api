@@ -10,6 +10,7 @@ export class EstablishmentErrorCode {
   static readonly FONT_SIZE_TOO_LARGE = 'FONT_SIZE_TOO_LARGE';
   static readonly INVALID_FONT = 'INVALID_FONT';
   static readonly OPENING_HOUR_NOT_FOUND = 'OPENING_HOUR_NOT_FOUND';
+  static readonly INVALID_OPENING_HOUR_RANGE = 'INVALID_OPENING_HOUR_RANGE';
   static readonly ALREADY_SUSPENDED = 'ALREADY_SUSPENDED';
   static readonly NOT_SUSPENDED = 'NOT_SUSPENDED';
   static readonly ESTABLISHMENT_INACTIVE = 'ESTABLISHMENT_INACTIVE';

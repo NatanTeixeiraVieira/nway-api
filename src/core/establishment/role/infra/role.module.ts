@@ -12,6 +12,9 @@ import { RoleTypeOrmQuery } from '@/core/establishment/role/infra/database/typeo
 import { RoleTypeOrmRepository } from '@/core/establishment/role/infra/database/typeorm/repositories/role-typeorm.repository';
 import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
 import { RoleFunctionalitySchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role_functionality.schema';
+import { FuncionalityProviders } from '@/core/establishment/functionality/application/constants/providers';
+import { FunctionalityQuery } from '@/core/establishment/functionality/application/queries/functionality.query';
+import { FunctionalityModule } from '@/core/establishment/functionality/infra/functionality.module';
 import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
@@ -23,6 +26,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   imports: [
     TypeOrmModule.forFeature([RoleSchema, RoleFunctionalitySchema]),
     DatabaseModule,
+    FunctionalityModule,
   ],
   controllers: [RoleController],
   providers: [
@@ -64,12 +68,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         roleRepository: RoleRepository,
         loggedUserService: LoggedUserService,
         roleOutputMapper: RoleOutputMapper,
+        functionalityQuery: FunctionalityQuery,
       ) => {
         return new CreateRoleUseCase(
           uow,
           roleRepository,
           loggedUserService,
           roleOutputMapper,
+          functionalityQuery,
         );
       },
       inject: [
@@ -77,6 +83,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         RoleProviders.ROLE_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         RoleOutputMapper,
+        FuncionalityProviders.FUNCTIONALITY_QUERY,
       ],
     },
     {
@@ -85,13 +92,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         uow: UnitOfWork,
         roleRepository: RoleRepository,
         loggedUserService: LoggedUserService,
+        functionalityQuery: FunctionalityQuery,
       ) => {
-        return new UpdateRoleUseCase(uow, roleRepository, loggedUserService);
+        return new UpdateRoleUseCase(
+          uow,
+          roleRepository,
+          loggedUserService,
+          functionalityQuery,
+        );
       },
       inject: [
         Providers.UNIT_OF_WORK,
         RoleProviders.ROLE_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
+        FuncionalityProviders.FUNCTIONALITY_QUERY,
       ],
     },
     {

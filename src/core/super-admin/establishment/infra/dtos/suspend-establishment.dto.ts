@@ -5,6 +5,7 @@ import {
   IsString,
   Max,
   Min,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 
@@ -19,5 +20,8 @@ export class SuspendEstablishmentDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(5)
+  // The column is `text`, but an unbounded moderation note is still a
+  // write amplifier; the form caps at the same number.
+  @MaxLength(1000)
   reason: string;
 }

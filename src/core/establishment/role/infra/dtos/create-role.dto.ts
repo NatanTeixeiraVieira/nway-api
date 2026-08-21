@@ -1,8 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
+  ArrayNotEmpty,
   IsArray,
   IsNotEmpty,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -23,8 +26,11 @@ export class CreateRoleDto {
   description: string;
 
   @ApiProperty({ description: 'Role functionalities IDs' })
+  // @IsNotEmpty() on an array does not mean "non-empty array", and these
+  // values are functionality UUIDs, not free-form strings.
   @IsArray()
-  @IsNotEmpty()
-  @IsString({ each: true })
+  @ArrayNotEmpty()
+  @ArrayMaxSize(200)
+  @IsUUID('4', { each: true })
   functionalities: string[];
 }

@@ -6,4 +6,6 @@ export type FindAllFunctionalities = {
 
 export interface FunctionalityQuery {
   findAllFunctionalities(): Promise<[FindAllFunctionalities[], number]>;
+  /** How many of the given ids actually exist. */
+  countExistingIds(ids: string[]): Promise<number>;
 }

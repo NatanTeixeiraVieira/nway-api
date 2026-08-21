@@ -3,7 +3,7 @@ import {
   IsEmail,
   IsNotEmpty,
   IsString,
-  Length,
+  Matches,
   MaxLength,
 } from 'class-validator';
 
@@ -27,6 +27,6 @@ export class CheckEmailDto {
   })
   @IsString()
   @IsNotEmpty()
-  @Length(6)
+  @Matches(/^\d{6}$/)
   readonly checkEmailCode: string;
 }

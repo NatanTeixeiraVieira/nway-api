@@ -1,3 +1,4 @@
+import { FunctionalityQuery } from '@/core/establishment/functionality/application/queries/functionality.query';
 import { RoleErrorCodeApp } from '@/core/establishment/role/application/error/code/role-error-code-app';
 import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
 import {
@@ -24,6 +25,7 @@ export class UpdateRoleUseCase implements UseCase<Input, void> {
     private readonly uow: UnitOfWork,
     private readonly roleRepository: RoleRepository,
     private readonly loggedUserService: LoggedUserService,
+    private readonly functionalityQuery: FunctionalityQuery,
   ) {}
 
   async execute(input: Input): Promise<void> {
@@ -44,6 +46,8 @@ export class UpdateRoleUseCase implements UseCase<Input, void> {
       throw new NotFoundError(RoleErrorCodeApp.ROLE_NOT_FOUND);
     }
 
+    await this.assertFunctionalitiesExist(input.functionalities);
+
     role.update({
       name: input.name,
       description: input.description,
@@ -60,5 +64,17 @@ export class UpdateRoleUseCase implements UseCase<Input, void> {
     await this.uow.do(async () => {
       await this.roleRepository.update(role);
     });
+  }
+
+  // Unknown functionality ids would otherwise reach Postgres as a foreign-key
+  // violation and surface as a 500; the caller deserves a 404 naming the
+  // problem. Deduplicated first so a repeated id does not fail the count.
+  private async assertFunctionalitiesExist(ids: string[]): Promise<void> {
+    const uniqueIds = [...new Set(ids)];
+    const existing = await this.functionalityQuery.countExistingIds(uniqueIds);
+
+    if (existing !== uniqueIds.length) {
+      throw new NotFoundError(RoleErrorCodeApp.FUNCTIONALITY_NOT_FOUND);
+    }
   }
 }

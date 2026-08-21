@@ -186,7 +186,8 @@ class UpdateProductDto {
   @ApiProperty({ description: 'Product categories list' })
   @IsArray()
   @ArrayNotEmpty()
-  @Type(() => String)
+  @ArrayMaxSize(50)
+  @IsUUID('4', { each: true })
   categories: string[];
 
   @ApiProperty({ description: 'Product promotion' })

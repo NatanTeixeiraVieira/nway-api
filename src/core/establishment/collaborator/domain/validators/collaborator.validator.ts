@@ -11,7 +11,7 @@ import { Notification } from '@/shared/domain/validators/notification';
 class CollaboratorRules {
   name: string;
 
-  @Length(6)
+  @Length(6, 6)
   @IsOptional()
   verifyEmailCode: string | null;
 

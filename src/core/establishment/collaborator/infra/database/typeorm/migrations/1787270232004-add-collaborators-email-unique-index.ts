@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddCollaboratorsEmailUniqueIndex1787270232004
-  implements MigrationInterface
-{
+export class AddCollaboratorsEmailUniqueIndex1787270232004 implements MigrationInterface {
   // `collaborators.email` is the login identity - AuthGuard resolves the
   // logged-in user by it on every authenticated request - yet it had neither
   // an index nor a uniqueness guarantee. That meant a sequential scan on the

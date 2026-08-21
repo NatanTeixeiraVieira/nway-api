@@ -1,9 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsEmail,
   IsNotEmpty,
   IsOptional,
   IsString,
   Length,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -17,7 +19,8 @@ export class RegisterEstablishmentDto {
   })
   @IsString()
   @IsNotEmpty()
-  @Length(8)
+  @Length(8, 8)
+  @Matches(/^\d{8}$/)
   readonly postalCode: string;
 
   @ApiProperty({
@@ -78,17 +81,18 @@ export class RegisterEstablishmentDto {
   })
   @IsString()
   @IsNotEmpty()
-  @Length(11)
+  @Length(11, 11)
+  @Matches(/^\d{11}$/)
   readonly responsibleCpf: string;
 
   @ApiProperty({
     description: 'Responsible person phone number',
-    example: '11999999999',
+    example: '5511999999999',
     maxLength: 13,
   })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(13)
+  @Matches(/^55\d{10,11}$/)
   readonly responsiblePhoneNumber: string;
 
   @ApiProperty({
@@ -98,7 +102,8 @@ export class RegisterEstablishmentDto {
   })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(14)
+  @Length(14, 14)
+  @Matches(/^\d{14}$/)
   readonly cnpj: string;
 
   @ApiProperty({
@@ -118,7 +123,7 @@ export class RegisterEstablishmentDto {
   })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(13)
+  @Matches(/^55\d{10,11}$/)
   readonly establishmentPhoneNumber: string;
 
   @ApiProperty({
@@ -129,6 +134,7 @@ export class RegisterEstablishmentDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   readonly slug: string;
 
   @ApiProperty({
@@ -139,6 +145,7 @@ export class RegisterEstablishmentDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
+  @IsEmail()
   readonly email: string;
 
   @ApiProperty({

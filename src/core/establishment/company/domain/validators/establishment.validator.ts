@@ -6,7 +6,6 @@ import {
 } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
 
-// TODO Add opening hours validation
 class EstablishmentRules {
   @MinLength(3)
   name: string;
@@ -46,12 +45,33 @@ class EstablishmentValidator extends ClassValidatorFields {
     const newFields = fields?.length ? fields : undefined;
 
     this.validateActiveEstablishmentRules(notification, data);
+    this.validateOpeningHours(notification, data);
 
     return super.validate(
       notification,
       new EstablishmentRules(data),
       newFields,
     );
+  }
+
+  // Times are stored as wall-clock strings ("HH:mm" from the request,
+  // "HH:mm:ss" once read back from the TIME column). Both are zero-padded
+  // and fixed-width, so a lexicographic comparison is also a chronological
+  // one, and the two values of a single record always share a format.
+  private validateOpeningHours(
+    notification: Notification,
+    data: Establishment,
+  ): void {
+    for (const openingHour of data.openingHours ?? []) {
+      if (openingHour.audit?.deletedAt) continue;
+
+      if (openingHour.endDate <= openingHour.startDate) {
+        notification.addError(
+          EstablishmentErrorCode.INVALID_OPENING_HOUR_RANGE,
+          'openingHours',
+        );
+      }
+    }
   }
 
   private validateActiveEstablishmentRules(

@@ -8,7 +8,7 @@ import {
   IsPositive,
   IsString,
   IsUUID,
-  Length,
+  Matches,
   Max,
   MaxLength,
   ValidateNested,
@@ -58,72 +58,65 @@ class CongigurePersonalizationDto {
 
   @ApiProperty({
     description: 'Establishment primary color',
-    maxLength: 7,
-    minLength: 7,
+    example: '#22C55E',
   })
   @IsString()
   @IsNotEmpty()
-  @Length(7)
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
   primaryColor: string;
 
   @ApiProperty({
     description: 'Establishment secondary color',
-    maxLength: 7,
-    minLength: 7,
+    example: '#22C55E',
   })
   @IsString()
   @IsNotEmpty()
-  @Length(7)
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
   secondaryColor: string;
 
   @ApiProperty({
     description: 'Establishment accent color',
-    maxLength: 7,
-    minLength: 7,
+    example: '#22C55E',
   })
   @IsString()
   @IsNotEmpty()
-  @Length(7)
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
   accentColor: string;
 
   @ApiProperty({
     description: 'Establishment background color',
-    maxLength: 7,
-    minLength: 7,
+    example: '#22C55E',
   })
   @IsString()
   @IsNotEmpty()
-  @Length(7)
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
   backgroundColor: string;
 
   @ApiProperty({
     description: 'Establishment surface color',
-    maxLength: 7,
-    minLength: 7,
+    example: '#22C55E',
   })
   @IsString()
   @IsNotEmpty()
-  @Length(7)
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
   surfaceColor: string;
 
   @ApiProperty({
     description: 'Establishment text primary color',
-    maxLength: 7,
-    minLength: 7,
+    example: '#22C55E',
   })
   @IsString()
   @IsNotEmpty()
-  @Length(7)
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
   textPrimaryColor: string;
 
   @ApiProperty({
     description: 'Establishment text secondary color',
-    maxLength: 7,
-    minLength: 7,
+    example: '#22C55E',
   })
   @IsString()
   @IsNotEmpty()
-  @Length(7)
+  @Matches(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/)
   textSecondaryColor: string;
 
   @ApiProperty({ description: 'Establishment font DTO' })

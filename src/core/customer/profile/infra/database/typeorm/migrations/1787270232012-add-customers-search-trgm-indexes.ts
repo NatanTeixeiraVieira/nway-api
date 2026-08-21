@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddCustomersSearchTrgmIndexes1787270232012
-  implements MigrationInterface
-{
+export class AddCustomersSearchTrgmIndexes1787270232012 implements MigrationInterface {
   // The establishment's order list searches by customer name and phone:
   //   (customer.name ILIKE '%term%' OR customer.responsible_phone ILIKE ...)
   public async up(queryRunner: QueryRunner): Promise<void> {
