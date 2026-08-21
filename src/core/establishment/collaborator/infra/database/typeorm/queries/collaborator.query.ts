@@ -3,7 +3,7 @@ import {
   FindCollaboratorsPaginated,
 } from '@/core/establishment/collaborator/application/queries/collaborator.query';
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
-import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
+import { paginate } from '@/shared/infra/database/typeorm/helpers/pagination';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';

@@ -4,7 +4,7 @@ import {
   FindCategoryProducts,
   FindPublicCategory,
 } from '@/core/product-catalog/category/application/queries/category.query';
-import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
+import { paginate } from '@/shared/infra/database/typeorm/helpers/pagination';
 import { CategoryProductsSchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category-products.schema';
 import { CategorySchema } from '@/core/product-catalog/category/infra/database/typeorm/schemas/category.schema';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
@@ -31,7 +31,11 @@ export class CategoryTypeOrmQuery implements CategoryQuery {
         establishmentId: establishmentId.value,
       });
 
-    const categories = await paginate(queryBuilder, pagination);
+    const categories = await paginate(queryBuilder, pagination, {
+      name: 'c.name',
+      position: 'c.position',
+      createdAt: 'c.createdAt',
+    });
 
     return categories;
   }

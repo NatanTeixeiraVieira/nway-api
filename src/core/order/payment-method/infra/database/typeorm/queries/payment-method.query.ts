@@ -7,7 +7,7 @@ import {
 } from '@/core/order/payment-method/application/queries/payment-method.query';
 import { EstablishmentPaymentMethodsSchema } from '@/core/order/payment-method/infra/database/typeorm/schemas/establishment-payment-methods.schema';
 import { PaymentMethodsSchema } from '@/core/order/payment-method/infra/database/typeorm/schemas/payment-method.schema';
-import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
+import { paginate } from '@/shared/infra/database/typeorm/helpers/pagination';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';

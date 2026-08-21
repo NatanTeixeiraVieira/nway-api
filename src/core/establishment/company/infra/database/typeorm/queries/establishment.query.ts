@@ -21,7 +21,7 @@ import {
   PaginationParams,
 } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
-import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
+import { paginate } from '@/shared/infra/database/typeorm/helpers/pagination';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 

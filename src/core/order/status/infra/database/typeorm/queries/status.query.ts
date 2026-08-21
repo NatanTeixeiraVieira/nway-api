@@ -3,7 +3,7 @@ import {
   StatusQuery,
 } from '@/core/order/status/application/queries/status.query';
 import { StatusSchema } from '@/core/order/status/infra/database/typeorm/schemas/status.schema';
-import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
+import { paginate } from '@/shared/infra/database/typeorm/helpers/pagination';
 import { PaginationParams } from '@/shared/application/outputs/pagination';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';

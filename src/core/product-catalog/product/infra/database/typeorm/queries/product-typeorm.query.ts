@@ -1,4 +1,4 @@
-import { paginate } from '@/core/product-catalog/category/infra/database/typeorm/helpers/pagination';
+import { paginate } from '@/shared/infra/database/typeorm/helpers/pagination';
 import {
   FindPriceRange,
   FindProductById,
@@ -79,7 +79,11 @@ export class ProductTypeOrmQuery implements ProductQuery {
         establishmentId: establishmentId.value,
       });
 
-    const productsPaginated = await paginate(queryBuilder, pagination);
+    const productsPaginated = await paginate(queryBuilder, pagination, {
+      name: 'p.name',
+      price: 'p.price',
+      createdAt: 'p.createdAt',
+    });
 
     return {
       ...productsPaginated,
