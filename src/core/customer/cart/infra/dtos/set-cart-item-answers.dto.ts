@@ -1,3 +1,4 @@
+import { AtLeastOneOf } from '@/shared/infra/dtos/at-least-one.validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -11,6 +12,9 @@ import {
 
 class CartItemAnswerDto {
   @ApiProperty({ description: 'Custom field ID being answered' })
+  // The "one of text or option" rule lived only in the domain validator
+  // and a database CHECK; the request reached both with neither set.
+  @AtLeastOneOf(['answerText', 'answerOptionId'])
   @IsUUID()
   customFieldId: string;
 

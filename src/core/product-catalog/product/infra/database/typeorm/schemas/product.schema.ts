@@ -44,7 +44,12 @@ export class ProductSchema extends Schema<ProductSchema> {
   @Column({ name: 'active', type: 'boolean' })
   active: boolean;
 
-  @Column({ name: 'promotion_type', type: 'varchar', nullable: true })
+  @Column({
+    name: 'promotion_type',
+    type: 'varchar',
+    length: 20,
+    nullable: true,
+  })
   promotionType: PromotionType | null;
 
   @Column({

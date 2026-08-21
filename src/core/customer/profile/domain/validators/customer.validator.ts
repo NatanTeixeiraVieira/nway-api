@@ -1,27 +1,30 @@
 import { Customer } from '@/core/customer/profile/domain/entities/customer.aggregate';
 import {
   ClassValidatorFields,
-  IsDate,
-  IsJWT,
-  IsOptional,
+  IsBoolean,
+  MaxLength,
+  MinLength,
 } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
 
+// `emailVerified`, `emailVerificationToken` (validated as a JWT) and
+// `emailVerificationExpiresAt` used to be declared here. None of them exists
+// on the Customer aggregate or on the `customers` table - they belong to
+// Collaborator - so the rules never ran against anything.
 class CustomerRules {
+  // Bounds mirror RegisterCustomerDto/UpdateCustomerProfileDto. The domain
+  // had no rule for `name` at all, so anything constructing a Customer
+  // outside the HTTP layer was unbounded.
+  //
+  // Keeping real rules here also matters mechanically: class-validator 0.14
+  // rejects an object whose class carries no metadata at all, so a rules
+  // class with every decorator stripped fails every validation.
+  @MinLength(3)
+  @MaxLength(100)
   name: string;
 
+  @IsBoolean()
   active: boolean;
-
-  @IsOptional()
-  emailVerified: Date | null;
-
-  @IsJWT()
-  @IsOptional()
-  emailVerificationToken: string | null;
-
-  @IsDate()
-  @IsOptional()
-  emailVerificationExpiresAt: Date | null;
 
   constructor(aggregate: Customer) {
     Object.assign(this, aggregate);

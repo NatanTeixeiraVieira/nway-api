@@ -11,6 +11,9 @@ export class FindMyOrdersQueryDto extends PaginationQueryDto {
   @Transform(({ value }) =>
     value === 'true' ? true : value === 'false' ? false : value,
   )
+  // Required on purpose, unlike the establishment-side listing: the
+  // customer's order list is always segmented into in-progress vs finished,
+  // and the query applies the condition unconditionally.
   @IsBoolean()
   readonly isFinal: boolean;
 }
