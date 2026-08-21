@@ -3,7 +3,6 @@ import {
   RolePermissions,
   RoleQuery,
 } from '@/core/establishment/role/application/queries/role.query';
-import { RoleAdminName } from '@/core/establishment/role/domain/entities/role.aggregate';
 import { RoleSchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role.schema';
 import { RoleFunctionalitySchema } from '@/core/establishment/role/infra/database/typeorm/schemas/role_functionality.schema';
 import { paginate } from '@/shared/infra/database/typeorm/helpers/pagination';
@@ -53,18 +52,12 @@ export class RoleTypeOrmQuery implements RoleQuery {
   async findPermissions(
     id: Id,
     establishmentId: Id,
+    isGlobalAdminRole: boolean,
   ): Promise<[RolePermissions[], number]> {
-    // The platform admin role is the *global* row (establishment_id IS NULL).
-    // Matching on the name alone would hand every functionality to any tenant
-    // role that happens to carry that name.
-    const role = await this.roleRepository
-      .createQueryBuilder('r')
-      .select(['r.id', 'r.name', 'e.id'])
-      .leftJoin('r.establishment', 'e')
-      .where('r.id = :id', { id: id.value })
-      .getOne();
-
-    if (role?.name === RoleAdminName && !role.establishment) {
+    // The platform admin holds everything implicitly. Whether a role *is*
+    // that role - the global row, not merely one carrying its name - is
+    // settled by the caller's projection.
+    if (isGlobalAdminRole) {
       return [
         FUNCTIONALITIES.map(({ code }) => ({ code })),
         FUNCTIONALITIES.length,

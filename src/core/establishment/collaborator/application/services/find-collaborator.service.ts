@@ -1,41 +1,42 @@
-import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
-import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
+import { CollaboratorQuery } from '@/core/establishment/collaborator/application/queries/collaborator.query';
 import { FindRoleService } from '@/core/establishment/role/application/services/find-role.service';
 import { CollaboratorContext } from '@/shared/application/auth/services/logged-user.service';
+import { Id } from '@/shared/domain/vos/id.vo';
 
+/**
+ * Resolves the logged-in collaborator for AuthGuard, which runs on every
+ * authenticated request.
+ *
+ * This used to issue four sequential queries: the collaborator (hydrating five
+ * relations), then the establishment and the collaborator's role - both of
+ * which the first query had already joined in and the aggregate mapper had
+ * discarded - and finally the permissions. It is now one projection plus, for
+ * anyone who is not the platform admin, one permissions lookup.
+ */
 export class FindCollaboratorUserByIdService {
   constructor(
-    private readonly collaboratorRepository: CollaboratorRepository,
-    private readonly establishmentRepository: EstablishmentRepository,
+    private readonly collaboratorQuery: CollaboratorQuery,
     private readonly findRoleService: FindRoleService,
   ) {}
 
   async findByEmail(email: string): Promise<CollaboratorContext | null> {
-    const collaborator = await this.collaboratorRepository.findByEmail(email);
+    const authContext =
+      await this.collaboratorQuery.findAuthContextByEmail(email);
 
-    if (!collaborator) return null;
-
-    const establishment = await this.establishmentRepository.findById(
-      collaborator?.establishmentId,
-    );
-
-    if (!establishment) return null;
+    if (!authContext) return null;
 
     const permissions = await this.findRoleService.findRolePermissions(
-      collaborator.roleId.value,
-      collaborator.establishmentId.value,
-    );
-
-    const collaboratorRole = await this.findRoleService.findCollaboratorRole(
-      collaborator.id.value,
+      authContext.roleId,
+      authContext.establishmentId,
+      authContext.isGlobalAdminRole,
     );
 
     return {
-      id: collaborator.id.value,
+      id: authContext.id,
       context: 'collaborator',
-      establishmentId: collaborator.establishmentId,
-      isEnabled: collaborator.isEnabled() && establishment.isEnabled(),
-      roleName: collaboratorRole.name,
+      establishmentId: Id.ensure(authContext.establishmentId),
+      isEnabled: authContext.isEnabled,
+      roleName: authContext.roleName,
       permissions: permissions.map(({ code }) => code),
     };
   }

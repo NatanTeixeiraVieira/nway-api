@@ -1,4 +1,5 @@
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
+import { isCollaboratorEnabled } from '@/core/establishment/collaborator/domain/rules/collaborator-status';
 import { CollaboratorValidatorFactory } from '@/core/establishment/collaborator/domain/validators/collaborator.validator';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
@@ -182,7 +183,10 @@ export class Collaborator extends AggregateRoot<
   }
 
   isEnabled(): boolean {
-    return !!this.active && !!this.emailVerified;
+    return isCollaboratorEnabled({
+      active: this.active,
+      emailVerified: this.emailVerified,
+    });
   }
 
   protected validate(fields?: string[]): void {

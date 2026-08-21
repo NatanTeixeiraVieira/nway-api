@@ -14,6 +14,11 @@ import {
   Weekday,
   WeekdaysMapper,
 } from '@/core/establishment/company/domain/vos/weekday.vo';
+import {
+  EstablishmentStatusFields,
+  isEstablishmentCurrentlySuspended,
+  isEstablishmentEnabled,
+} from '@/core/establishment/company/domain/rules/establishment-status';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Address } from '@/shared/domain/vos/address.vo';
@@ -160,9 +165,16 @@ export class Establishment extends AggregateRoot<
   }
 
   isEnabled(): boolean {
-    return (
-      !!this.active && !this.isCurrentlySuspended() && !this.props.deactivatedAt
-    );
+    return isEstablishmentEnabled(this.statusFields);
+  }
+
+  private get statusFields(): EstablishmentStatusFields {
+    return {
+      active: this.props.active,
+      suspendedAt: this.props.suspendedAt,
+      suspensionExpiresAt: this.props.suspensionExpiresAt,
+      deactivatedAt: this.props.deactivatedAt,
+    };
   }
 
   suspend(props: { expiresAt: Date }): void {
@@ -198,16 +210,7 @@ export class Establishment extends AggregateRoot<
   }
 
   isCurrentlySuspended(): boolean {
-    if (!this.props.suspendedAt) return false;
-
-    if (
-      this.props.suspensionExpiresAt &&
-      this.props.suspensionExpiresAt <= new Date()
-    ) {
-      return false;
-    }
-
-    return true;
+    return isEstablishmentCurrentlySuspended(this.statusFields);
   }
 
   deactivatePermanently(): void {

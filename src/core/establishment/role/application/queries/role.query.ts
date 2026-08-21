@@ -26,8 +26,15 @@ export interface RoleQuery {
     establishmentId: Id,
     params: PaginationParams,
   ): Promise<FindRolesPaginated>;
+  /**
+   * `isGlobalAdminRole` is decided by the caller, which already knows it from
+   * the auth projection - this used to re-query the role just to find out.
+   * Passing `false` for an admin role yields its (empty) explicit
+   * functionality rows, so a mistake here fails closed.
+   */
   findPermissions(
     id: Id,
     establishmentId: Id,
+    isGlobalAdminRole: boolean,
   ): Promise<[RolePermissions[], number]>;
 }

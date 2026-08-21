@@ -57,10 +57,12 @@ export class FindRoleService {
   async findRolePermissions(
     id: string,
     establishmentId: string,
+    isGlobalAdminRole: boolean,
   ): Promise<RolePermissions[]> {
     const [permissions] = await this.roleQuery.findPermissions(
       Id.ensure(id),
       Id.ensure(establishmentId),
+      isGlobalAdminRole,
     );
 
     return permissions;

@@ -74,19 +74,16 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     {
       provide: CollaboratorProviders.FIND_COLLABORATOR_USER_BY_ID_SERVICE,
       useFactory: (
-        collaboratorRepository: CollaboratorRepository,
-        establishmentRepository: EstablishmentRepository,
+        collaboratorQuery: CollaboratorQuery,
         findRoleService: FindRoleService,
       ) => {
         return new FindCollaboratorUserByIdService(
-          collaboratorRepository,
-          establishmentRepository,
+          collaboratorQuery,
           findRoleService,
         );
       },
       inject: [
-        CollaboratorProviders.COLLABORATOR_REPOSITORY,
-        EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        CollaboratorProviders.COLLABORATOR_QUERY,
         RoleProviders.FIND_ROLE_SERVICE,
       ],
     },
