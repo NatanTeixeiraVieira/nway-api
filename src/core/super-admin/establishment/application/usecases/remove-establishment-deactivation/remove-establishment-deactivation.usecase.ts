@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { EstablishmentErrorCode } from '@/core/establishment/company/domain/errors/code/establishment-error-code';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
@@ -30,6 +31,10 @@ export class RemoveEstablishmentDeactivationUseCase implements UseCase<
   Input,
   Output
 > {
+  private readonly logger = new Logger(
+    RemoveEstablishmentDeactivationUseCase.name,
+  );
+
   constructor(
     private readonly uow: UnitOfWork,
     private readonly establishmentRepository: EstablishmentRepository,
@@ -103,10 +108,7 @@ export class RemoveEstablishmentDeactivationUseCase implements UseCase<
         }),
       });
     } catch (error) {
-      console.log(
-        '🚀 ~ RemoveEstablishmentDeactivationUseCase ~ error sending email:',
-        error,
-      );
+      this.logger.error(`error sending email`, error);
     }
   }
 }

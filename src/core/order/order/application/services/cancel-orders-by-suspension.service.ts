@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { CustomerRepository } from '@/core/customer/profile/domain/repositories/customer.repository';
 import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
 import { OrderRepository } from '@/core/order/order/domain/repositories/order.repository';
@@ -13,6 +14,8 @@ export const DEACTIVATION_CANCELATION_REASON =
   'Estabelecimento desativado pela plataforma.';
 
 export class CancelOrdersBySuspensionService {
+  private readonly logger = new Logger(CancelOrdersBySuspensionService.name);
+
   constructor(
     private readonly uow: UnitOfWork,
     private readonly orderRepository: OrderRepository,
@@ -41,8 +44,8 @@ export class CancelOrdersBySuspensionService {
         order.cancel(reason, 'system');
 
         if (order.hasErrors()) {
-          console.log(
-            '🚀 ~ CancelOrdersBySuspensionService ~ invalid order cancelation:',
+          this.logger.error(
+            `invalid order cancelation`,
             order.id.value,
             order.notification.toJSON(),
           );
@@ -70,11 +73,7 @@ export class CancelOrdersBySuspensionService {
 
         await this.notifyCustomer(order.customerId, order.orderNumber!);
       } catch (error) {
-        console.log(
-          '🚀 ~ CancelOrdersBySuspensionService ~ error canceling order:',
-          order.id.value,
-          error,
-        );
+        this.logger.error(`error canceling order`, order.id.value, error);
       }
     }
   }
@@ -97,11 +96,7 @@ export class CancelOrdersBySuspensionService {
         }),
       });
     } catch (error) {
-      console.log(
-        '🚀 ~ CancelOrdersBySuspensionService ~ error notifying customer:',
-        customerId.value,
-        error,
-      );
+      this.logger.error(`error notifying customer`, customerId.value, error);
     }
   }
 }

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { FindEstablishmentAdminEmailService } from '@/core/super-admin/establishment/application/services/find-establishment-admin-email.service';
 import { EstablishmentSuspensionRepository } from '@/core/super-admin/establishment/domain/repositories/establishment-suspension.repository';
@@ -14,6 +15,10 @@ export class AutoExpireEstablishmentSuspensionsUseCase implements UseCase<
   Input,
   Output
 > {
+  private readonly logger = new Logger(
+    AutoExpireEstablishmentSuspensionsUseCase.name,
+  );
+
   constructor(
     private readonly uow: UnitOfWork,
     private readonly establishmentRepository: EstablishmentRepository,
@@ -68,11 +73,7 @@ export class AutoExpireEstablishmentSuspensionsUseCase implements UseCase<
           }),
         });
       } catch (error) {
-        console.log(
-          '🚀 ~ AutoExpireEstablishmentSuspensionsUseCase ~ error sending email:',
-          establishmentId.value,
-          error,
-        );
+        this.logger.error(`error sending email`, establishmentId.value, error);
       }
     }
   }

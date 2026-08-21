@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { FindEstablishmentAdminEmailService } from '@/core/super-admin/establishment/application/services/find-establishment-admin-email.service';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
@@ -19,6 +20,10 @@ type Params = {
 // on link click, and from the billing webhook when a payment-update Checkout
 // Session (the manual-fix path) completes successfully.
 export class CompleteEstablishmentReactivationService {
+  private readonly logger = new Logger(
+    CompleteEstablishmentReactivationService.name,
+  );
+
   constructor(
     private readonly uow: UnitOfWork,
     private readonly establishmentRepository: EstablishmentRepository,
@@ -69,10 +74,7 @@ export class CompleteEstablishmentReactivationService {
         }),
       });
     } catch (error) {
-      console.log(
-        '🚀 ~ CompleteEstablishmentReactivationService ~ error sending email:',
-        error,
-      );
+      this.logger.error(`error sending email`, error);
     }
   }
 }

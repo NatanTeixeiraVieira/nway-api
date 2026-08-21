@@ -19,6 +19,8 @@
     "test:cov": "npx dotenv-cli -e .env.test -- jest --runInBand --config ./jest.unit.config.ts --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "containers:dev": "npx dotenv-cli -e .env.development -- docker compose up -d",
+    "keys:create": "npx ts-node ./scripts/create-rsa.ts",
+    "token:dev": "npx ts-node ./scripts/generate-token.ts",
     "migration-run:dev": "npx dotenv-cli -e .env.development -- ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./src/shared/infra/database/typeorm/cli.ts migration:run",
     "migration-generate:dev": "npx dotenv-cli -e .env.development -- ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./src/shared/infra/database/typeorm/cli.ts migration:generate ./src/$npm_config_module/infra/database/typeorm/migrations/$npm_config_name",
     "migration-create:dev": "npx dotenv-cli -e .env.development -- ./node_modules/typeorm/cli.js migration:create ./src/$npm_config_module/infra/database/typeorm/migrations/$npm_config_name",

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { CompleteEstablishmentReactivationService } from '@/core/establishment/company/application/services/complete-establishment-reactivation.service';
 import { reactivationTokenExpiresTimeInMs } from '@/core/establishment/company/domain/entities/establishment.aggregate';
@@ -29,6 +30,10 @@ export class ConfirmEstablishmentReactivationUseCase implements UseCase<
   Input,
   Output
 > {
+  private readonly logger = new Logger(
+    ConfirmEstablishmentReactivationUseCase.name,
+  );
+
   constructor(
     private readonly uow: UnitOfWork,
     private readonly establishmentRepository: EstablishmentRepository,
@@ -150,10 +155,7 @@ export class ConfirmEstablishmentReactivationUseCase implements UseCase<
         });
       }
     } catch (error) {
-      console.log(
-        '🚀 ~ ConfirmEstablishmentReactivationUseCase ~ error sending email:',
-        error,
-      );
+      this.logger.error(`error sending email`, error);
     }
 
     return { status: 'payment_required', paymentUpdateUrl: session.url };

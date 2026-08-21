@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import {
   CancelSubscriptionParams,
@@ -12,6 +13,8 @@ import {
 import Stripe from 'stripe';
 
 export class PaymentStripeService implements PaymentService {
+  private readonly logger = new Logger(PaymentStripeService.name);
+
   private readonly stripe: Stripe;
 
   constructor(private readonly envConfigService: EnvConfigService) {
@@ -173,13 +176,13 @@ export class PaymentStripeService implements PaymentService {
       case 'checkout.session.expired':
         if (event.data.object.payment_status === 'unpaid') {
           const id = event.data.object.metadata?.id;
-          console.log('checkout expirado', id);
+          this.logger.warn(`Checkout session expired for ${id}`);
           await onError?.();
         }
         break;
 
       case 'customer.subscription.deleted':
-        console.log('Assinatura cancelada');
+        this.logger.warn('Subscription canceled by the customer');
         // the client has canceled the plan
         await onCancel?.();
         break;

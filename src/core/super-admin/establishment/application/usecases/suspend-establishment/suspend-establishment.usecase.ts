@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { CancelOrdersBySuspensionService } from '@/core/order/order/application/services/cancel-orders-by-suspension.service';
 import { EstablishmentErrorCode } from '@/core/establishment/company/domain/errors/code/establishment-error-code';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
@@ -25,6 +26,8 @@ type Output = void;
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export class SuspendEstablishmentUseCase implements UseCase<Input, Output> {
+  private readonly logger = new Logger(SuspendEstablishmentUseCase.name);
+
   constructor(
     private readonly uow: UnitOfWork,
     private readonly establishmentRepository: EstablishmentRepository,
@@ -85,10 +88,7 @@ export class SuspendEstablishmentUseCase implements UseCase<Input, Output> {
     try {
       await this.cancelOrdersBySuspensionService.execute(establishmentId);
     } catch (error) {
-      console.log(
-        '🚀 ~ SuspendEstablishmentUseCase ~ error canceling active orders:',
-        error,
-      );
+      this.logger.error(`error canceling active orders`, error);
     }
   }
 
@@ -113,10 +113,7 @@ export class SuspendEstablishmentUseCase implements UseCase<Input, Output> {
         content: buildEstablishmentSuspendedEmail(props),
       });
     } catch (error) {
-      console.log(
-        '🚀 ~ SuspendEstablishmentUseCase ~ error sending suspension email:',
-        error,
-      );
+      this.logger.error(`error sending suspension email`, error);
     }
   }
 }

@@ -31,11 +31,6 @@ export class FindWeekdaysPaginatedUseCase implements UseCase<
     const loggedUser = this.loggedUserService.getLoggedUser(
       Contexts.COLLABORATOR,
     );
-    console.log(
-      '🚀 ~ FindWeekdaysPaginatedUseCase ~ execute ~ loggedUser:',
-      loggedUser,
-    );
-
     if (!loggedUser) {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }

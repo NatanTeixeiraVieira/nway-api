@@ -5,12 +5,14 @@ import {
 } from '@/shared/application/services/http.service';
 
 import { HttpService as NestHttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { AxiosError, AxiosResponse } from 'axios';
 import { catchError, firstValueFrom, map } from 'rxjs';
 
 @Injectable()
 export class HttpNestjsAxiosService implements HttpService {
+  private readonly logger = new Logger(HttpNestjsAxiosService.name);
+
   // TODO Add custom logger service
 
   constructor(private readonly httpService: NestHttpService) {
@@ -41,15 +43,19 @@ export class HttpNestjsAxiosService implements HttpService {
   }
 
   private handleError(error: AxiosError): void {
+    // Status and URL only. This used to include `error.response.data`, which
+    // on this client means Keycloak admin API replies and third-party
+    // document/postal-code payloads - user data landing in the logs on every
+    // failed outbound call. The caller still receives the full error; it just
+    // does not get written out here.
     if (error.response) {
-      console.log(
-        `HTTP Error: ${error.response.status} - ${error.config?.url}`,
-        error.response.data,
+      this.logger.error(
+        `HTTP ${error.response.status} from ${error.config?.url}`,
       );
     } else if (error.request) {
-      console.log('No response received:', error.message);
+      this.logger.error(`No response from ${error.config?.url}`);
     } else {
-      console.log('Request setup error:', error.message);
+      this.logger.error(`Request setup failed: ${error.message}`);
     }
   }
 

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import {
   CancelOrdersBySuspensionService,
   DEACTIVATION_CANCELATION_REASON,
@@ -29,6 +30,8 @@ const SUSPENSION_SUPERSEDED_BY_DEACTIVATION_REASON =
   'Suspensão encerrada automaticamente: estabelecimento foi desativado.';
 
 export class DeactivateEstablishmentUseCase implements UseCase<Input, Output> {
+  private readonly logger = new Logger(DeactivateEstablishmentUseCase.name);
+
   constructor(
     private readonly uow: UnitOfWork,
     private readonly establishmentRepository: EstablishmentRepository,
@@ -109,10 +112,7 @@ export class DeactivateEstablishmentUseCase implements UseCase<Input, Output> {
         DEACTIVATION_CANCELATION_REASON,
       );
     } catch (error) {
-      console.log(
-        '🚀 ~ DeactivateEstablishmentUseCase ~ error canceling active orders:',
-        error,
-      );
+      this.logger.error(`error canceling active orders`, error);
     }
 
     if (subscriptionId) {
@@ -122,10 +122,7 @@ export class DeactivateEstablishmentUseCase implements UseCase<Input, Output> {
           immediately: true,
         });
       } catch (error) {
-        console.log(
-          '🚀 ~ DeactivateEstablishmentUseCase ~ error canceling Stripe subscription:',
-          error,
-        );
+        this.logger.error(`error canceling Stripe subscription`, error);
       }
     }
   }
@@ -146,10 +143,7 @@ export class DeactivateEstablishmentUseCase implements UseCase<Input, Output> {
         content: buildEstablishmentDeactivatedEmail(props),
       });
     } catch (error) {
-      console.log(
-        '🚀 ~ DeactivateEstablishmentUseCase ~ error sending deactivation email:',
-        error,
-      );
+      this.logger.error(`error sending deactivation email`, error);
     }
   }
 }

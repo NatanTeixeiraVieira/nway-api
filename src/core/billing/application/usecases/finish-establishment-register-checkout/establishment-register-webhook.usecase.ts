@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { EstablishmentPaymentCompletedService } from '@/core/billing/application/services/establishment-payment-completed.service';
 import { CompleteEstablishmentReactivationService } from '@/core/establishment/company/application/services/complete-establishment-reactivation.service';
 import {
@@ -22,6 +23,10 @@ export class EstablishmentRegisterWebhookUseCase implements UseCase<
   Input,
   Output
 > {
+  private readonly logger = new Logger(
+    EstablishmentRegisterWebhookUseCase.name,
+  );
+
   constructor(
     private readonly paymentService: PaymentService,
     private readonly establishmentPaymentCompletedService: EstablishmentPaymentCompletedService,
@@ -65,10 +70,10 @@ export class EstablishmentRegisterWebhookUseCase implements UseCase<
   }
 
   private async onCancelSignature() {
-    console.log('onCancelSignature');
+    this.logger.warn('Subscription cancellation received from the gateway');
   }
 
   private onError() {
-    console.log('onError');
+    this.logger.warn('Checkout failed or expired');
   }
 }

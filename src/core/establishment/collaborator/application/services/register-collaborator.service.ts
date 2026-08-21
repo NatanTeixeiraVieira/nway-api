@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
@@ -16,6 +17,8 @@ type RegisterCollaboratorProps = {
 };
 
 export class RegisterCollaboratorService {
+  private readonly logger = new Logger(RegisterCollaboratorService.name);
+
   constructor(
     private readonly findRoleService: FindRoleService,
     private readonly authService: AuthService,
@@ -63,10 +66,7 @@ export class RegisterCollaboratorService {
 
       // this.authTokenService.setTokensInCookies(accessToken, refreshToken);
     } catch (error) {
-      console.log(
-        '🚀 ~ RegisterCollaboratorService ~ register ~ error:',
-        error,
-      );
+      this.logger.error(`register ~ error`, error);
       // TODO Log error but do not block the flow
     }
 
