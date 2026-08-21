@@ -26,6 +26,13 @@ export class WeekdaySchema extends Schema<WeekdaySchema> {
   })
   shortName: string;
 
+  @Column({
+    name: 'sort_order',
+    type: 'smallint',
+    nullable: false,
+  })
+  sortOrder: number;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

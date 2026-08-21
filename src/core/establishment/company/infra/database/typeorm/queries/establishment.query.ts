@@ -169,7 +169,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
         'oh.establishment.id = :establishmentId',
         { establishmentId: options.establishmentId.value },
       )
-      .orderBy('w.createdAt', 'ASC')
+      .orderBy('w.sortOrder', 'ASC')
       .addOrderBy('oh.startTime', 'ASC')
       .getManyAndCount();
 
@@ -346,6 +346,7 @@ export class EstablishmentTypeOrmQuery implements EstablishmentQuery {
   async findWeekdays(): Promise<[FindWeekday[], number]> {
     const [fonts, total] = await this.weekdayQuery.findAndCount({
       select: ['id', 'name', 'shortName'],
+      order: { sortOrder: 'ASC' },
     });
 
     return [fonts, total];
