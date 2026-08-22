@@ -13,6 +13,7 @@ import { ForgotPasswordUseCase } from '@/core/establishment/collaborator/applica
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorLogoutUseCase } from '@/core/establishment/collaborator/application/usecases/logout/collaborator-logout.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
+import { ResendVerifyEmailCodeUseCase } from '@/core/establishment/collaborator/application/usecases/resend-verify-email-code/resend-verify-email-code.usecase';
 import { ResetPasswordUseCase } from '@/core/establishment/collaborator/application/usecases/reset-password/reset-password.usecase';
 import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
@@ -333,6 +334,28 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.UNIT_OF_WORK,
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
         Providers.AUTH_SERVICE_ESTABLISHMENT,
+      ],
+    },
+    {
+      provide: ResendVerifyEmailCodeUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        collaboratorRepository: CollaboratorRepository,
+        authService: AuthService,
+        mailService: MailService,
+      ) => {
+        return new ResendVerifyEmailCodeUseCase(
+          uow,
+          collaboratorRepository,
+          authService,
+          mailService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
+        Providers.MAIL_SERVICE,
       ],
     },
   ],

@@ -6,6 +6,7 @@ import { ForgotPasswordUseCase } from '@/core/establishment/collaborator/applica
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorLogoutUseCase } from '@/core/establishment/collaborator/application/usecases/logout/collaborator-logout.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
+import { ResendVerifyEmailCodeUseCase } from '@/core/establishment/collaborator/application/usecases/resend-verify-email-code/resend-verify-email-code.usecase';
 import { ResetPasswordUseCase } from '@/core/establishment/collaborator/application/usecases/reset-password/reset-password.usecase';
 import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorCheckEmailDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-check-email-doc-response.decorator';
@@ -15,12 +16,14 @@ import { CollaboratorForgotPasswordDocResponse } from '@/core/establishment/coll
 import { CollaboratorLoginDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-login-doc-response.decorator';
 import { CollaboratorLogoutDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-logout-doc-response.decorator';
 import { CollaboratorRefreshTokenDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-refresh-token-doc-response.decorator';
+import { CollaboratorResendVerifyEmailCodeDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-resend-verify-email-code-doc-response.decorator';
 import { CollaboratorResetPasswordDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-reset-password-doc-response.decorator';
 import { CollaboratorUpdateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-update-doc-response.decorator';
 import { CheckEmailDto } from '@/core/establishment/collaborator/infra/dtos/check-email.dto';
 import { CreateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/create-collaborator.dto';
 import { ForgotPasswordDto } from '@/core/establishment/collaborator/infra/dtos/forgot-password.dto';
 import { CollaboratorLoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
+import { ResendVerifyEmailCodeDto } from '@/core/establishment/collaborator/infra/dtos/resend-verify-email-code.dto';
 import { ResetPasswordDto } from '@/core/establishment/collaborator/infra/dtos/reset-password.dto';
 import { UpdateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/update-collaborator.dto';
 import { CreateCollaboratorPresenter } from '@/core/establishment/collaborator/infra/presenters/create-collaborator.presenter';
@@ -60,6 +63,7 @@ export class CollaboratorController {
     private readonly deleteCollaboratorUseCase: DeleteCollaboratorUseCase,
     private readonly forgotPasswordUseCase: ForgotPasswordUseCase,
     private readonly resetPasswordUseCase: ResetPasswordUseCase,
+    private readonly resendVerifyEmailCodeUseCase: ResendVerifyEmailCodeUseCase,
   ) {}
 
   @Permission(Permissions.COLLABORATOR_FIND_ALL_PAGINATED)
@@ -105,6 +109,17 @@ export class CollaboratorController {
   @Post('/check-email')
   async checkEmail(@Body() checkEmailDto: CheckEmailDto): Promise<void> {
     await this.checkEmailUseCase.execute(checkEmailDto);
+  }
+
+  @CollaboratorResendVerifyEmailCodeDocResponse()
+  @HttpCode(HttpStatus.OK)
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('/resend-verify-email-code')
+  async resendVerifyEmailCode(
+    @Body() resendVerifyEmailCodeDto: ResendVerifyEmailCodeDto,
+  ): Promise<void> {
+    await this.resendVerifyEmailCodeUseCase.execute(resendVerifyEmailCodeDto);
   }
 
   @CollaboratorLoginDocResponse()

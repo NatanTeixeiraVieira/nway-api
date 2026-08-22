@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { buildCollaboratorActivateAccountEmail } from '@/core/establishment/collaborator/infra/services/mail-templates/collaborator-activate-account.mail-template';
 import { Collaborator } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
@@ -73,16 +74,11 @@ export class RegisterCollaboratorService {
     return collaborator.id;
   }
 
-  // TODO Verify send mail message translation
   private async sendActivateAccountEmailCode(email: string, code: string) {
-    const content = `Olá! O seu código de ativação da conta é ${code}`;
-
-    const mailOptions = {
+    await this.mailService.sendMail({
       to: email,
       subject: 'Ative o cadastro do estabelecimento no Nextway',
-      content,
-    };
-
-    await this.mailService.sendMail(mailOptions);
+      content: buildCollaboratorActivateAccountEmail({ code }),
+    });
   }
 }

@@ -69,6 +69,8 @@ export const verifyEmailCodeMaxAttempts = 5;
 
 export const resetPasswordTokenExpiresTimeInMs = 60 * 60 * 1000; // 60 minutes
 
+export const verifyEmailCodeResendCooldownInMs = 30 * 1000; // 30 seconds
+
 export class Collaborator extends AggregateRoot<
   CollaboratorProps,
   CollaboratorAudit
@@ -185,6 +187,36 @@ export class Collaborator extends AggregateRoot<
   activate(): void {
     this.props.active = true;
     this.validate();
+  }
+
+  // Reuses verifyEmailCodeCreatedAt both as the code's expiry anchor
+  // (checkEmail) and, here, as the "last sent at" timestamp for the
+  // resend cooldown — no extra column needed.
+  resendVerifyEmailCode(newCode: string): void {
+    if (this.props.emailVerified) {
+      this.notification.addError(
+        CollaboratorErrorCode.EMAIL_ALREADY_VERIFIED,
+        'emailVerified',
+      );
+      return;
+    }
+
+    const isCooldownActive =
+      !!this.props.verifyEmailCodeCreatedAt &&
+      Date.now() - this.props.verifyEmailCodeCreatedAt.getTime() <
+        verifyEmailCodeResendCooldownInMs;
+
+    if (isCooldownActive) {
+      this.notification.addError(
+        CollaboratorErrorCode.RESEND_VERIFY_EMAIL_CODE_COOLDOWN,
+        'verifyEmailCode',
+      );
+      return;
+    }
+
+    this.props.verifyEmailCode = newCode;
+    this.props.verifyEmailCodeCreatedAt = new Date();
+    this.props.verifyEmailCodeAttempts = 0;
   }
 
   requestPasswordReset(token: string): void {

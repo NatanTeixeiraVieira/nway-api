@@ -4,6 +4,7 @@ import {
   resetPasswordTokenExpiresTimeInMs,
   verifyEmailCodeExpiresTimeInMs,
   verifyEmailCodeMaxAttempts,
+  verifyEmailCodeResendCooldownInMs,
 } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
 
 describe('Collaborator aggregate unit tests', () => {
@@ -139,6 +140,76 @@ describe('Collaborator aggregate unit tests', () => {
       expect(collaborator.hasErrors()).toBe(false);
       expect(collaborator.verifyEmailCodeAttempts).toBe(0);
       expect(collaborator.emailVerified).not.toBeNull();
+    });
+  });
+
+  describe('resendVerifyEmailCode', () => {
+    it('should reject a resend while the cooldown since the last code is still active', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCode: '123456',
+        verifyEmailCodeCreatedAt: new Date(),
+        verifyEmailCodeAttempts: 3,
+        emailVerified: null,
+      });
+
+      collaborator.resendVerifyEmailCode('654321');
+
+      expect(collaborator.hasErrors()).toBe(true);
+      expect(collaborator.notification.toJSON()).toContainEqual({
+        verifyEmailCode: [
+          CollaboratorErrorCode.RESEND_VERIFY_EMAIL_CODE_COOLDOWN,
+        ],
+      });
+      expect(collaborator.verifyEmailCode).toBe('123456');
+      expect(collaborator.verifyEmailCodeAttempts).toBe(3);
+    });
+
+    it('should issue a new code and reset attempts once the cooldown has elapsed', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCode: '123456',
+        verifyEmailCodeCreatedAt: new Date(
+          Date.now() - verifyEmailCodeResendCooldownInMs - 1_000,
+        ),
+        verifyEmailCodeAttempts: 4,
+        emailVerified: null,
+      });
+
+      collaborator.resendVerifyEmailCode('654321');
+
+      expect(collaborator.hasErrors()).toBe(false);
+      expect(collaborator.verifyEmailCode).toBe('654321');
+      expect(collaborator.verifyEmailCodeAttempts).toBe(0);
+      expect(collaborator.verifyEmailCodeCreatedAt).not.toBeNull();
+    });
+
+    it('should issue a new code when no code was ever sent, regardless of cooldown', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCode: null,
+        verifyEmailCodeCreatedAt: null,
+        verifyEmailCodeAttempts: 0,
+        emailVerified: null,
+      });
+
+      collaborator.resendVerifyEmailCode('654321');
+
+      expect(collaborator.hasErrors()).toBe(false);
+      expect(collaborator.verifyEmailCode).toBe('654321');
+    });
+
+    it('should reject a resend once the email is already verified', () => {
+      const collaborator = CollaboratorDataBuilder({
+        verifyEmailCode: null,
+        verifyEmailCodeCreatedAt: null,
+        emailVerified: new Date(),
+      });
+
+      collaborator.resendVerifyEmailCode('654321');
+
+      expect(collaborator.hasErrors()).toBe(true);
+      expect(collaborator.notification.toJSON()).toContainEqual({
+        emailVerified: [CollaboratorErrorCode.EMAIL_ALREADY_VERIFIED],
+      });
+      expect(collaborator.verifyEmailCode).toBeNull();
     });
   });
 
