@@ -11,6 +11,7 @@ import { ProductFindProductsPaginatedDocResponse } from '@/core/product-catalog/
 import { ProductUpdateDocResponse } from '@/core/product-catalog/product/infra/decorators/product-update-doc-response.decorator';
 import { FindPublishedProductByIdDocResponse } from '@/core/product-catalog/product/infra/decorators/find-published-product-by-id-doc-response.decorator';
 import { CreateProductMultipartDto } from '@/core/product-catalog/product/infra/dtos/create-product.dto';
+import { FindProductsPaginatedQueryDto } from '@/core/product-catalog/product/infra/dtos/find-products-paginated.dto';
 import { SearchProductsQueryDto } from '@/core/product-catalog/product/infra/dtos/search-products.dto';
 import { UpdateProductMultipartDto } from '@/core/product-catalog/product/infra/dtos/update-product.dto';
 import { CreateProductPresenter } from '@/core/product-catalog/product/infra/presenters/create-product.presenter';
@@ -24,7 +25,6 @@ import { Public } from '@/shared/infra/auth/decorators/authentication.decorator'
 import { Permission } from '@/shared/infra/auth/decorators/permission.decorator';
 import { Multipart } from '@/shared/infra/decorators/common/multipart.decorator';
 import { Controller } from '@/shared/infra/decorators/http/controller.decorator';
-import { PaginationQueryDto } from '@/shared/infra/dtos/pagination';
 import {
   Body,
   Get,
@@ -95,10 +95,13 @@ export class ProductController {
   @Permission(Permissions.PRODUCT_FIND_ALL_PAGINATED)
   @Get()
   async findProductsPaginated(
-    @Query() pagination: PaginationQueryDto,
+    @Query() query: FindProductsPaginatedQueryDto,
   ): Promise<FindProductsPaginatedPresenter> {
+    const { page, limit, orderBy, orderDirection, ...filters } = query;
+
     const output = await this.findProductsPaginatedUseCase.execute({
-      pagination,
+      pagination: { page, limit, orderBy, orderDirection },
+      filters,
     });
 
     return new FindProductsPaginatedPresenter(output);

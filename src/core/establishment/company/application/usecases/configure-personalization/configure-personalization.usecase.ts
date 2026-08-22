@@ -1,5 +1,6 @@
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
+import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import {
   CollaboratorContext,
@@ -77,7 +78,10 @@ export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
     }
 
     await this.uow.do(async () => {
-      const { logoImagePath, faviconImagePath } = await this.uploadImage(input);
+      const { logoImagePath, faviconImagePath } = await this.uploadImage(
+        input,
+        establishment,
+      );
 
       establishment.configurePersonalization({
         name: input.name,
@@ -102,10 +106,16 @@ export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
     });
   }
 
-  private async uploadImage(input: Input): Promise<{
+  private async uploadImage(
+    input: Input,
+    establishment: Establishment,
+  ): Promise<{
     logoImagePath: string | null;
     faviconImagePath: string | null;
   }> {
+    const previousLogoPath = establishment.logoImagePath;
+    const previousFaviconPath = establishment.faviconImagePath;
+
     let logoImagePath: UploadLogoImageResponse | null = null;
     let faviconImagePath: UploadFaviconImageResponse | null = null;
 
@@ -114,6 +124,10 @@ export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
         input.logoImage?.buffer,
         this.loggedUser.establishmentId,
       );
+
+      if (previousLogoPath) {
+        await this.storageService.delete(previousLogoPath).catch(() => {});
+      }
     }
 
     if (input.faviconImage) {
@@ -121,11 +135,15 @@ export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
         input.faviconImage?.buffer,
         this.loggedUser.establishmentId,
       );
+
+      if (previousFaviconPath) {
+        await this.storageService.delete(previousFaviconPath).catch(() => {});
+      }
     }
 
     return {
-      logoImagePath: logoImagePath?.path ?? null,
-      faviconImagePath: faviconImagePath?.path ?? null,
+      logoImagePath: logoImagePath?.path ?? previousLogoPath,
+      faviconImagePath: faviconImagePath?.path ?? previousFaviconPath,
     };
   }
 }

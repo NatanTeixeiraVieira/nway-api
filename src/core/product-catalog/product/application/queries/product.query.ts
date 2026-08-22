@@ -106,10 +106,17 @@ export type FindRelatedProductsOptions = {
   limit: number;
 };
 
+export type FindProductsByEstablishmentPaginatedFilters = {
+  search?: string;
+  categoryId?: string;
+  active?: boolean;
+};
+
 export interface ProductQuery {
   findProductsByEstablishmentPaginated(
     establishmentId: Id,
     params: PaginationParams,
+    filters?: FindProductsByEstablishmentPaginatedFilters,
   ): Promise<FindProductsPaginated>;
 
   findProductByEstablishmentAndId(

@@ -14,6 +14,11 @@ import { UseCase } from '@/shared/application/usecases/use-case';
 
 type Input = {
   pagination: PaginationParams;
+  filters?: {
+    search?: string;
+    categoryId?: string;
+    active?: boolean;
+  };
 };
 
 export type FindProductsPaginatedOutput = Omit<
@@ -35,7 +40,10 @@ export class FindProductsPaginatedUseCase implements UseCase<
     private readonly storageService: StorageService,
   ) {}
 
-  async execute({ pagination }: Input): Promise<FindProductsPaginatedOutput> {
+  async execute({
+    pagination,
+    filters,
+  }: Input): Promise<FindProductsPaginatedOutput> {
     const loggedUser = this.loggedUserService.getLoggedUser(
       Contexts.COLLABORATOR,
     );
@@ -52,6 +60,7 @@ export class FindProductsPaginatedUseCase implements UseCase<
           orderBy: pagination.orderBy ?? 'createdAt',
           orderDirection: pagination.orderDirection ?? 'DESC',
         },
+        filters,
       );
 
     return this.toOutput(products);

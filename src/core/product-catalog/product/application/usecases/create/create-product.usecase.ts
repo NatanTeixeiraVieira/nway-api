@@ -17,6 +17,7 @@ import {
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { FileInput } from '@/shared/application/inputs/file';
 import { StorageService } from '@/shared/application/services/storage.service';
@@ -90,6 +91,10 @@ export class CreateProductUseCase implements UseCase<Input, ProductOutput> {
     });
 
     try {
+      if (product.hasErrors()) {
+        throw new EntityValidationError(product.notification.toJSON());
+      }
+
       await this.uow.do(async () => {
         await this.productRepository.create(product);
         await this.vinculateProductInCategoryService.vinculate({

@@ -3,6 +3,7 @@ import {
   FindPriceRange,
   FindProductById,
   FindProductImageByIds,
+  FindProductsByEstablishmentPaginatedFilters,
   FindProductsPaginated,
   FindRelatedProductsOptions,
   ProductQuery,
@@ -46,6 +47,7 @@ export class ProductTypeOrmQuery implements ProductQuery {
   async findProductsByEstablishmentPaginated(
     establishmentId: Id,
     pagination: PaginationParams,
+    filters?: FindProductsByEstablishmentPaginatedFilters,
   ): Promise<FindProductsPaginated> {
     const queryBuilder = this.productRepository
       .createQueryBuilder('p')
@@ -79,6 +81,23 @@ export class ProductTypeOrmQuery implements ProductQuery {
       .where('p.establishmentId = :establishmentId', {
         establishmentId: establishmentId.value,
       });
+
+    if (filters?.search) {
+      queryBuilder.andWhere(
+        '(p.name ILIKE :search OR p.description ILIKE :search)',
+        { search: `%${filters.search}%` },
+      );
+    }
+
+    if (filters?.categoryId) {
+      queryBuilder.andWhere('c.id = :categoryId', {
+        categoryId: filters.categoryId,
+      });
+    }
+
+    if (filters?.active != null) {
+      queryBuilder.andWhere('p.active = :active', { active: filters.active });
+    }
 
     const productsPaginated = await paginate(queryBuilder, pagination, {
       name: 'p.name',

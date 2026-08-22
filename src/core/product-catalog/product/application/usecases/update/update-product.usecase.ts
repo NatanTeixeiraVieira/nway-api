@@ -14,6 +14,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { FileInput } from '@/shared/application/inputs/file';
@@ -94,6 +95,10 @@ export class UpdateProductUseCase implements UseCase<Input, ProductOutput> {
         customFields: input.customFields,
         updatedBy: Id.ensure(loggedUser.id),
       });
+
+      if (product.hasErrors()) {
+        throw new EntityValidationError(product.notification.toJSON());
+      }
 
       await this.uow.do(async () => {
         await this.productRepository.update(product);

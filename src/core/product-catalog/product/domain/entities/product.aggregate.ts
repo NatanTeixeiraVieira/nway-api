@@ -3,6 +3,7 @@ import {
   CustomField,
   CustomFieldType,
 } from '@/core/product-catalog/product/domain/entities/custom-field.entity';
+import { ProductErrorCode } from '@/core/product-catalog/product/domain/errors/code/product-error-code';
 import { ProductValidatorFactory } from '@/core/product-catalog/product/domain/validators/product.validator';
 import { ProductImage } from '@/core/product-catalog/product/domain/vos/image.vo';
 import {
@@ -96,7 +97,7 @@ export interface Product extends ProductProps {}
 
 export class Product extends AggregateRoot<ProductProps, ProductAudit> {
   static create(props: ProductCreateCommand) {
-    return new Product({
+    const product = new Product({
       establishmentId: props.establishmentId,
       name: props.name,
       price: props.price,
@@ -125,6 +126,10 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
         updatedBy: props.createdBy,
       },
     });
+
+    product.validatePromotionEndDate(props.promotion);
+
+    return product;
   }
 
   private static buildCustomFields(
@@ -178,6 +183,7 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
     }
 
     this.validate();
+    this.validatePromotionEndDate(props.promotion);
   }
 
   protected validate(fields?: string[]): void {
@@ -186,6 +192,24 @@ export class Product extends AggregateRoot<ProductProps, ProductAudit> {
 
     this.copyErrors('establishmentId');
     this.copyErrors('promotion');
+  }
+
+  // Deliberately not part of validate()/ProductValidatorFactory: that runs on
+  // every construction, including hydration from persistence
+  // (ProductTypeOrmRepositoryMapper builds Promotion straight from stored
+  // startAt/endAt), where an ongoing promotion's startAt/endAt are naturally
+  // already in the past. This rule only makes sense when a promotion is
+  // being newly created or updated, so it's called explicitly from create()
+  // and update() instead.
+  private validatePromotionEndDate(
+    promotion: ProductCreateCommand['promotion'],
+  ): void {
+    if (promotion && promotion.endAt.getTime() < Date.now()) {
+      this.notification.addError(
+        ProductErrorCode.PROMOTION_END_DATE_IN_PAST,
+        'promotion',
+      );
+    }
   }
 
   private copyErrors(key: NotifiableKeys<ProductProps>) {

@@ -49,7 +49,7 @@ export class DeleteCollaboratorUseCase implements UseCase<Input, void> {
       throw new NotFoundError(CollaboratorErrorCodeApp.COLLABORATOR_NOT_FOUND);
     }
 
-    await this.assertMayActOnCollaborator(input.id, loggedUser.roleName);
+    await this.assertMayActOnCollaborator(input.id);
 
     collaborator.delete({ deletedBy: Id.ensure(loggedUser.id) });
 
@@ -63,15 +63,15 @@ export class DeleteCollaboratorUseCase implements UseCase<Input, void> {
     });
   }
 
-  // Same rule as UpdateCollaboratorUseCase: only an admin may act on an
-  // admin, otherwise COLLABORATOR_DELETE is enough to remove the
-  // establishment's own administrator.
+  // The establishment admin can never be deleted - not by another admin,
+  // and not by itself. There is exactly one ESTABLISHMENT_ADMIN per
+  // establishment (a global, reserved role that can never be re-granted -
+  // see FindRoleService.findById), so deleting it would permanently lock
+  // the establishment out of its own admin panel with no way to create a
+  // replacement.
   private async assertMayActOnCollaborator(
     collaboratorId: string,
-    callerRoleName: string,
   ): Promise<void> {
-    if (callerRoleName === RoleAdminName) return;
-
     const targetRole =
       await this.findRoleService.findCollaboratorRole(collaboratorId);
 

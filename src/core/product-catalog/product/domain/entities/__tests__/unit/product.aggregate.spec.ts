@@ -11,8 +11,8 @@ describe('Product aggregate unit tests', () => {
     type: 'value' as PromotionType,
     value: 5,
     showOriginal: true,
-    startAt: new Date('2026-01-01'),
-    endAt: new Date('2026-01-31'),
+    startAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    endAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     active: true,
   });
 
@@ -137,5 +137,58 @@ describe('Product aggregate unit tests', () => {
     });
 
     expect(product.notification.hasErrors()).toBe(false);
+  });
+
+  it('should accept an ongoing promotion whose startAt is already in the past', () => {
+    const product = createProduct({
+      price: 100,
+      promotion: {
+        ...basePromotion(),
+        startAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+        endAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    expect(product.notification.hasErrors()).toBe(false);
+  });
+
+  it('should reject creating a product with a promotion whose endAt is already in the past', () => {
+    const product = createProduct({
+      price: 100,
+      promotion: {
+        ...basePromotion(),
+        startAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+        endAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    expect(product.notification.hasErrors()).toBe(true);
+    expect(product.notification.toJSON()).toContainEqual({
+      promotion: [ProductErrorCode.PROMOTION_END_DATE_IN_PAST],
+    });
+  });
+
+  it('should reject updating a product with a promotion whose endAt is already in the past', () => {
+    const product = createProduct({ price: 100 });
+
+    product.update({
+      name: product.name,
+      price: product.price,
+      description: product.description,
+      active: product.active,
+      canBeReviewed: product.canBeReviewed,
+      images: null,
+      promotion: {
+        ...basePromotion(),
+        endAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+      },
+      customFields: [],
+      updatedBy: Id.ensure(),
+    });
+
+    expect(product.notification.hasErrors()).toBe(true);
+    expect(product.notification.toJSON()).toContainEqual({
+      promotion: [ProductErrorCode.PROMOTION_END_DATE_IN_PAST],
+    });
   });
 });
