@@ -45,6 +45,7 @@ export interface AuthService {
     options?: SendVerificationEmailOptions,
   ): Promise<void>;
   checkEmail(email: string): Promise<void>;
+  resetPassword(email: string, password: string): Promise<void>;
   login(params: AuthLoginParams): Promise<AuthLoginResponse>;
   refresh(refreshToken: string): Promise<AuthLoginResponse>;
   deleteAuthUser(email: string): Promise<void>;

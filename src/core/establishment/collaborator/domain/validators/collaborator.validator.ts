@@ -3,7 +3,7 @@ import {
   ClassValidatorFields,
   IsDate,
   IsOptional,
-  IsUUID,
+  IsString,
   Length,
 } from '@/shared/domain/validators/class-validator-fields';
 import { Notification } from '@/shared/domain/validators/notification';
@@ -16,8 +16,12 @@ class CollaboratorRules {
   verifyEmailCode: string | null;
 
   @IsOptional()
-  @IsUUID()
-  forgotPasswordEmailVerificationToken: string | null;
+  @IsString()
+  resetPasswordToken: string | null;
+
+  @IsDate()
+  @IsOptional()
+  resetPasswordTokenCreatedAt: Date | null;
 
   @IsDate()
   @IsOptional()

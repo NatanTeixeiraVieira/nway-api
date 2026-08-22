@@ -46,11 +46,19 @@ export class CollaboratorSchema extends CollaboratorRefSchema<CollaboratorSchema
   verifyEmailCodeAttempts: number;
 
   @Column({
-    name: 'forgot_password_email_verification_token',
-    type: 'uuid',
+    name: 'reset_password_token',
+    type: 'varchar',
+    length: 255,
     nullable: true,
   })
-  forgotPasswordEmailVerificationToken: string | null;
+  resetPasswordToken: string | null;
+
+  @Column({
+    name: 'reset_password_token_created_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  resetPasswordTokenCreatedAt: Date | null;
 
   @Column({ name: 'active', type: 'boolean', nullable: true, default: true })
   active: boolean;

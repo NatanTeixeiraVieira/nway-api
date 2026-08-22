@@ -18,6 +18,8 @@ export type CustomerProps = {
   cpf: Cpf | null;
   phoneNumber: PhoneNumber | null;
   active: boolean;
+  resetPasswordToken: string | null;
+  resetPasswordTokenCreatedAt: Date | null;
 };
 
 type CustomerRegisterCommand = {
@@ -33,6 +35,8 @@ type CustomerUpdateCommand = {
 
 export interface Customer extends CustomerProps {}
 
+export const resetPasswordTokenExpiresTimeInMs = 60 * 60 * 1000; // 60 minutes
+
 export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
   static register(props: CustomerRegisterCommand): Customer {
     return new Customer({
@@ -41,6 +45,8 @@ export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
       cpf: null,
       phoneNumber: null,
       active: true,
+      resetPasswordToken: null,
+      resetPasswordTokenCreatedAt: null,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -82,6 +88,33 @@ export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
     this.props.audit!.disabledAt = null;
     this.props.audit!.updatedAt = new Date();
     this.validate();
+  }
+
+  requestPasswordReset(token: string): void {
+    this.props.resetPasswordToken = token;
+    this.props.resetPasswordTokenCreatedAt = new Date();
+  }
+
+  // Invalidates the token immediately on match, mirroring
+  // Establishment.confirmReactivation() — this is what makes the reset
+  // link single-use.
+  confirmPasswordReset(token: string): void {
+    const isTokenInvalid =
+      !this.props.resetPasswordToken ||
+      !this.props.resetPasswordTokenCreatedAt ||
+      Date.now() - this.props.resetPasswordTokenCreatedAt.getTime() >
+        resetPasswordTokenExpiresTimeInMs;
+
+    if (!isTokenInvalid && token === this.props.resetPasswordToken) {
+      this.props.resetPasswordToken = null;
+      this.props.resetPasswordTokenCreatedAt = null;
+      this.validate();
+      return;
+    }
+
+    this.notification.addError(
+      CustomerErrorCode.RESET_PASSWORD_TOKEN_INVALID_OR_EXPIRED,
+    );
   }
 
   protected validate(fields?: string[]) {

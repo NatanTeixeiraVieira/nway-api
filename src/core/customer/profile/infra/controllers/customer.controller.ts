@@ -1,17 +1,23 @@
 import { DeactivateCustomerAccountUseCase } from '@/core/customer/profile/application/usecases/deactivate-account/deactivate-account.usecase';
 import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
+import { ForgotPasswordUseCase } from '@/core/customer/profile/application/usecases/forgot-password/forgot-password.usecase';
 import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecases/login/customer-login.usecase';
 import { CustomerLogoutUseCase } from '@/core/customer/profile/application/usecases/logout/customer-logout.usecase';
 import { CustomerRefreshTokenUseCase } from '@/core/customer/profile/application/usecases/refresh/customer-refresh-token.usecase';
 import { RegisterCustomerUseCase } from '@/core/customer/profile/application/usecases/register-customer/register-customer.usecase';
+import { ResetPasswordUseCase } from '@/core/customer/profile/application/usecases/reset-password/reset-password.usecase';
 import { UpdateCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/update-profile/update-customer-profile.usecase';
 import { CustomerDeactivateAccountDocResponse } from '@/core/customer/profile/infra/decorators/customer-deactivate-account-doc-response.decorator';
+import { CustomerForgotPasswordDocResponse } from '@/core/customer/profile/infra/decorators/customer-forgot-password-doc-response.decorator';
 import { CustomerLogoutDocResponse } from '@/core/customer/profile/infra/decorators/customer-logout-doc-response.decorator';
 import { CustomerRefreshTokenDocResponse } from '@/core/customer/profile/infra/decorators/customer-refresh-token-doc-response.decorator';
+import { CustomerResetPasswordDocResponse } from '@/core/customer/profile/infra/decorators/customer-reset-password-doc-response.decorator';
 import { FindCustomerProfileDocResponse } from '@/core/customer/profile/infra/decorators/find-customer-profile-doc-response.decorator';
 import { UpdateCustomerProfileDocResponse } from '@/core/customer/profile/infra/decorators/update-customer-profile-doc-response.decorator';
+import { ForgotPasswordDto } from '@/core/customer/profile/infra/dtos/forgot-password.dto';
 import { CustomerLoginDto } from '@/core/customer/profile/infra/dtos/login.dto';
 import { RegisterCustomerDto } from '@/core/customer/profile/infra/dtos/register-customer.dto';
+import { ResetPasswordDto } from '@/core/customer/profile/infra/dtos/reset-password.dto';
 import { UpdateCustomerProfileDto } from '@/core/customer/profile/infra/dtos/update-customer-profile.dto';
 import { CustomerProfilePresenter } from '@/core/customer/profile/infra/presenters/customer-profile.presenter';
 import { CreateCustomerPresenter } from '@/core/customer/profile/infra/presenters/customer.presenter';
@@ -23,6 +29,8 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Req,
@@ -40,6 +48,8 @@ export class CustomerController {
     private readonly findCustomerProfileUseCase: FindCustomerProfileUseCase,
     private readonly updateCustomerProfileUseCase: UpdateCustomerProfileUseCase,
     private readonly deactivateCustomerAccountUseCase: DeactivateCustomerAccountUseCase,
+    private readonly forgotPasswordUseCase: ForgotPasswordUseCase,
+    private readonly resetPasswordUseCase: ResetPasswordUseCase,
   ) {}
 
   @Public()
@@ -103,5 +113,28 @@ export class CustomerController {
   @Put('/deactivate')
   async deactivateAccount(): Promise<void> {
     return await this.deactivateCustomerAccountUseCase.execute();
+  }
+
+  @CustomerForgotPasswordDocResponse()
+  @HttpCode(HttpStatus.OK)
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('/forgot-password')
+  async forgotPassword(
+    @Body() forgotPasswordDto: ForgotPasswordDto,
+  ): Promise<void> {
+    await this.forgotPasswordUseCase.execute(forgotPasswordDto);
+  }
+
+  @CustomerResetPasswordDocResponse()
+  @HttpCode(HttpStatus.OK)
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('/:id/reset-password')
+  async resetPassword(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() resetPasswordDto: ResetPasswordDto,
+  ): Promise<void> {
+    await this.resetPasswordUseCase.execute({ ...resetPasswordDto, id });
   }
 }

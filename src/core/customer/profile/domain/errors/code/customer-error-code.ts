@@ -1,3 +1,5 @@
 export class CustomerErrorCode {
   static readonly CPF_ALREADY_DEFINED = 'CPF_ALREADY_DEFINED';
+  static readonly RESET_PASSWORD_TOKEN_INVALID_OR_EXPIRED =
+    'RESET_PASSWORD_TOKEN_INVALID_OR_EXPIRED';
 }

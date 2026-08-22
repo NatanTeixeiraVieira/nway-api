@@ -150,6 +150,29 @@ export class AuthKeycloackService implements AuthService {
     });
   }
 
+  async resetPassword(email: string, password: string): Promise<void> {
+    const { accessToken } = await this.login({
+      login: this.envConfigService.getPlatformAdminUserLogin(),
+      password: this.envConfigService.getPlatformAdminUserPassword(),
+    });
+
+    const { userId } = await this.findUserByEmail(email, accessToken);
+
+    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
+    const url = `${baseUrl}/admin/realms/${this.realm}/users/${userId}/reset-password`;
+
+    await this.httpService.put(
+      url,
+      { type: 'password', value: password, temporary: false },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+  }
+
   async activateAuthUser(email: string): Promise<void> {
     const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
 

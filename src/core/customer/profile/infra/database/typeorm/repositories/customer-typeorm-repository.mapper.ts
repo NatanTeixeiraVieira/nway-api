@@ -15,6 +15,8 @@ export class CustomerTypeOrmRepositoryMapper {
       phoneNumber: customerSchema.phoneNumber
         ? PhoneNumber.ensure(customerSchema.phoneNumber)
         : null,
+      resetPasswordToken: customerSchema.resetPasswordToken,
+      resetPasswordTokenCreatedAt: customerSchema.resetPasswordTokenCreatedAt,
       audit: {
         createdAt: customerSchema.createdAt,
         updatedAt: customerSchema.updatedAt,
@@ -31,6 +33,8 @@ export class CustomerTypeOrmRepositoryMapper {
       active: aggregate.active,
       cpf: aggregate.cpf?.value ?? null,
       phoneNumber: aggregate.phoneNumber?.value ?? null,
+      resetPasswordToken: aggregate.resetPasswordToken,
+      resetPasswordTokenCreatedAt: aggregate.resetPasswordTokenCreatedAt,
       createdAt: aggregate.audit!.createdAt,
       updatedAt: aggregate.audit!.updatedAt,
       disabledAt: aggregate.audit!.disabledAt,

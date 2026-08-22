@@ -23,7 +23,8 @@ export type CollaboratorProps = {
   verifyEmailCode: string | null;
   verifyEmailCodeCreatedAt: Date | null;
   verifyEmailCodeAttempts: number;
-  forgotPasswordEmailVerificationToken: string | null;
+  resetPasswordToken: string | null;
+  resetPasswordTokenCreatedAt: Date | null;
   roleId: Id;
   active: boolean;
 };
@@ -66,6 +67,8 @@ export const verifyEmailCodeExpiresTimeInMs = 5 * 60 * 1000; // 5 minutes
 // tries and the collaborator has to request a fresh one.
 export const verifyEmailCodeMaxAttempts = 5;
 
+export const resetPasswordTokenExpiresTimeInMs = 60 * 60 * 1000; // 60 minutes
+
 export class Collaborator extends AggregateRoot<
   CollaboratorProps,
   CollaboratorAudit
@@ -81,7 +84,8 @@ export class Collaborator extends AggregateRoot<
       verifyEmailCodeCreatedAt: new Date(),
       verifyEmailCode: props.verifyEmailCode,
       verifyEmailCodeAttempts: 0,
-      forgotPasswordEmailVerificationToken: null,
+      resetPasswordToken: null,
+      resetPasswordTokenCreatedAt: null,
       roleId: props.roleId,
       active: false,
       audit: {
@@ -104,7 +108,8 @@ export class Collaborator extends AggregateRoot<
       verifyEmailCodeCreatedAt: null,
       verifyEmailCode: null,
       verifyEmailCodeAttempts: 0,
-      forgotPasswordEmailVerificationToken: null,
+      resetPasswordToken: null,
+      resetPasswordTokenCreatedAt: null,
       roleId: props.roleId,
       active: props.active,
       audit: {
@@ -180,6 +185,33 @@ export class Collaborator extends AggregateRoot<
   activate(): void {
     this.props.active = true;
     this.validate();
+  }
+
+  requestPasswordReset(token: string): void {
+    this.props.resetPasswordToken = token;
+    this.props.resetPasswordTokenCreatedAt = new Date();
+  }
+
+  // Invalidates the token immediately on match, mirroring
+  // Establishment.confirmReactivation() — this is what makes the reset
+  // link single-use.
+  confirmPasswordReset(token: string): void {
+    const isTokenInvalid =
+      !this.props.resetPasswordToken ||
+      !this.props.resetPasswordTokenCreatedAt ||
+      Date.now() - this.props.resetPasswordTokenCreatedAt.getTime() >
+        resetPasswordTokenExpiresTimeInMs;
+
+    if (!isTokenInvalid && token === this.props.resetPasswordToken) {
+      this.props.resetPasswordToken = null;
+      this.props.resetPasswordTokenCreatedAt = null;
+      this.validate();
+      return;
+    }
+
+    this.notification.addError(
+      CollaboratorErrorCode.RESET_PASSWORD_TOKEN_INVALID_OR_EXPIRED,
+    );
   }
 
   isEnabled(): boolean {

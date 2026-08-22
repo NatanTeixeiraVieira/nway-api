@@ -44,6 +44,17 @@ export class CollaboratorTypeOrmRepository implements CollaboratorRepository {
     return CollaboratorTypeOrmRepositoryMapper.toEntity(schema);
   }
 
+  async findByIdUnscoped(id: Id): Promise<Collaborator | null> {
+    const schema = await this.collaboratorRepository.findOne({
+      relations: this.getRelations(),
+      where: { id: id.value },
+    });
+
+    if (!schema) return null;
+
+    return CollaboratorTypeOrmRepositoryMapper.toEntity(schema);
+  }
+
   async findByEmail(email: string): Promise<Collaborator | null> {
     const schema = await this.collaboratorRepository.findOne({
       relations: this.getRelations(),
@@ -63,6 +74,23 @@ export class CollaboratorTypeOrmRepository implements CollaboratorRepository {
   async update(aggregate: Collaborator): Promise<void> {
     const schema = CollaboratorTypeOrmRepositoryMapper.toSchema(aggregate);
     await this.collaboratorRepository.save(schema);
+  }
+
+  async tryConsumePasswordResetToken(
+    id: Id,
+    token: string,
+    cutoff: Date,
+  ): Promise<boolean> {
+    const result = await this.collaboratorRepository
+      .createQueryBuilder()
+      .update(CollaboratorSchema)
+      .set({ resetPasswordToken: null, resetPasswordTokenCreatedAt: null })
+      .where('id = :id', { id: id.value })
+      .andWhere('reset_password_token = :token', { token })
+      .andWhere('reset_password_token_created_at > :cutoff', { cutoff })
+      .execute();
+
+    return (result.affected ?? 0) > 0;
   }
 
   async delete(aggregate: Collaborator): Promise<void> {

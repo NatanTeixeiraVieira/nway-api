@@ -4,10 +4,12 @@ import { CustomerAuthTokenService } from '@/core/customer/profile/application/se
 import { FindCustomerUserByIdService } from '@/core/customer/profile/application/services/find-customer.service';
 import { DeactivateCustomerAccountUseCase } from '@/core/customer/profile/application/usecases/deactivate-account/deactivate-account.usecase';
 import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
+import { ForgotPasswordUseCase } from '@/core/customer/profile/application/usecases/forgot-password/forgot-password.usecase';
 import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecases/login/customer-login.usecase';
 import { CustomerLogoutUseCase } from '@/core/customer/profile/application/usecases/logout/customer-logout.usecase';
 import { CustomerRefreshTokenUseCase } from '@/core/customer/profile/application/usecases/refresh/customer-refresh-token.usecase';
 import { RegisterCustomerUseCase } from '@/core/customer/profile/application/usecases/register-customer/register-customer.usecase';
+import { ResetPasswordUseCase } from '@/core/customer/profile/application/usecases/reset-password/reset-password.usecase';
 import { UpdateCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/update-profile/update-customer-profile.usecase';
 import { CustomerRepository } from '@/core/customer/profile/domain/repositories/customer.repository';
 import { CustomerTypeOrmRepository } from '@/core/customer/profile/infra/database/typeorm/repositories/customer-typeorm.repository';
@@ -17,9 +19,11 @@ import { LoggedUserService } from '@/shared/application/auth/services/logged-use
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { CookiesService } from '@/shared/application/services/cookies.service';
+import { MailService } from '@/shared/application/services/mail.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { CookiesModule } from '@/shared/infra/services/cookies/cookies.module';
+import { MailServiceModule } from '@/shared/infra/services/mail/mail.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CustomerController } from './controllers/customer.controller';
@@ -29,6 +33,7 @@ import { CustomerController } from './controllers/customer.controller';
     TypeOrmModule.forFeature([CustomerSchema]),
     DatabaseModule,
     CookiesModule,
+    MailServiceModule,
   ],
   controllers: [CustomerController],
   providers: [
@@ -185,6 +190,43 @@ import { CustomerController } from './controllers/customer.controller';
         CustomerProviders.CUSTOMER_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         CustomerOutputMapper,
+      ],
+    },
+    {
+      provide: ForgotPasswordUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        customerRepository: CustomerRepository,
+        mailService: MailService,
+        envConfigService: EnvConfigService,
+      ) => {
+        return new ForgotPasswordUseCase(
+          uow,
+          customerRepository,
+          mailService,
+          envConfigService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.MAIL_SERVICE,
+        Providers.ENV_CONFIG_SERVICE,
+      ],
+    },
+    {
+      provide: ResetPasswordUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        customerRepository: CustomerRepository,
+        authService: AuthService,
+      ) => {
+        return new ResetPasswordUseCase(uow, customerRepository, authService);
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.AUTH_SERVICE_CUSTOMER,
       ],
     },
   ],

@@ -9,9 +9,11 @@ import { CheckEmailUseCase } from '@/core/establishment/collaborator/application
 import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
 import { DeleteCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/delete/delete-collaborator.usecase';
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
+import { ForgotPasswordUseCase } from '@/core/establishment/collaborator/application/usecases/forgot-password/forgot-password.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
 import { CollaboratorLogoutUseCase } from '@/core/establishment/collaborator/application/usecases/logout/collaborator-logout.usecase';
 import { CollaboratorRefreshTokenUseCase } from '@/core/establishment/collaborator/application/usecases/refresh/collaborator-refresh-token.usecase';
+import { ResetPasswordUseCase } from '@/core/establishment/collaborator/application/usecases/reset-password/reset-password.usecase';
 import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/update/update-collaborator.usecase';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
 import { CollaboratorController } from '@/core/establishment/collaborator/infra/controllers/collaborator.controller';
@@ -290,6 +292,47 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.LOGGED_USER_SERVICE,
         Providers.AUTH_SERVICE_ESTABLISHMENT,
         RoleProviders.FIND_ROLE_SERVICE,
+      ],
+    },
+    {
+      provide: ForgotPasswordUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        collaboratorRepository: CollaboratorRepository,
+        mailService: MailService,
+        envConfigService: EnvConfigService,
+      ) => {
+        return new ForgotPasswordUseCase(
+          uow,
+          collaboratorRepository,
+          mailService,
+          envConfigService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        Providers.MAIL_SERVICE,
+        Providers.ENV_CONFIG_SERVICE,
+      ],
+    },
+    {
+      provide: ResetPasswordUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        collaboratorRepository: CollaboratorRepository,
+        authService: AuthService,
+      ) => {
+        return new ResetPasswordUseCase(
+          uow,
+          collaboratorRepository,
+          authService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        Providers.AUTH_SERVICE_ESTABLISHMENT,
       ],
     },
   ],

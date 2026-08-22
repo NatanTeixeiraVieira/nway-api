@@ -35,6 +35,21 @@ export class CustomerSchema extends Schema<CustomerSchema> {
   @Column({ name: 'active', type: 'boolean', nullable: true, default: true })
   active: boolean;
 
+  @Column({
+    name: 'reset_password_token',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  resetPasswordToken: string | null;
+
+  @Column({
+    name: 'reset_password_token_created_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  resetPasswordTokenCreatedAt: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

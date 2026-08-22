@@ -9,4 +9,13 @@ export interface CollaboratorRepository extends EstablishmentScopedRepository<Co
     roleId: Id,
   ): Promise<Collaborator | null>;
   existsByEmail(email: string): Promise<boolean>;
+  // Unscoped on purpose: the forgot/reset-password flow authenticates the
+  // caller via the emailed token, not a logged-in establishment session, so
+  // there is no establishmentId to scope by at this point.
+  findByIdUnscoped(id: Id): Promise<Collaborator | null>;
+  tryConsumePasswordResetToken(
+    id: Id,
+    token: string,
+    cutoff: Date,
+  ): Promise<boolean>;
 }

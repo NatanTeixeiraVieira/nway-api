@@ -3,6 +3,7 @@ import {
   CustomerDataBuilder,
   validCpf,
 } from '@/core/customer/profile/domain/testing/helpers/customer-data-builder';
+import { resetPasswordTokenExpiresTimeInMs } from '@/core/customer/profile/domain/entities/customer.aggregate';
 
 describe('Customer aggregate unit tests', () => {
   describe('setCpf', () => {
@@ -29,6 +30,64 @@ describe('Customer aggregate unit tests', () => {
           { cpf: [CustomerErrorCode.CPF_ALREADY_DEFINED] },
         ]),
       );
+    });
+  });
+
+  describe('confirmPasswordReset', () => {
+    it('should clear the token when it matches and was requested within the expiry window', () => {
+      const customer = CustomerDataBuilder({
+        resetPasswordToken: 'valid-token',
+        resetPasswordTokenCreatedAt: new Date(),
+      });
+
+      customer.confirmPasswordReset('valid-token');
+
+      expect(customer.hasErrors()).toBe(false);
+      expect(customer.resetPasswordToken).toBeNull();
+      expect(customer.resetPasswordTokenCreatedAt).toBeNull();
+    });
+
+    it('should reject a matching token once the expiry window has passed', () => {
+      const expiredCreatedAt = new Date(
+        Date.now() - resetPasswordTokenExpiresTimeInMs - 1_000,
+      );
+      const customer = CustomerDataBuilder({
+        resetPasswordToken: 'valid-token',
+        resetPasswordTokenCreatedAt: expiredCreatedAt,
+      });
+
+      customer.confirmPasswordReset('valid-token');
+
+      expect(customer.hasErrors()).toBe(true);
+      expect(customer.notification.toJSON()).toEqual(
+        expect.arrayContaining([
+          CustomerErrorCode.RESET_PASSWORD_TOKEN_INVALID_OR_EXPIRED,
+        ]),
+      );
+      expect(customer.resetPasswordToken).toBe('valid-token');
+    });
+
+    it('should reject a token that does not match, even inside the expiry window', () => {
+      const customer = CustomerDataBuilder({
+        resetPasswordToken: 'valid-token',
+        resetPasswordTokenCreatedAt: new Date(),
+      });
+
+      customer.confirmPasswordReset('other-token');
+
+      expect(customer.hasErrors()).toBe(true);
+      expect(customer.resetPasswordToken).toBe('valid-token');
+    });
+
+    it('should reject when no reset was ever requested', () => {
+      const customer = CustomerDataBuilder({
+        resetPasswordToken: null,
+        resetPasswordTokenCreatedAt: null,
+      });
+
+      customer.confirmPasswordReset('any-token');
+
+      expect(customer.hasErrors()).toBe(true);
     });
   });
 });

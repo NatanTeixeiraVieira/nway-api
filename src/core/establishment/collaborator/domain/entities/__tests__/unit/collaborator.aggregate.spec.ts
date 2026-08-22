@@ -1,6 +1,7 @@
 import { CollaboratorErrorCode } from '@/core/establishment/collaborator/domain/repositories/collaborator-error-code';
 import { CollaboratorDataBuilder } from '@/core/establishment/collaborator/domain/testing/helpers/collaborator-data-builder';
 import {
+  resetPasswordTokenExpiresTimeInMs,
   verifyEmailCodeExpiresTimeInMs,
   verifyEmailCodeMaxAttempts,
 } from '@/core/establishment/collaborator/domain/entities/collaborator.aggregate';
@@ -138,6 +139,64 @@ describe('Collaborator aggregate unit tests', () => {
       expect(collaborator.hasErrors()).toBe(false);
       expect(collaborator.verifyEmailCodeAttempts).toBe(0);
       expect(collaborator.emailVerified).not.toBeNull();
+    });
+  });
+
+  describe('confirmPasswordReset', () => {
+    it('should clear the token when it matches and was requested within the expiry window', () => {
+      const collaborator = CollaboratorDataBuilder({
+        resetPasswordToken: 'valid-token',
+        resetPasswordTokenCreatedAt: new Date(),
+      });
+
+      collaborator.confirmPasswordReset('valid-token');
+
+      expect(collaborator.hasErrors()).toBe(false);
+      expect(collaborator.resetPasswordToken).toBeNull();
+      expect(collaborator.resetPasswordTokenCreatedAt).toBeNull();
+    });
+
+    it('should reject a matching token once the expiry window has passed', () => {
+      const expiredCreatedAt = new Date(
+        Date.now() - resetPasswordTokenExpiresTimeInMs - 1_000,
+      );
+      const collaborator = CollaboratorDataBuilder({
+        resetPasswordToken: 'valid-token',
+        resetPasswordTokenCreatedAt: expiredCreatedAt,
+      });
+
+      collaborator.confirmPasswordReset('valid-token');
+
+      expect(collaborator.hasErrors()).toBe(true);
+      expect(collaborator.notification.toJSON()).toEqual(
+        expect.arrayContaining([
+          CollaboratorErrorCode.RESET_PASSWORD_TOKEN_INVALID_OR_EXPIRED,
+        ]),
+      );
+      expect(collaborator.resetPasswordToken).toBe('valid-token');
+    });
+
+    it('should reject a token that does not match, even inside the expiry window', () => {
+      const collaborator = CollaboratorDataBuilder({
+        resetPasswordToken: 'valid-token',
+        resetPasswordTokenCreatedAt: new Date(),
+      });
+
+      collaborator.confirmPasswordReset('other-token');
+
+      expect(collaborator.hasErrors()).toBe(true);
+      expect(collaborator.resetPasswordToken).toBe('valid-token');
+    });
+
+    it('should reject when no reset was ever requested', () => {
+      const collaborator = CollaboratorDataBuilder({
+        resetPasswordToken: null,
+        resetPasswordTokenCreatedAt: null,
+      });
+
+      collaborator.confirmPasswordReset('any-token');
+
+      expect(collaborator.hasErrors()).toBe(true);
     });
   });
 });

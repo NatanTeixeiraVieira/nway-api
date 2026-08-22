@@ -14,4 +14,9 @@ export interface CustomerRepository
     FindByIdRepository<Customer> {
   existsByEmail(email: string, excludeCustomerId?: Id): Promise<boolean>;
   findByEmail(email: Email): Promise<Customer | null>;
+  tryConsumePasswordResetToken(
+    id: Id,
+    token: string,
+    cutoff: Date,
+  ): Promise<boolean>;
 }

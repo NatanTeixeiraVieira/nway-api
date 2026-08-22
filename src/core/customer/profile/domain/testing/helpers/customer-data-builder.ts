@@ -10,6 +10,8 @@ export function CustomerDataBuilder(
     cpf: null,
     phoneNumber: null,
     active: true,
+    resetPasswordToken: null,
+    resetPasswordTokenCreatedAt: null,
     audit: {
       createdAt: new Date(),
       updatedAt: new Date(),

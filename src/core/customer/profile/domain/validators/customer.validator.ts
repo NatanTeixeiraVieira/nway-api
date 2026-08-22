@@ -2,6 +2,9 @@ import { Customer } from '@/core/customer/profile/domain/entities/customer.aggre
 import {
   ClassValidatorFields,
   IsBoolean,
+  IsDate,
+  IsOptional,
+  IsString,
   MaxLength,
   MinLength,
 } from '@/shared/domain/validators/class-validator-fields';
@@ -25,6 +28,14 @@ class CustomerRules {
 
   @IsBoolean()
   active: boolean;
+
+  @IsOptional()
+  @IsString()
+  resetPasswordToken: string | null;
+
+  @IsDate()
+  @IsOptional()
+  resetPasswordTokenCreatedAt: Date | null;
 
   constructor(aggregate: Customer) {
     Object.assign(this, aggregate);

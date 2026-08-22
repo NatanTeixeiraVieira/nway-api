@@ -16,9 +16,9 @@ export class CollaboratorTypeOrmRepositoryMapper {
       verifyEmailCode: collaboratorSchema.verifyEmailCode,
       verifyEmailCodeCreatedAt: collaboratorSchema.verifyEmailCodeCreatedAt,
       verifyEmailCodeAttempts: collaboratorSchema.verifyEmailCodeAttempts ?? 0,
-
-      forgotPasswordEmailVerificationToken:
-        collaboratorSchema.forgotPasswordEmailVerificationToken,
+      resetPasswordToken: collaboratorSchema.resetPasswordToken,
+      resetPasswordTokenCreatedAt:
+        collaboratorSchema.resetPasswordTokenCreatedAt,
       roleId: Id.ensure(collaboratorSchema.role.id),
       establishmentId: Id.ensure(collaboratorSchema.establishment.id),
       audit: {
@@ -47,8 +47,8 @@ export class CollaboratorTypeOrmRepositoryMapper {
       verifyEmailCode: aggregate.verifyEmailCode,
       verifyEmailCodeCreatedAt: aggregate.verifyEmailCodeCreatedAt,
       verifyEmailCodeAttempts: aggregate.verifyEmailCodeAttempts,
-      forgotPasswordEmailVerificationToken:
-        aggregate.forgotPasswordEmailVerificationToken,
+      resetPasswordToken: aggregate.resetPasswordToken,
+      resetPasswordTokenCreatedAt: aggregate.resetPasswordTokenCreatedAt,
       active: aggregate.active,
       role: RoleSchema.from({ id: aggregate.roleId.value }),
       establishment: EstablishmentSchema.from({
