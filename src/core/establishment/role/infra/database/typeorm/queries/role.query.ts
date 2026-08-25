@@ -29,6 +29,7 @@ export class RoleTypeOrmQuery implements RoleQuery {
       .select(['r.id', 'r.name', 'r.description', 'rf.id', 'f.id', 'f.name'])
       .leftJoin('r.rolesFunctionalities', 'rf')
       .leftJoin('rf.functionality', 'f')
+      .loadRelationCountAndMap('r.collaboratorsCount', 'r.collaborator')
       .where('r.establishment.id = :establishmentId', {
         establishmentId: establishmentId.value,
       });
@@ -38,6 +39,7 @@ export class RoleTypeOrmQuery implements RoleQuery {
     return {
       items: roles.items.map(({ rolesFunctionalities, ...rest }) => ({
         ...rest,
+        collaboratorsCount: rest.collaboratorsCount ?? 0,
         functionalities: (rolesFunctionalities ?? []).map(
           ({ functionality }) => ({
             id: functionality.id,
@@ -47,6 +49,19 @@ export class RoleTypeOrmQuery implements RoleQuery {
       })),
       meta: roles.meta,
     };
+  }
+
+  async hasCollaborators(id: Id, establishmentId: Id): Promise<boolean> {
+    const count = await this.roleRepository
+      .createQueryBuilder('r')
+      .innerJoin('r.collaborator', 'c')
+      .where('r.id = :id', { id: id.value })
+      .andWhere('r.establishment.id = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .getCount();
+
+    return count > 0;
   }
 
   async findPermissions(

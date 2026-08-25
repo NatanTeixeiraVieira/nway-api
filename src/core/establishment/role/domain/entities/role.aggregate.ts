@@ -83,8 +83,6 @@ export class Role extends AggregateRoot<RoleProps, RoleAudit> {
     this.props.audit!.deletedAt = new Date();
     this.props.audit!.deletedBy = props.deletedBy;
     this.validate();
-
-    // TODO Add user validation on role delete
   }
 
   protected validate(): void {

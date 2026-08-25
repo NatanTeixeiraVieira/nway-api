@@ -114,13 +114,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         uow: UnitOfWork,
         roleRepository: RoleRepository,
         loggedUserService: LoggedUserService,
+        roleQuery: RoleQuery,
       ) => {
-        return new DeleteRoleUseCase(uow, roleRepository, loggedUserService);
+        return new DeleteRoleUseCase(
+          uow,
+          roleRepository,
+          loggedUserService,
+          roleQuery,
+        );
       },
       inject: [
         Providers.UNIT_OF_WORK,
         RoleProviders.ROLE_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
+        RoleProviders.ROLE_QUERY,
       ],
     },
     { provide: RoleProviders.ROLE_REPOSITORY, useClass: RoleTypeOrmRepository },

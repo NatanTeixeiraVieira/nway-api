@@ -20,6 +20,11 @@ class RolesPresenter {
   @ApiProperty({ description: 'Role description in the list' })
   description: string;
 
+  @ApiProperty({
+    description: 'Number of collaborators currently holding this role',
+  })
+  collaboratorsCount: number;
+
   @ApiProperty({ description: 'Functionalities infos' })
   functionalities: FunctionalityPresenter[];
 
@@ -27,6 +32,7 @@ class RolesPresenter {
     this.id = output.id;
     this.name = output.name;
     this.description = output.description;
+    this.collaboratorsCount = output.collaboratorsCount;
     this.functionalities = output.functionalities.map(({ id, name }) => ({
       id,
       name,

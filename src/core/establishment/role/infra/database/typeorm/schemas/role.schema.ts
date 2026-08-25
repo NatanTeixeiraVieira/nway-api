@@ -30,6 +30,8 @@ export class RoleSchema extends Schema<RoleSchema> {
   @OneToMany(() => CollaboratorSchema, (collaborator) => collaborator.role)
   collaborator: CollaboratorSchema[];
 
+  collaboratorsCount?: number;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

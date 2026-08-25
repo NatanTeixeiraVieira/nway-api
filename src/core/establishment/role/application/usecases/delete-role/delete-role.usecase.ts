@@ -1,9 +1,11 @@
 import { RoleErrorCodeApp } from '@/core/establishment/role/application/error/code/role-error-code-app';
+import { RoleQuery } from '@/core/establishment/role/application/queries/role.query';
 import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
 import {
   Contexts,
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
@@ -21,6 +23,7 @@ export class DeleteRoleUseCase implements UseCase<Input, void> {
     private readonly uow: UnitOfWork,
     private readonly roleRepository: RoleRepository,
     private readonly loggedUserService: LoggedUserService,
+    private readonly roleQuery: RoleQuery,
   ) {}
 
   async execute(input: Input): Promise<void> {
@@ -41,6 +44,15 @@ export class DeleteRoleUseCase implements UseCase<Input, void> {
 
     if (!role) {
       throw new NotFoundError(RoleErrorCodeApp.ROLE_NOT_FOUND);
+    }
+
+    const hasCollaborators = await this.roleQuery.hasCollaborators(
+      id,
+      loggedUser.establishmentId,
+    );
+
+    if (hasCollaborators) {
+      throw new ConflictError(RoleErrorCodeApp.ROLE_HAS_COLLABORATORS);
     }
 
     role.delete({ deletedBy: Id.ensure(loggedUser.id) });
