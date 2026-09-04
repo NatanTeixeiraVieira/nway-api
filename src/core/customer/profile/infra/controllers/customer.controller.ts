@@ -14,10 +14,10 @@ import { CustomerRefreshTokenDocResponse } from '@/core/customer/profile/infra/d
 import { CustomerResetPasswordDocResponse } from '@/core/customer/profile/infra/decorators/customer-reset-password-doc-response.decorator';
 import { FindCustomerProfileDocResponse } from '@/core/customer/profile/infra/decorators/find-customer-profile-doc-response.decorator';
 import { UpdateCustomerProfileDocResponse } from '@/core/customer/profile/infra/decorators/update-customer-profile-doc-response.decorator';
-import { ForgotPasswordDto } from '@/core/customer/profile/infra/dtos/forgot-password.dto';
+import { CustomerForgotPasswordDto } from '@/core/customer/profile/infra/dtos/forgot-password.dto';
 import { CustomerLoginDto } from '@/core/customer/profile/infra/dtos/login.dto';
 import { RegisterCustomerDto } from '@/core/customer/profile/infra/dtos/register-customer.dto';
-import { ResetPasswordDto } from '@/core/customer/profile/infra/dtos/reset-password.dto';
+import { CustomerResetPasswordDto } from '@/core/customer/profile/infra/dtos/reset-password.dto';
 import { UpdateCustomerProfileDto } from '@/core/customer/profile/infra/dtos/update-customer-profile.dto';
 import { CustomerProfilePresenter } from '@/core/customer/profile/infra/presenters/customer-profile.presenter';
 import { CreateCustomerPresenter } from '@/core/customer/profile/infra/presenters/customer.presenter';
@@ -121,7 +121,7 @@ export class CustomerController {
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('/forgot-password')
   async forgotPassword(
-    @Body() forgotPasswordDto: ForgotPasswordDto,
+    @Body() forgotPasswordDto: CustomerForgotPasswordDto,
   ): Promise<void> {
     await this.forgotPasswordUseCase.execute(forgotPasswordDto);
   }
@@ -133,7 +133,7 @@ export class CustomerController {
   @Post('/:id/reset-password')
   async resetPassword(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() resetPasswordDto: ResetPasswordDto,
+    @Body() resetPasswordDto: CustomerResetPasswordDto,
   ): Promise<void> {
     await this.resetPasswordUseCase.execute({ ...resetPasswordDto, id });
   }

@@ -21,10 +21,10 @@ import { CollaboratorResetPasswordDocResponse } from '@/core/establishment/colla
 import { CollaboratorUpdateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-update-doc-response.decorator';
 import { CheckEmailDto } from '@/core/establishment/collaborator/infra/dtos/check-email.dto';
 import { CreateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/create-collaborator.dto';
-import { ForgotPasswordDto } from '@/core/establishment/collaborator/infra/dtos/forgot-password.dto';
+import { CollaboratorForgotPasswordDto } from '@/core/establishment/collaborator/infra/dtos/forgot-password.dto';
 import { CollaboratorLoginDto } from '@/core/establishment/collaborator/infra/dtos/login.dto';
 import { ResendVerifyEmailCodeDto } from '@/core/establishment/collaborator/infra/dtos/resend-verify-email-code.dto';
-import { ResetPasswordDto } from '@/core/establishment/collaborator/infra/dtos/reset-password.dto';
+import { CollaboratorResetPasswordDto } from '@/core/establishment/collaborator/infra/dtos/reset-password.dto';
 import { UpdateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/update-collaborator.dto';
 import { CreateCollaboratorPresenter } from '@/core/establishment/collaborator/infra/presenters/create-collaborator.presenter';
 import { FindCollaboratorsPaginatedPresenter } from '@/core/establishment/collaborator/infra/presenters/find-collaborators-paginated.presenter';
@@ -169,7 +169,7 @@ export class CollaboratorController {
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('/forgot-password')
   async forgotPassword(
-    @Body() forgotPasswordDto: ForgotPasswordDto,
+    @Body() forgotPasswordDto: CollaboratorForgotPasswordDto,
   ): Promise<void> {
     await this.forgotPasswordUseCase.execute(forgotPasswordDto);
   }
@@ -181,7 +181,7 @@ export class CollaboratorController {
   @Post('/:id/reset-password')
   async resetPassword(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() resetPasswordDto: ResetPasswordDto,
+    @Body() resetPasswordDto: CollaboratorResetPasswordDto,
   ): Promise<void> {
     await this.resetPasswordUseCase.execute({ ...resetPasswordDto, id });
   }
