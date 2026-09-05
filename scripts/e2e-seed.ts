@@ -1,24 +1,29 @@
 // E2E ONLY - run with `pnpm e2e:seed` (nway-api), always against .env.test.
 //
-// Seeds the auth-critical baseline the Playwright suite in the sibling
-// `nway` repo depends on: two establishments with a working collaborator
-// login each, and two customers with a working login + default address
-// each. Idempotent (safe to re-run against a leftover `test` schema) —
-// existing rows are detected by slug/email and left untouched.
+// Seeds the baseline the Playwright suite in the sibling `nway` repo
+// depends on: two establishments (each with a working collaborator login,
+// two products, two delivery-price radius tiers with a deliberate coverage
+// gap, one active + one inactive payment method, and one extra
+// non-cancellable non-final status) and two customers (each with a working
+// login + default address). Idempotent per establishment/customer — an
+// establishment already found by slug is assumed fully seeded already and
+// its whole catalog block is skipped, so re-running against a leftover
+// `test` schema never duplicates rows.
 //
 // This intentionally bypasses RegisterEstablishmentUseCase and
 // RegisterCustomerUseCase: those orchestrate live external calls (CNPJ
 // lookup, postal-code lookup, email-verification send) that have no place
 // in deterministic test seeding. Instead it reuses the same aggregate
 // construction rules the domain's own unit tests use
-// (EstablishmentDataBuilder) and the same auth-provisioning services the
-// real use cases call (RegisterCollaboratorService, AuthService), so the
-// resulting accounts are indistinguishable from real ones at login time.
+// (EstablishmentDataBuilder, ProductDataBuilder) and the same
+// auth-provisioning services the real use cases call
+// (RegisterCollaboratorService, AuthService), so the resulting accounts
+// and rows are indistinguishable from real ones at request time.
 //
-// Deliberately NOT seeded here: products, delivery-price tiers, payment
-// methods, extra order statuses, promotions. Those are flow-specific
-// fixtures — extend this script (or add per-spec API-driven setup, per
-// nway/e2e/README.md) when actually writing each flow's spec.
+// Deliberately NOT seeded here: promotions (the promotion-price-drift spec
+// needs precise, test-run-relative timing a static seed can't provide —
+// it creates its own promotional product via API instead, per
+// nway/e2e/README.md's "API-driven per-test setup" layer).
 
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
@@ -39,7 +44,12 @@ import { EstablishmentProviders } from '@/core/establishment/company/application
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { CustomerProviders } from '@/core/customer/profile/application/constants/providers';
 import { CustomerAddressProviders } from '@/core/customer/customer-addresses/application/constants/providers';
+import { ProductProviders } from '@/core/product-catalog/product/application/constants/providers';
+import { DeliveryPriceProviders } from '@/core/order/delivery-price/application/constants/providers';
+import { PaymentMethodProviders } from '@/core/order/payment-method/application/constants/providers';
+import { StatusProviders } from '@/core/order/status/application/constants/providers';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
+import { ProductDataBuilder } from '@/core/product-catalog/product/domain/testing/helpers/product-data-builder';
 import { Slug } from '@/core/establishment/company/domain/vos/slug.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
 import { Address } from '@/shared/domain/vos/address.vo';
@@ -48,11 +58,19 @@ import { Id } from '@/shared/domain/vos/id.vo';
 import { Email } from '@/shared/domain/vos/email.vo';
 import { Customer } from '@/core/customer/profile/domain/entities/customer.aggregate';
 import { CustomerAddress } from '@/core/customer/customer-addresses/domain/entities/customer-address.aggregate';
+import { DeliveryPrice } from '@/core/order/delivery-price/domain/entities/delivery-price.aggregate';
+import { PaymentMethod } from '@/core/order/payment-method/domain/entities/payment-method.aggregate';
+import { Status } from '@/core/order/status/domain/entities/status.aggregate';
+import { Promotion } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import type { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import type { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import type { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
 import type { CustomerRepository } from '@/core/customer/profile/domain/repositories/customer.repository';
 import type { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
+import type { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
+import type { DeliveryPriceRepository } from '@/core/order/delivery-price/domain/repositories/delivery-price.repository';
+import type { PaymentMethodRepository } from '@/core/order/payment-method/domain/repositories/payment-method.repository';
+import type { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import type { CityQuery } from '@/shared/application/queries/city.query';
 import type { PlanQuery } from '@/shared/application/queries/plan.query';
 import type { AuthService } from '@/shared/application/auth/services/auth.service';
@@ -88,7 +106,7 @@ function buildValidCnpj(base12: string): string {
 }
 
 type EstablishmentSeed = {
-  key: 'a' | 'b';
+  key: 'a' | 'b' | 'c' | 'd';
   slug: string;
   name: string;
   cnpjBase: string;
@@ -99,6 +117,12 @@ type CustomerSeed = {
   key: '1' | '2';
   email: string;
   name: string;
+  address: {
+    postalCode: string;
+    street: string;
+    neighborhood: string;
+    cityName: string;
+  };
 };
 
 const ESTABLISHMENTS: EstablishmentSeed[] = [
@@ -116,12 +140,76 @@ const ESTABLISHMENTS: EstablishmentSeed[] = [
     cnpjBase: '112223330002',
     collaboratorEmail: 'e2e-establishment-b@nway.test',
   },
+  {
+    // Dedicated to the suspension-cascade spec — never shared with other
+    // specs, so cascading-cancel every one of its active orders can't
+    // interfere with anything else running in parallel.
+    key: 'c',
+    slug: 'e2e-establishment-c',
+    name: 'E2E Establishment C',
+    cnpjBase: '112223330003',
+    collaboratorEmail: 'e2e-establishment-c@nway.test',
+  },
+  {
+    // Dedicated to the self-deactivation characterization spec — that
+    // endpoint permanently deactivates the establishment, so it can never
+    // share an establishment with any other spec.
+    key: 'd',
+    slug: 'e2e-establishment-d',
+    name: 'E2E Establishment D',
+    cnpjBase: '112223330004',
+    collaboratorEmail: 'e2e-establishment-d@nway.test',
+  },
 ];
 
 const CUSTOMERS: CustomerSeed[] = [
-  { key: '1', email: 'e2e-customer-1@nway.test', name: 'E2E Customer One' },
-  { key: '2', email: 'e2e-customer-2@nway.test', name: 'E2E Customer Two' },
+  {
+    key: '1',
+    email: 'e2e-customer-1@nway.test',
+    name: 'E2E Customer One',
+    // Same postal code as both establishments — distance ≈ 0km, always
+    // within the narrowest delivery-price tier. Used by checkout/cart
+    // specs that need a working, in-range default address.
+    address: {
+      postalCode: '01310100',
+      street: 'Avenida Paulista',
+      neighborhood: 'Centro',
+      cityName: 'São Paulo',
+    },
+  },
+  {
+    key: '2',
+    email: 'e2e-customer-2@nway.test',
+    name: 'E2E Customer Two',
+    // Deliberately far from both establishments (a different state
+    // entirely, ~360km away) — always beyond every seeded delivery-price
+    // tier. Used by the freight "no coverage available" boundary case.
+    // Customer 2 is otherwise only used for authorization checks that
+    // don't depend on its address, so this doesn't collide with other
+    // specs.
+    address: {
+      postalCode: '20040020',
+      street: 'Avenida Rio Branco',
+      neighborhood: 'Centro',
+      cityName: 'Rio de Janeiro',
+    },
+  },
 ];
+
+// Radius tiers with a deliberate coverage gap: nothing beyond 10km, so an
+// address further away exercises "no covering tier" (create-order.usecase.ts
+// / cart-delivery-quote.service.ts).
+const DELIVERY_PRICE_TIERS = [
+  { radiusKm: 5, price: 5.9 },
+  { radiusKm: 10, price: 9.9 },
+];
+
+type EstablishmentResult = {
+  id: string;
+  slug: string;
+  isNew: boolean;
+  collaboratorId: Id;
+};
 
 async function seedEstablishment(
   seed: EstablishmentSeed,
@@ -133,16 +221,27 @@ async function seedEstablishment(
     planId: Id;
     uow: UnitOfWork;
   },
-) {
+): Promise<EstablishmentResult> {
   const existing = await deps.establishmentQuery.findBySlug(seed.slug);
 
   if (existing) {
     console.log(`[seed] establishment "${seed.slug}" already exists, skipping`);
-    return { id: existing.id };
+    // A pre-existing establishment is assumed fully seeded (catalog
+    // included) from a prior run — its collaborator already has a working
+    // login, we just don't need its id here since nothing downstream in
+    // this run creates catalog rows under it.
+    return {
+      id: existing.id,
+      slug: seed.slug,
+      isNew: false,
+      collaboratorId: new Id(),
+    };
   }
 
+  const establishmentId = randomUUID();
+
   const establishment = EstablishmentDataBuilder({
-    id: randomUUID(),
+    id: establishmentId,
     name: seed.name,
     slug: Slug.ensure(seed.slug),
     cnpj: Cnpj.ensure(buildValidCnpj(seed.cnpjBase)),
@@ -163,11 +262,13 @@ async function seedEstablishment(
     );
   }
 
+  let collaboratorId: Id | null = null;
+
   await deps.uow.do(async () => {
     await deps.establishmentRepository.create(establishment);
 
     try {
-      await deps.registerCollaboratorService.register({
+      collaboratorId = await deps.registerCollaboratorService.register({
         establishmentId: establishment.id,
         name: `${seed.name} Admin`,
         email: seed.collaboratorEmail,
@@ -185,7 +286,198 @@ async function seedEstablishment(
   });
 
   console.log(`[seed] created establishment "${seed.slug}"`);
-  return { id: establishment.id.value };
+
+  return {
+    id: establishment.id.value,
+    slug: seed.slug,
+    isNew: true,
+    collaboratorId: collaboratorId ?? new Id(),
+  };
+}
+
+async function seedCatalog(
+  establishment: EstablishmentResult,
+  deps: {
+    productRepository: ProductRepository;
+    deliveryPriceRepository: DeliveryPriceRepository;
+    paymentMethodRepository: PaymentMethodRepository;
+    statusRepository: StatusRepository;
+    uow: UnitOfWork;
+  },
+) {
+  const establishmentId = Id.ensure(establishment.id);
+  const createdBy = establishment.collaboratorId;
+
+  // ProductDataBuilder defaults canBeReviewed to a random faker boolean —
+  // pinned to true everywhere here so review/rating specs are
+  // deterministic (only productA's review spec cares, but leaving any of
+  // these random would be a latent flake).
+  const productA = ProductDataBuilder({
+    establishmentId,
+    name: 'E2E Product 1',
+    price: 25,
+    active: true,
+    canBeReviewed: true,
+    promotion: null,
+  });
+  const productB = ProductDataBuilder({
+    establishmentId,
+    name: 'E2E Product 2',
+    price: 40,
+    active: true,
+    canBeReviewed: true,
+    promotion: null,
+  });
+
+  // computeActivePromotion (compute-active-promotion.ts) compares at UTC
+  // day granularity, not exact timestamps — so "does an expired promotion
+  // get correctly ignored, independently, at both the cart-display and
+  // order-creation call sites" is testable with two statically-dated
+  // fixtures, without needing runtime timing control. See
+  // promotion-price-drift.spec.ts's own docstring for why this replaced
+  // an earlier "watch it expire mid-test" design (the admin product
+  // endpoints require a real image upload, which ruled out mutating a
+  // promotion via API at precise test-time).
+  const now = new Date();
+  const daysFromNow = (days: number) =>
+    new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+  const promoActiveProduct = ProductDataBuilder({
+    establishmentId,
+    name: 'E2E Promo Product Active',
+    price: 100,
+    active: true,
+    promotion: new Promotion({
+      type: 'percent',
+      value: 20,
+      showOriginal: true,
+      startAt: daysFromNow(-30),
+      endAt: daysFromNow(30),
+      active: true,
+    }),
+  });
+  const promoExpiredProduct = ProductDataBuilder({
+    establishmentId,
+    name: 'E2E Promo Product Expired',
+    price: 100,
+    active: true,
+    promotion: new Promotion({
+      type: 'percent',
+      value: 20,
+      showOriginal: true,
+      startAt: daysFromNow(-60),
+      endAt: daysFromNow(-1),
+      active: true,
+    }),
+  });
+
+  const activePaymentMethod = PaymentMethod.create({
+    establishmentId,
+    name: 'Cartão de Crédito',
+    code: 'credit_card',
+    createdBy,
+  });
+
+  const inactivePaymentMethod = PaymentMethod.create({
+    establishmentId,
+    name: 'PIX',
+    code: 'pix',
+    createdBy,
+  });
+  inactivePaymentMethod.changeActivation({ active: false, updatedBy: createdBy });
+
+  // Every real establishment gets exactly these two via
+  // RegisterEstablishmentUseCase's own uow.do block (system status = the
+  // default a new order lands in; final status = "delivered"). Without
+  // them, create-order.usecase.ts's findSystemStatusByEstablishmentId
+  // lookup fails and no order can ever be created — replicated here since
+  // this script bypasses that use case entirely.
+  const systemStatus = Status.createSystemStatus({
+    establishmentId,
+    name: 'Pedido Confirmado',
+    description: 'Seu pedido foi confirmado',
+    color: '#0EA5E9',
+    allowCancellation: true,
+    createdBy,
+  });
+  const finalStatus = Status.createFinalStatus({
+    establishmentId,
+    name: 'Entregue',
+    description: 'Seu pedido foi entregue',
+    color: '#22C55E',
+    allowCancellation: false,
+    createdBy,
+  });
+
+  const nonCancellableStatus = Status.create({
+    establishmentId,
+    name: 'Em preparo',
+    description: 'Pedido em preparo, não pode mais ser cancelado',
+    color: '#F97316',
+    allowCancellation: false,
+    createdBy,
+  });
+
+  if (
+    productA.hasErrors() ||
+    productB.hasErrors() ||
+    promoActiveProduct.hasErrors() ||
+    promoExpiredProduct.hasErrors()
+  ) {
+    throw new Error(`[seed] invalid product for "${establishment.slug}"`);
+  }
+  if (activePaymentMethod.hasErrors() || inactivePaymentMethod.hasErrors()) {
+    throw new Error(`[seed] invalid payment method for "${establishment.slug}"`);
+  }
+  if (
+    systemStatus.hasErrors() ||
+    finalStatus.hasErrors() ||
+    nonCancellableStatus.hasErrors()
+  ) {
+    throw new Error(`[seed] invalid status for "${establishment.slug}"`);
+  }
+
+  const catalogResult: { deliveryPriceId?: string } = {};
+
+  await deps.uow.do(async () => {
+    await deps.productRepository.create(productA);
+    await deps.productRepository.create(productB);
+    await deps.productRepository.create(promoActiveProduct);
+    await deps.productRepository.create(promoExpiredProduct);
+    await deps.paymentMethodRepository.create(activePaymentMethod);
+    await deps.paymentMethodRepository.create(inactivePaymentMethod);
+    await deps.statusRepository.create(systemStatus);
+    await deps.statusRepository.create(finalStatus);
+    await deps.statusRepository.create(nonCancellableStatus);
+
+    const deliveryPriceIds: string[] = [];
+    for (const tier of DELIVERY_PRICE_TIERS) {
+      const deliveryPrice = DeliveryPrice.create({
+        establishmentId,
+        radiusKm: tier.radiusKm,
+        price: tier.price,
+        createdBy,
+      });
+      await deps.deliveryPriceRepository.create(deliveryPrice);
+      deliveryPriceIds.push(deliveryPrice.id.value);
+    }
+
+    catalogResult.deliveryPriceId = deliveryPriceIds[0];
+  });
+
+  console.log(`[seed] seeded catalog for "${establishment.slug}"`);
+
+  return {
+    ...catalogResult,
+    productId: productA.id.value,
+    secondProductId: productB.id.value,
+    promoActiveProductId: promoActiveProduct.id.value,
+    promoExpiredProductId: promoExpiredProduct.id.value,
+    activePaymentMethodId: activePaymentMethod.id.value,
+    inactivePaymentMethodId: inactivePaymentMethod.id.value,
+    finalStatusId: finalStatus.id.value,
+    nonCancellableStatusId: nonCancellableStatus.id.value,
+  };
 }
 
 async function seedCustomer(
@@ -194,7 +486,7 @@ async function seedCustomer(
     customerRepository: CustomerRepository;
     customerAddressRepository: CustomerAddressRepository;
     authServiceCustomer: AuthService;
-    cityId: Id;
+    cityQuery: CityQuery;
     uow: UnitOfWork;
   },
 ) {
@@ -218,15 +510,22 @@ async function seedCustomer(
     );
   }
 
+  const city = await deps.cityQuery.findByName(seed.address.cityName);
+  if (!city) {
+    throw new Error(
+      `[seed] city "${seed.address.cityName}" not found for customer "${seed.email}"`,
+    );
+  }
+
   const address = CustomerAddress.create({
     customerId: customer.id,
     name: 'Casa',
-    postalCode: '01310100',
-    street: 'Avenida Paulista',
+    postalCode: seed.address.postalCode,
+    street: seed.address.street,
     streetNumber: '900',
     complement: null,
-    neighborhood: 'Centro',
-    cityId: deps.cityId,
+    neighborhood: seed.address.neighborhood,
+    cityId: city.id,
     isDefault: true,
   });
 
@@ -281,6 +580,18 @@ async function main() {
     const customerAddressRepository = app.get<CustomerAddressRepository>(
       CustomerAddressProviders.CUSTOMER_ADDRESS_REPOSITORY,
     );
+    const productRepository = app.get<ProductRepository>(
+      ProductProviders.PRODUCT_REPOSITORY,
+    );
+    const deliveryPriceRepository = app.get<DeliveryPriceRepository>(
+      DeliveryPriceProviders.DELIVERY_PRICE_REPOSITORY,
+    );
+    const paymentMethodRepository = app.get<PaymentMethodRepository>(
+      PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
+    );
+    const statusRepository = app.get<StatusRepository>(
+      StatusProviders.STATUS_REPOSITORY,
+    );
 
     const city = await cityQuery.findByName('São Paulo');
     if (!city) {
@@ -296,7 +607,23 @@ async function main() {
       );
     }
 
-    const establishments: Record<string, { id: string; slug: string }> = {};
+    const establishments: Record<
+      string,
+      {
+        id: string;
+        slug: string;
+        collaboratorEmail: string;
+        productId?: string;
+        secondProductId?: string;
+        promoActiveProductId?: string;
+        promoExpiredProductId?: string;
+        activePaymentMethodId?: string;
+        inactivePaymentMethodId?: string;
+        nonCancellableStatusId?: string;
+        finalStatusId?: string;
+        deliveryPriceId?: string;
+      }
+    > = {};
 
     for (const seed of ESTABLISHMENTS) {
       const result = await seedEstablishment(seed, {
@@ -307,7 +634,24 @@ async function main() {
         planId: plan.id,
         uow,
       });
-      establishments[seed.key] = { id: result.id, slug: seed.slug };
+
+      let catalog: Awaited<ReturnType<typeof seedCatalog>> | null = null;
+      if (result.isNew) {
+        catalog = await seedCatalog(result, {
+          productRepository,
+          deliveryPriceRepository,
+          paymentMethodRepository,
+          statusRepository,
+          uow,
+        });
+      }
+
+      establishments[seed.key] = {
+        id: result.id,
+        slug: seed.slug,
+        collaboratorEmail: seed.collaboratorEmail,
+        ...catalog,
+      };
     }
 
     const customers: Record<
@@ -320,7 +664,7 @@ async function main() {
         customerRepository,
         customerAddressRepository,
         authServiceCustomer,
-        cityId: city.id,
+        cityQuery,
         uow,
       });
       customers[seed.key] = {
@@ -332,16 +676,8 @@ async function main() {
 
     const baseline = {
       password: E2E_PASSWORD,
-      establishments: {
-        a: {
-          ...establishments.a,
-          collaboratorEmail: ESTABLISHMENTS[0].collaboratorEmail,
-        },
-        b: {
-          ...establishments.b,
-          collaboratorEmail: ESTABLISHMENTS[1].collaboratorEmail,
-        },
-      },
+      deliveryPriceTiers: DELIVERY_PRICE_TIERS,
+      establishments,
       customers,
     };
 
