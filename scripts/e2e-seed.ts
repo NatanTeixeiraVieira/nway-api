@@ -38,6 +38,7 @@ import {
   StorageDriver,
 } from 'typeorm-transactional';
 import { NestFactory } from '@nestjs/core';
+import { DataSource } from 'typeorm';
 import { AppModule } from '@/app.module';
 import { Providers } from '@/shared/application/constants/providers';
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
@@ -49,6 +50,7 @@ import { DeliveryPriceProviders } from '@/core/order/delivery-price/application/
 import { PaymentMethodProviders } from '@/core/order/payment-method/application/constants/providers';
 import { StatusProviders } from '@/core/order/status/application/constants/providers';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
+import { Payer } from '@/core/establishment/company/domain/vos/payer.vo';
 import { ProductDataBuilder } from '@/core/product-catalog/product/domain/testing/helpers/product-data-builder';
 import { Slug } from '@/core/establishment/company/domain/vos/slug.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
@@ -65,6 +67,7 @@ import { Promotion } from '@/core/product-catalog/product/domain/vos/promotion.v
 import type { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import type { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import type { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
+import type { ActivateCollaboratorAdminService } from '@/core/establishment/collaborator/application/services/activate-collaborator.service';
 import type { CustomerRepository } from '@/core/customer/profile/domain/repositories/customer.repository';
 import type { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
 import type { ProductRepository } from '@/core/product-catalog/product/domain/repositories/product.repository';
@@ -217,6 +220,8 @@ async function seedEstablishment(
     establishmentQuery: EstablishmentQuery;
     establishmentRepository: EstablishmentRepository;
     registerCollaboratorService: RegisterCollaboratorService;
+    activateCollaboratorAdminService: ActivateCollaboratorAdminService;
+    dataSource: DataSource;
     cityId: Id;
     planId: Id;
     uow: UnitOfWork;
@@ -246,6 +251,8 @@ async function seedEstablishment(
     slug: Slug.ensure(seed.slug),
     cnpj: Cnpj.ensure(buildValidCnpj(seed.cnpjBase)),
     active: true,
+    payer: new Payer({ name: seed.name, email: new Email('payer@nway.com') }),
+    nextDueDate: new Date(Date.now() + 30 * 86_400_000),
     planId: deps.planId,
     address: Address.ensure({
       postalCode: PostalCode.ensure('01310100'),
@@ -283,6 +290,22 @@ async function seedEstablishment(
       }
       throw error;
     }
+
+    // Newly registered collaborators start inactive pending email
+    // verification — a real signup activates via the emailed code
+    // (checkEmail, which sets email_verified) and is separately flagged
+    // active by ActivateCollaboratorAdminService (which also flips
+    // Keycloak's `enabled`). isCollaboratorEnabled requires both
+    // (collaborator-status.ts), so skip the code exchange and set
+    // email_verified directly — this is what checkEmail() would have set
+    // it to on success.
+    await deps.activateCollaboratorAdminService.activate({
+      establishmentId: establishment.id,
+    });
+    await deps.dataSource.query(
+      `UPDATE collaborators SET email_verified = now() WHERE email = $1`,
+      [seed.collaboratorEmail],
+    );
   });
 
   console.log(`[seed] created establishment "${seed.slug}"`);
@@ -319,6 +342,12 @@ async function seedCatalog(
     active: true,
     canBeReviewed: true,
     promotion: null,
+    audit: {
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      createdBy,
+      updatedBy: createdBy,
+    },
   });
   const productB = ProductDataBuilder({
     establishmentId,
@@ -327,6 +356,12 @@ async function seedCatalog(
     active: true,
     canBeReviewed: true,
     promotion: null,
+    audit: {
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      createdBy,
+      updatedBy: createdBy,
+    },
   });
 
   // computeActivePromotion (compute-active-promotion.ts) compares at UTC
@@ -355,6 +390,12 @@ async function seedCatalog(
       endAt: daysFromNow(30),
       active: true,
     }),
+    audit: {
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      createdBy,
+      updatedBy: createdBy,
+    },
   });
   const promoExpiredProduct = ProductDataBuilder({
     establishmentId,
@@ -369,6 +410,12 @@ async function seedCatalog(
       endAt: daysFromNow(-1),
       active: true,
     }),
+    audit: {
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      createdBy,
+      updatedBy: createdBy,
+    },
   });
 
   const activePaymentMethod = PaymentMethod.create({
@@ -558,40 +605,48 @@ async function main() {
   });
 
   try {
-    const uow = app.get<UnitOfWork>(Providers.UNIT_OF_WORK);
-    const cityQuery = app.get<CityQuery>(Providers.CITY_QUERY);
-    const planQuery = app.get<PlanQuery>(Providers.PLAN_QUERY);
-    const authServiceCustomer = app.get<AuthService>(
+    const uow = await app.resolve<UnitOfWork>(Providers.UNIT_OF_WORK);
+    const cityQuery = await app.resolve<CityQuery>(Providers.CITY_QUERY);
+    const planQuery = await app.resolve<PlanQuery>(Providers.PLAN_QUERY);
+    const authServiceCustomer = await app.resolve<AuthService>(
       Providers.AUTH_SERVICE_CUSTOMER,
     );
 
-    const establishmentQuery = app.get<EstablishmentQuery>(
+    const establishmentQuery = await app.resolve<EstablishmentQuery>(
       EstablishmentProviders.ESTABLISHMENT_QUERY,
     );
-    const establishmentRepository = app.get<EstablishmentRepository>(
+    const establishmentRepository = await app.resolve<EstablishmentRepository>(
       EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
     );
-    const registerCollaboratorService = app.get<RegisterCollaboratorService>(
-      CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
-    );
-    const customerRepository = app.get<CustomerRepository>(
+    const registerCollaboratorService =
+      await app.resolve<RegisterCollaboratorService>(
+        CollaboratorProviders.REGISTER_COLLABORATOR_SERVICE,
+      );
+    const activateCollaboratorAdminService =
+      await app.resolve<ActivateCollaboratorAdminService>(
+        CollaboratorProviders.ACTIVATE_COLLABORATOR_ADMIN_SERVICE,
+      );
+    const customerRepository = await app.resolve<CustomerRepository>(
       CustomerProviders.CUSTOMER_REPOSITORY,
     );
-    const customerAddressRepository = app.get<CustomerAddressRepository>(
-      CustomerAddressProviders.CUSTOMER_ADDRESS_REPOSITORY,
-    );
-    const productRepository = app.get<ProductRepository>(
+    const customerAddressRepository =
+      await app.resolve<CustomerAddressRepository>(
+        CustomerAddressProviders.CUSTOMER_ADDRESS_REPOSITORY,
+      );
+    const productRepository = await app.resolve<ProductRepository>(
       ProductProviders.PRODUCT_REPOSITORY,
     );
-    const deliveryPriceRepository = app.get<DeliveryPriceRepository>(
+    const deliveryPriceRepository = await app.resolve<DeliveryPriceRepository>(
       DeliveryPriceProviders.DELIVERY_PRICE_REPOSITORY,
     );
-    const paymentMethodRepository = app.get<PaymentMethodRepository>(
+    const paymentMethodRepository = await app.resolve<PaymentMethodRepository>(
       PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
     );
-    const statusRepository = app.get<StatusRepository>(
+    const statusRepository = await app.resolve<StatusRepository>(
       StatusProviders.STATUS_REPOSITORY,
     );
+
+    const dataSource = app.get(DataSource);
 
     const city = await cityQuery.findByName('São Paulo');
     if (!city) {
@@ -630,6 +685,8 @@ async function main() {
         establishmentQuery,
         establishmentRepository,
         registerCollaboratorService,
+        activateCollaboratorAdminService,
+        dataSource,
         cityId: city.id,
         planId: plan.id,
         uow,

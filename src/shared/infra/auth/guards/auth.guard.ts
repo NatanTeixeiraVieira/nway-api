@@ -29,6 +29,12 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+// Side-effect import: brings @fastify/cookie's `FastifyRequest.cookies`
+// type augmentation into scope. Normally reached transitively via main.ts
+// (where the plugin is registered), but entry points that bootstrap
+// AppModule directly — e.g. scripts/e2e-seed.ts — never touch main.ts, so
+// this file needs its own import for that type-check to work everywhere.
+import '@fastify/cookie';
 import { FastifyRequest } from 'fastify';
 
 @Injectable({ scope: Scope.REQUEST })

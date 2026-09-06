@@ -18,6 +18,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+// Side-effect import: brings @fastify/cookie's `FastifyRequest.cookies`
+// type augmentation into scope for entry points that don't go through
+// main.ts (where the plugin is normally registered).
+import '@fastify/cookie';
 import { FastifyRequest } from 'fastify';
 
 @Controller('super-admin')

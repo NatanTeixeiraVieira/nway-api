@@ -93,6 +93,13 @@ export const buildDataSourceOptions: DataSourceOptionsBuilder = (
   password: envConfigService.getDbPassword(),
   database: envConfigService.getDbName(),
   schema: envConfigService.getDbSchema(),
+  extra: {
+    // uuid-ossp/pg_trgm extensions live in "public"; keep it in the
+    // path so unqualified functions like uuid_generate_v4() resolve
+    // there, while unqualified DDL still lands in the target schema
+    // (first entry).
+    options: `-c search_path=${envConfigService.getDbSchema()},public`,
+  },
   entities: [
     // path.resolve(
     //   __dirname,

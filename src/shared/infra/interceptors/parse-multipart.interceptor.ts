@@ -7,6 +7,10 @@ import {
   Injectable,
   NestInterceptor,
 } from '@nestjs/common';
+// Side-effect import: brings @fastify/multipart's `FastifyRequest.parts()`
+// type augmentation into scope for entry points that don't go through
+// main.ts (where the plugin is normally registered).
+import '@fastify/multipart';
 import { FastifyRequest } from 'fastify';
 import { extname } from 'node:path';
 import { Observable } from 'rxjs';

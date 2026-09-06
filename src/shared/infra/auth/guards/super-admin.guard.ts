@@ -17,6 +17,10 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+// Side-effect import: brings @fastify/cookie's `FastifyRequest.cookies`
+// type augmentation into scope for entry points that don't go through
+// main.ts (where the plugin is normally registered).
+import '@fastify/cookie';
 import { FastifyRequest } from 'fastify';
 
 @Injectable()

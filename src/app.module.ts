@@ -39,8 +39,10 @@ import { LoggedUserModule } from './shared/infra/auth/services/logged-user/logge
 import { CookiesModule } from './shared/infra/services/cookies/cookies.module';
 import { PaymentModule } from './shared/infra/services/payment/payment.module';
 import { StorageModule } from './shared/infra/services/storage/storage.module';
+import { AppController } from './app.controller';
 
 @Module({
+  controllers: [AppController],
   imports: [
     CustomerModule,
     CustomerAddressesModule,
