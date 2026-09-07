@@ -19,6 +19,7 @@ import {
   isEstablishmentCurrentlySuspended,
   isEstablishmentEnabled,
 } from '@/core/establishment/company/domain/rules/establishment-status';
+import { computeIsOpenNow } from '@/core/establishment/company/domain/rules/establishment-opening-hours';
 import { AggregateRoot } from '@/shared/domain/entities/aggregate-root';
 import { NotifiableKeys } from '@/shared/domain/validators/notification';
 import { Address } from '@/shared/domain/vos/address.vo';
@@ -170,6 +171,17 @@ export class Establishment extends AggregateRoot<
 
   isEnabled(): boolean {
     return isEstablishmentEnabled(this.statusFields);
+  }
+
+  isOpenNow(referenceDate: Date = new Date()): boolean {
+    return computeIsOpenNow(
+      this.props.openingHours.map((openingHour) => ({
+        weekdayId: openingHour.weekday.id.value,
+        startTime: openingHour.startDate,
+        endTime: openingHour.endDate,
+      })),
+      referenceDate,
+    );
   }
 
   private get statusFields(): EstablishmentStatusFields {

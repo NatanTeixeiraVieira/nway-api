@@ -3,7 +3,7 @@ import {
   EstablishmentQuery,
   FindEstablishmentBySlug,
 } from '@/core/establishment/company/application/queries/establishment.query';
-import { computeNextOpeningBoundary } from '@/core/establishment/company/application/services/compute-is-open-now';
+import { computeNextOpeningBoundary } from '@/core/establishment/company/domain/rules/establishment-opening-hours';
 import { WeekdaysMapper } from '@/core/establishment/company/domain/vos/weekday.vo';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { StorageService } from '@/shared/application/services/storage.service';

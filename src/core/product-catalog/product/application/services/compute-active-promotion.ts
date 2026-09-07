@@ -1,4 +1,4 @@
-import { ESTABLISHMENT_TIMEZONE } from '@/core/establishment/company/application/services/compute-is-open-now';
+import { ESTABLISHMENT_TIMEZONE } from '@/core/establishment/company/domain/rules/establishment-opening-hours';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 
 export type ActivePromotionInput = {

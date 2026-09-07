@@ -2,7 +2,7 @@ import {
   EstablishmentQuery,
   SearchEstablishmentsItem,
 } from '@/core/establishment/company/application/queries/establishment.query';
-import { computeIsOpenNow } from '@/core/establishment/company/application/services/compute-is-open-now';
+import { computeIsOpenNow } from '@/core/establishment/company/domain/rules/establishment-opening-hours';
 import {
   Pagination,
   PaginationParams,

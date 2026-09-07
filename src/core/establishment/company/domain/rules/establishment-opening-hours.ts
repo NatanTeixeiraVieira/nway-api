@@ -1,3 +1,15 @@
+/**
+ * The "is this establishment open right now" rule, as pure functions over
+ * plain opening-hour windows.
+ *
+ * It lives here rather than only on the Establishment aggregate because the
+ * storefront search/detail queries need to answer the same question from a
+ * projection, without paying to hydrate a whole aggregate. Expressing it
+ * twice is exactly how the two would drift apart, so both callers share this
+ * (see establishment-status.ts for the same pattern applied to
+ * enabled/suspended/deactivated).
+ */
+
 // NOTE (RF020): nenhum lugar do projeto define um timezone explícito hoje;
 // assumimos America/Sao_Paulo por ser o único locale suportado (br) e por
 // os nomes de weekday já estarem em português.

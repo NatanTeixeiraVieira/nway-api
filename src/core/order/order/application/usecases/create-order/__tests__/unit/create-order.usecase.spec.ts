@@ -9,6 +9,7 @@ import { CustomerAddressDataBuilder } from '@/core/customer/customer-addresses/d
 import { CustomerAddressRepository } from '@/core/customer/customer-addresses/domain/repositories/customer-address.repository';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
+import { WeekdaysMapper } from '@/core/establishment/company/domain/vos/weekday.vo';
 import { OrderErrorCodeApp } from '@/core/order/order/application/error/code/order-error-code-app';
 import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
@@ -78,6 +79,21 @@ describe('CreateOrderUseCase unit tests', () => {
       },
     ],
   });
+
+  const makeAlwaysOpenEstablishment = () => {
+    const establishment = EstablishmentDataBuilder({ active: true });
+
+    Object.keys(WeekdaysMapper).forEach((weekdayId) => {
+      establishment.addOpeningHour({
+        addedBy: Id.ensure(),
+        weekdayId,
+        startDate: '00:00',
+        endDate: '23:59:59',
+      });
+    });
+
+    return establishment;
+  };
 
   const makeSystemStatus = (): Status =>
     Status.createSystemStatus({
@@ -184,9 +200,7 @@ describe('CreateOrderUseCase unit tests', () => {
     } as unknown as jest.Mocked<OrderEventsService>;
 
     establishmentRepository = {
-      findById: jest
-        .fn()
-        .mockResolvedValue(EstablishmentDataBuilder({ active: true })),
+      findById: jest.fn().mockResolvedValue(makeAlwaysOpenEstablishment()),
       create: jest.fn(),
       update: jest.fn(),
       trySuspend: jest.fn(),
@@ -221,6 +235,20 @@ describe('CreateOrderUseCase unit tests', () => {
       sut.execute({ establishmentPaymentMethodId: Id.ensure().value }),
     ).rejects.toThrow(
       new ConflictError(OrderErrorCodeApp.DELIVERY_NOT_AVAILABLE_FOR_ADDRESS),
+    );
+
+    expect(orderRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('should throw ConflictError when the establishment is closed at order time', async () => {
+    establishmentRepository.findById.mockResolvedValueOnce(
+      EstablishmentDataBuilder({ active: true, openingHours: [] }),
+    );
+
+    await expect(
+      sut.execute({ establishmentPaymentMethodId: Id.ensure().value }),
+    ).rejects.toThrow(
+      new ConflictError(OrderErrorCodeApp.ESTABLISHMENT_CLOSED),
     );
 
     expect(orderRepository.create).not.toHaveBeenCalled();

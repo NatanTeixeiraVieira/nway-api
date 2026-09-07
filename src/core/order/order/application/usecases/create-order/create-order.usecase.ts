@@ -91,6 +91,10 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
       throw new ConflictError(OrderErrorCodeApp.ESTABLISHMENT_SUSPENDED);
     }
 
+    if (!establishment.isOpenNow()) {
+      throw new ConflictError(OrderErrorCodeApp.ESTABLISHMENT_CLOSED);
+    }
+
     const { address, newAddress } = await this.resolveAddress(
       customerId,
       input.newAddress,

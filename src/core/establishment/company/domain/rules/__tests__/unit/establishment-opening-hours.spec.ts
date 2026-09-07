@@ -2,9 +2,9 @@ import {
   computeIsOpenNow,
   computeNextOpeningBoundary,
   OpeningHourWindow,
-} from '@/core/establishment/company/application/services/compute-is-open-now';
+} from '@/core/establishment/company/domain/rules/establishment-opening-hours';
 
-// UUIDs copiados de compute-is-open-now.ts (Sunday..Saturday).
+// UUIDs copiados de establishment-opening-hours.ts (Sunday..Saturday).
 const MONDAY_ID = '1f2f5b61-2cf7-4473-aab5-2db96d0f8a87';
 const TUESDAY_ID = 'd7c95973-22dd-4b68-8c85-4c0c72d48a4d';
 const WEDNESDAY_ID = '6a4a28bc-cdd2-4f8b-a95d-8f56d5c1e4d2';
