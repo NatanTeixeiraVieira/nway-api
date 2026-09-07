@@ -26,6 +26,7 @@ export class CustomerRefreshTokenUseCase implements UseCase<Input, Output> {
       currentAccessToken = loginResponse.accessToken;
       currentRefreshToken = loginResponse.refreshToken;
     } catch (error) {
+      this.authTokenService.clearTokensCookies();
       throw new UnauthorizedError(CustomerErrorCodeApp.INVALID_REFRESH_TOKEN);
     }
 
