@@ -9,12 +9,10 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
-  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 
 @Entity('product_images')
-@Unique('uq_product_images__product_id_position', ['product', 'position'])
 @Index('idx_product_images__product_id', ['product'])
 export class ProductImagesSchema extends Schema<ProductImagesSchema> {
   @Column({ name: 'image_path', type: 'varchar', length: 255, nullable: false })

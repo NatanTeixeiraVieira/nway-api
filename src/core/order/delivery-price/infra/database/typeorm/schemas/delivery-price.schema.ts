@@ -9,15 +9,10 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
-  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 
 @Entity('delivery_price')
-@Unique('uq_delivery_price__establishment_id_radius_km', [
-  'establishmentId',
-  'radiusKm',
-])
 @Index('idx_delivery_price__establishment_id', ['_establishment'])
 export class DeliveryPriceSchema extends Schema<DeliveryPriceSchema> {
   @Column({

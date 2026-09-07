@@ -8,15 +8,14 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
-  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 
+// `uq_roles_functionalities__functionality_id_role_id` is enforced as a
+// partial unique index (`WHERE deleted_at IS NULL`) in a migration, not
+// here — `@Unique` can't express that predicate and would misrepresent the
+// constraint that actually exists in the database.
 @Entity('roles_functionalities')
-@Unique('uq_roles_functionalities__functionality_id_role_id', [
-  'functionality',
-  'role',
-])
 @Index('idx_roles_functionalities__functionality_id', ['functionality'])
 @Index('idx_roles_functionalities__role_id', ['role'])
 export class RoleFunctionalitySchema extends Schema<RoleFunctionalitySchema> {

@@ -9,12 +9,10 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
-  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 
 @Entity('order_statuses')
-@Unique('uq_order_statuses__establishment_id_name', ['establishmentId', 'name'])
 @Index('idx_order_statuses__establishment_id', ['_establishment'])
 export class StatusSchema extends Schema<StatusSchema> {
   @Column({ name: 'name', type: 'varchar', length: 100, nullable: false })

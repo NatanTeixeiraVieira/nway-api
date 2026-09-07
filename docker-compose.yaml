@@ -64,9 +64,9 @@ services:
   # keycloack-db:
   #   # Configure healthcheck
   #   healthcheck:
-  mailhog:
-    image: mailhog/mailhog:v1.0.1
-    container_name: mailhog
+  mailpit:
+    image: axllent/mailpit:v1.22.3
+    container_name: mailpit
     ports:
       - '1025:1025'
       - '8025:8025'
