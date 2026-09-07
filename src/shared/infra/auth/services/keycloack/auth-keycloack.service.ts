@@ -333,37 +333,4 @@ export class AuthKeycloackService implements AuthService {
       },
     });
   }
-
-  async sendVerificationEmail(
-    email: string,
-    options?: { redirectUri?: string; lifespan?: number },
-  ): Promise<void> {
-    const { accessToken } = await this.login({
-      login: this.envConfigService.getPlatformAdminUserLogin(),
-      password: this.envConfigService.getPlatformAdminUserPassword(),
-    });
-
-    const { userId } = await this.findUserByEmail(email, accessToken);
-
-    const baseUrl = this.envConfigService.getAuthServiceBaseUrl();
-
-    const queryParams = new URLSearchParams({ client_id: this.clientId });
-
-    // if (options?.redirectUri) {
-    //   queryParams.append('redirect_uri', options.redirectUri);
-    // }
-
-    if (options?.lifespan) {
-      queryParams.append('lifespan', options.lifespan.toString());
-    }
-
-    const url = `${baseUrl}/admin/realms/${this.realm}/users/${userId}/send-verify-email?${queryParams.toString()}`;
-
-    await this.httpService.put(url, undefined, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-  }
 }

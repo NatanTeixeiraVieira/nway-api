@@ -2,6 +2,7 @@ import { CustomerProviders } from '@/core/customer/profile/application/constants
 import { CustomerOutputMapper } from '@/core/customer/profile/application/outputs/customer.output';
 import { CustomerAuthTokenService } from '@/core/customer/profile/application/services/auth-tokens.service';
 import { FindCustomerUserByIdService } from '@/core/customer/profile/application/services/find-customer.service';
+import { ConfirmCustomerEmailUseCase } from '@/core/customer/profile/application/usecases/confirm-email/confirm-customer-email.usecase';
 import { DeactivateCustomerAccountUseCase } from '@/core/customer/profile/application/usecases/deactivate-account/deactivate-account.usecase';
 import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
 import { ForgotPasswordUseCase } from '@/core/customer/profile/application/usecases/forgot-password/forgot-password.usecase';
@@ -9,6 +10,7 @@ import { CustomerLoginUseCase } from '@/core/customer/profile/application/usecas
 import { CustomerLogoutUseCase } from '@/core/customer/profile/application/usecases/logout/customer-logout.usecase';
 import { CustomerRefreshTokenUseCase } from '@/core/customer/profile/application/usecases/refresh/customer-refresh-token.usecase';
 import { RegisterCustomerUseCase } from '@/core/customer/profile/application/usecases/register-customer/register-customer.usecase';
+import { ResendVerifyEmailUseCase } from '@/core/customer/profile/application/usecases/resend-verify-email/resend-verify-email.usecase';
 import { ResetPasswordUseCase } from '@/core/customer/profile/application/usecases/reset-password/reset-password.usecase';
 import { UpdateCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/update-profile/update-customer-profile.usecase';
 import { CustomerRepository } from '@/core/customer/profile/domain/repositories/customer.repository';
@@ -50,6 +52,7 @@ import { CustomerController } from './controllers/customer.controller';
         customerOutputMapper: CustomerOutputMapper,
         authService: AuthService,
         envConfigService: EnvConfigService,
+        mailService: MailService,
       ) => {
         return new RegisterCustomerUseCase(
           uow,
@@ -57,6 +60,7 @@ import { CustomerController } from './controllers/customer.controller';
           customerOutputMapper,
           authService,
           envConfigService,
+          mailService,
         );
       },
       inject: [
@@ -65,6 +69,7 @@ import { CustomerController } from './controllers/customer.controller';
         CustomerOutputMapper,
         Providers.AUTH_SERVICE_CUSTOMER,
         Providers.ENV_CONFIG_SERVICE,
+        Providers.MAIL_SERVICE,
       ],
     },
     {
@@ -227,6 +232,47 @@ import { CustomerController } from './controllers/customer.controller';
         Providers.UNIT_OF_WORK,
         CustomerProviders.CUSTOMER_REPOSITORY,
         Providers.AUTH_SERVICE_CUSTOMER,
+      ],
+    },
+    {
+      provide: ConfirmCustomerEmailUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        customerRepository: CustomerRepository,
+        authService: AuthService,
+      ) => {
+        return new ConfirmCustomerEmailUseCase(
+          uow,
+          customerRepository,
+          authService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.AUTH_SERVICE_CUSTOMER,
+      ],
+    },
+    {
+      provide: ResendVerifyEmailUseCase,
+      useFactory: (
+        uow: UnitOfWork,
+        customerRepository: CustomerRepository,
+        mailService: MailService,
+        envConfigService: EnvConfigService,
+      ) => {
+        return new ResendVerifyEmailUseCase(
+          uow,
+          customerRepository,
+          mailService,
+          envConfigService,
+        );
+      },
+      inject: [
+        Providers.UNIT_OF_WORK,
+        CustomerProviders.CUSTOMER_REPOSITORY,
+        Providers.MAIL_SERVICE,
+        Providers.ENV_CONFIG_SERVICE,
       ],
     },
   ],

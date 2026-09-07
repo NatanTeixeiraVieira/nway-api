@@ -12,6 +12,9 @@ export function CustomerDataBuilder(
     active: true,
     resetPasswordToken: null,
     resetPasswordTokenCreatedAt: null,
+    emailVerified: new Date(),
+    verifyEmailToken: null,
+    verifyEmailTokenCreatedAt: null,
     audit: {
       createdAt: new Date(),
       updatedAt: new Date(),

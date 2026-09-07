@@ -60,6 +60,27 @@ export class CustomerTypeOrmRepository implements CustomerRepository {
     return (result.affected ?? 0) > 0;
   }
 
+  async tryConsumeEmailVerificationToken(
+    id: Id,
+    token: string,
+    cutoff: Date,
+  ): Promise<boolean> {
+    const result = await this.customerRepository
+      .createQueryBuilder()
+      .update(CustomerSchema)
+      .set({
+        emailVerified: () => 'NOW()',
+        verifyEmailToken: null,
+        verifyEmailTokenCreatedAt: null,
+      })
+      .where('id = :id', { id: id.value })
+      .andWhere('verify_email_token = :token', { token })
+      .andWhere('verify_email_token_created_at > :cutoff', { cutoff })
+      .execute();
+
+    return (result.affected ?? 0) > 0;
+  }
+
   async existsByEmail(email: string, excludeCustomerId?: Id): Promise<boolean> {
     if (excludeCustomerId) {
       return await this.customerRepository.existsBy({

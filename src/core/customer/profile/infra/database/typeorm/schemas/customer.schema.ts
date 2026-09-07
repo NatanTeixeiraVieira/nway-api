@@ -50,6 +50,24 @@ export class CustomerSchema extends Schema<CustomerSchema> {
   })
   resetPasswordTokenCreatedAt: Date | null;
 
+  @Column({ name: 'email_verified', type: 'timestamptz', nullable: true })
+  emailVerified: Date | null;
+
+  @Column({
+    name: 'verify_email_token',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  verifyEmailToken: string | null;
+
+  @Column({
+    name: 'verify_email_token_created_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  verifyEmailTokenCreatedAt: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

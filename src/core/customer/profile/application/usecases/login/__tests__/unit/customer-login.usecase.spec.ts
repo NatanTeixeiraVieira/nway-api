@@ -126,4 +126,16 @@ describe('CustomerLoginUseCase unit tests', () => {
     expect(customer.active).toBe(false);
     expect(customerRepository.update).not.toHaveBeenCalled();
   });
+
+  it('should throw UnauthorizedError when the customer has not verified their email', async () => {
+    const customer = CustomerDataBuilder({ emailVerified: null });
+    customerRepository.findByEmail.mockResolvedValueOnce(customer);
+
+    await expect(sut.execute(validInput())).rejects.toThrow(
+      new UnauthorizedError(CustomerErrorCodeApp.EMAIL_NOT_VERIFIED),
+    );
+
+    expect(authTokenService.setTokensInCookies).not.toHaveBeenCalled();
+    expect(customerRepository.update).not.toHaveBeenCalled();
+  });
 });

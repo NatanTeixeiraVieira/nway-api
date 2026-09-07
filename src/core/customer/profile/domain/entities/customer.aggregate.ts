@@ -20,6 +20,9 @@ export type CustomerProps = {
   active: boolean;
   resetPasswordToken: string | null;
   resetPasswordTokenCreatedAt: Date | null;
+  emailVerified: Date | null;
+  verifyEmailToken: string | null;
+  verifyEmailTokenCreatedAt: Date | null;
 };
 
 type CustomerRegisterCommand = {
@@ -36,6 +39,7 @@ type CustomerUpdateCommand = {
 export interface Customer extends CustomerProps {}
 
 export const resetPasswordTokenExpiresTimeInMs = 60 * 60 * 1000; // 60 minutes
+export const verifyEmailTokenExpiresTimeInMs = 24 * 60 * 60 * 1000; // 24 hours
 
 export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
   static register(props: CustomerRegisterCommand): Customer {
@@ -47,6 +51,9 @@ export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
       active: true,
       resetPasswordToken: null,
       resetPasswordTokenCreatedAt: null,
+      emailVerified: null,
+      verifyEmailToken: null,
+      verifyEmailTokenCreatedAt: null,
       audit: {
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -114,6 +121,33 @@ export class Customer extends AggregateRoot<CustomerProps, CustomerAudit> {
 
     this.notification.addError(
       CustomerErrorCode.RESET_PASSWORD_TOKEN_INVALID_OR_EXPIRED,
+    );
+  }
+
+  requestEmailVerification(token: string): void {
+    this.props.verifyEmailToken = token;
+    this.props.verifyEmailTokenCreatedAt = new Date();
+  }
+
+  // Same single-use-token shape as confirmPasswordReset(), but also stamps
+  // emailVerified — that timestamp is what CustomerLoginUseCase gates on.
+  confirmEmailVerification(token: string): void {
+    const isTokenInvalid =
+      !this.props.verifyEmailToken ||
+      !this.props.verifyEmailTokenCreatedAt ||
+      Date.now() - this.props.verifyEmailTokenCreatedAt.getTime() >
+        verifyEmailTokenExpiresTimeInMs;
+
+    if (!isTokenInvalid && token === this.props.verifyEmailToken) {
+      this.props.emailVerified = new Date();
+      this.props.verifyEmailToken = null;
+      this.props.verifyEmailTokenCreatedAt = null;
+      this.validate();
+      return;
+    }
+
+    this.notification.addError(
+      CustomerErrorCode.EMAIL_VERIFICATION_TOKEN_INVALID_OR_EXPIRED,
     );
   }
 

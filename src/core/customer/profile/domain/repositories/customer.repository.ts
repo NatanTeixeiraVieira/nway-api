@@ -19,4 +19,9 @@ export interface CustomerRepository
     token: string,
     cutoff: Date,
   ): Promise<boolean>;
+  tryConsumeEmailVerificationToken(
+    id: Id,
+    token: string,
+    cutoff: Date,
+  ): Promise<boolean>;
 }

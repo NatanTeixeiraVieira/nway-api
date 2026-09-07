@@ -50,6 +50,10 @@ export class CustomerLoginUseCase implements UseCase<Input, Output> {
       );
     }
 
+    if (!customer.emailVerified) {
+      throw new UnauthorizedError(CustomerErrorCodeApp.EMAIL_NOT_VERIFIED);
+    }
+
     if (!customer.active) {
       customer.reactivate();
 

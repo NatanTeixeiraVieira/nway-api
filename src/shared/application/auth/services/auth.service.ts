@@ -29,21 +29,12 @@ export type AuthLoginParams = {
   password: string;
 };
 
-export type SendVerificationEmailOptions = {
-  redirectUri?: string;
-  lifespan?: number;
-};
-
 export interface AuthService {
   createAuthUser(user: CreateAuthUserParams): Promise<void>;
   updateAuthUser(user: UpdateAuthUserParams): Promise<void>;
   deactivateAuthUser(email: string): Promise<void>;
   activateAuthUser(email: string): Promise<void>;
   generateEmailVerificationCode(): Promise<string>;
-  sendVerificationEmail(
-    email: string,
-    options?: SendVerificationEmailOptions,
-  ): Promise<void>;
   checkEmail(email: string): Promise<void>;
   resetPassword(email: string, password: string): Promise<void>;
   login(params: AuthLoginParams): Promise<AuthLoginResponse>;
