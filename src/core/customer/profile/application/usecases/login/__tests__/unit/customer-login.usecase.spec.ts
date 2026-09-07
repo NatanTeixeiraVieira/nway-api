@@ -127,12 +127,12 @@ describe('CustomerLoginUseCase unit tests', () => {
     expect(customerRepository.update).not.toHaveBeenCalled();
   });
 
-  it('should throw UnauthorizedError when the customer has not verified their email', async () => {
+  it('should throw the generic invalid-credentials error when the customer has not verified their email', async () => {
     const customer = CustomerDataBuilder({ emailVerified: null });
     customerRepository.findByEmail.mockResolvedValueOnce(customer);
 
     await expect(sut.execute(validInput())).rejects.toThrow(
-      new UnauthorizedError(CustomerErrorCodeApp.EMAIL_NOT_VERIFIED),
+      invalidCredentialsError,
     );
 
     expect(authTokenService.setTokensInCookies).not.toHaveBeenCalled();

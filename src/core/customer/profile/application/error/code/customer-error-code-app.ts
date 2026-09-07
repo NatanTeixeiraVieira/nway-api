@@ -4,5 +4,4 @@ export class CustomerErrorCodeApp {
   static readonly EMAIL_ALREADY_IN_USE = 'EMAIL_ALREADY_IN_USE';
   static readonly INVALID_EMAIL_OR_PASSWORD = 'INVALID_EMAIL_OR_PASSWORD';
   static readonly INVALID_REFRESH_TOKEN = 'INVALID_REFRESH_TOKEN';
-  static readonly EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
 }

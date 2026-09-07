@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateSettingsDto {
   @ApiProperty({ description: 'Establishment name' })
@@ -10,7 +10,7 @@ export class UpdateSettingsDto {
 
   @ApiProperty({ description: 'Establishment description' })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @MaxLength(1000)
   description: string | null;
 
