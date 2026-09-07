@@ -19,6 +19,7 @@
     "test:cov": "npx dotenv-cli -e .env.test -- jest --runInBand --config ./jest.unit.config.ts --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "containers:dev": "npx dotenv-cli -e .env.development -- docker compose up -d",
+    "keycloak:setup-smtp": "npx dotenv-cli -e .env.development -- ts-node ./scripts/setup-keycloak-smtp.ts",
     "keys:create": "npx ts-node ./scripts/create-rsa.ts",
     "token:dev": "npx ts-node ./scripts/generate-token.ts",
     "e2e:wait-for-postgres": "npx dotenv-cli -e .env.test -- ts-node ./scripts/wait-for-postgres.ts",

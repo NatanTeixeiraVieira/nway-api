@@ -1,3 +1,4 @@
+import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { CreateCustomerAddressUseCase } from '@/core/customer/customer-addresses/application/usecases/create/create-customer-address.usecase';
 import { DeleteCustomerAddressUseCase } from '@/core/customer/customer-addresses/application/usecases/delete/delete-customer-address.usecase';
 import { FindCustomerAddressesUseCase } from '@/core/customer/customer-addresses/application/usecases/find-by-customer/find-customer-addresses.usecase';
@@ -26,6 +27,7 @@ import {
   Put,
 } from '@nestjs/common';
 
+@AuthContext('customer')
 @Controller('customer/addresses')
 export class CustomerAddressController {
   constructor(

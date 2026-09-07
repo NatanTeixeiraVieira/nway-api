@@ -9,6 +9,7 @@ import {
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { ConflictError } from '@/shared/application/errors/conflict-error';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -61,11 +62,17 @@ export class AddCartItemUseCase implements UseCase<Input, Output> {
         throw new ConflictError(CartErrorCodeApp.CART_ESTABLISHMENT_MISMATCH);
       }
 
+      const replacementItem = CartItem.create({
+        customerId,
+        productId,
+        quantity,
+      });
+
+      this.assertValid(replacementItem);
+
       await this.uow.do(async () => {
         await this.cartItemRepository.deleteAllByCustomerId(customerId);
-        await this.cartItemRepository.create(
-          CartItem.create({ customerId, productId, quantity }),
-        );
+        await this.cartItemRepository.create(replacementItem);
       });
 
       return;
@@ -77,16 +84,29 @@ export class AddCartItemUseCase implements UseCase<Input, Output> {
         productId,
       );
 
-    await this.uow.do(async () => {
-      if (existingItem) {
-        existingItem.addQuantity(quantity);
-        await this.cartItemRepository.update(existingItem);
-        return;
-      }
+    if (existingItem) {
+      existingItem.addQuantity(quantity);
+      this.assertValid(existingItem);
 
-      await this.cartItemRepository.create(
-        CartItem.create({ customerId, productId, quantity }),
-      );
+      await this.uow.do(async () => {
+        await this.cartItemRepository.update(existingItem);
+      });
+
+      return;
+    }
+
+    const newItem = CartItem.create({ customerId, productId, quantity });
+
+    this.assertValid(newItem);
+
+    await this.uow.do(async () => {
+      await this.cartItemRepository.create(newItem);
     });
+  }
+
+  private assertValid(item: CartItem): void {
+    if (item.hasErrors()) {
+      throw new EntityValidationError(item.notification.toJSON());
+    }
   }
 }

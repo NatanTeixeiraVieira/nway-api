@@ -1,3 +1,4 @@
+import { ESTABLISHMENT_TIMEZONE } from '@/core/establishment/company/application/services/compute-is-open-now';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 
 export type ActivePromotionInput = {
@@ -14,8 +15,19 @@ export type ActivePromotion = {
   discountPercent: number;
 };
 
-function startOfUtcDay(date: Date): number {
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+// The promotion window is a range of calendar days, and the calendar that
+// matters is the establishment's, not UTC: cutting the day at 00:00 UTC ends a
+// promotion at 21:00 of its last day in America/Sao_Paulo.
+function establishmentDayOrdinal(date: Date): number {
+  const [{ value: year }, , { value: month }, , { value: day }] =
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: ESTABLISHMENT_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(date);
+
+  return Date.UTC(Number(year), Number(month) - 1, Number(day));
 }
 
 export function computeActivePromotion(
@@ -28,8 +40,10 @@ export function computeActivePromotion(
     product.promotionValue == null ||
     !product.promotionStartAt ||
     !product.promotionEndAt ||
-    startOfUtcDay(now) < startOfUtcDay(product.promotionStartAt) ||
-    startOfUtcDay(now) > startOfUtcDay(product.promotionEndAt)
+    establishmentDayOrdinal(now) <
+      establishmentDayOrdinal(product.promotionStartAt) ||
+    establishmentDayOrdinal(now) >
+      establishmentDayOrdinal(product.promotionEndAt)
   ) {
     return null;
   }

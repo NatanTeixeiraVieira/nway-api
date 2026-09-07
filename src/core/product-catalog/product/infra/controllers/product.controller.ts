@@ -1,3 +1,4 @@
+import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
 import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
 import { FindPriceRangeUseCase } from '@/core/product-catalog/product/application/usecases/find-price-range/find-price-range.usecase';
@@ -47,6 +48,7 @@ export class ProductController {
     private readonly findPublishedProductByIdUseCase: FindPublishedProductByIdUseCase,
   ) {}
 
+  @AuthContext('customer')
   @Public()
   @Get('/establishment/:establishmentId/search')
   async searchPublishedProducts(
@@ -77,6 +79,7 @@ export class ProductController {
   }
 
   @FindPublishedProductByIdDocResponse()
+  @AuthContext('customer')
   @Public()
   @Get('/establishment/:establishmentId/:productId')
   async findPublishedProductById(

@@ -2,6 +2,7 @@ import {
   FindProductsPaginated,
   ProductQuery,
 } from '@/core/product-catalog/product/application/queries/product.query';
+import { computeActivePromotion } from '@/core/product-catalog/product/application/services/compute-active-promotion';
 import {
   Contexts,
   LoggedUserService,
@@ -25,8 +26,18 @@ export type FindProductsPaginatedOutput = Omit<
   FindProductsPaginated,
   'items'
 > & {
-  items: (Omit<FindProductsPaginated['items'][number], 'mainImagePath'> & {
+  items: (Omit<
+    FindProductsPaginated['items'][number],
+    'mainImagePath' | 'promotionStartAt' | 'promotionEndAt'
+  > & {
     mainImageUrl: string;
+    /**
+     * Whether the promotion is discounting the price right now. `promotionActive`
+     * alone only says the promotion is configured — the date window decides
+     * whether customers are actually being charged less, and that is computed
+     * here so the panel and the storefront can never disagree.
+     */
+    promotionInEffect: boolean;
   })[];
 };
 
@@ -71,10 +82,20 @@ export class FindProductsPaginatedUseCase implements UseCase<
   ): FindProductsPaginatedOutput {
     return {
       ...products,
-      items: products.items.map(({ mainImagePath, ...rest }) => ({
-        ...rest,
-        mainImageUrl: this.storageService.getUrl(mainImagePath),
-      })),
+      items: products.items.map(
+        ({ mainImagePath, promotionStartAt, promotionEndAt, ...rest }) => ({
+          ...rest,
+          mainImageUrl: this.storageService.getUrl(mainImagePath),
+          promotionInEffect: !!computeActivePromotion({
+            price: rest.price,
+            promotionType: rest.promotionType,
+            promotionValue: rest.promotionValue,
+            promotionActive: rest.promotionActive,
+            promotionStartAt,
+            promotionEndAt,
+          }),
+        }),
+      ),
     };
   }
 }

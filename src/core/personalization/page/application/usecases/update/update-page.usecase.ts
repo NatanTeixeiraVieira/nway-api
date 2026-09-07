@@ -3,12 +3,14 @@ import {
   Content,
   PageContentService,
 } from '@/core/personalization/page/application/services/page-content.service';
+import { toPageSlug } from '@/core/personalization/page/application/services/page-slug.util';
 import { PageRepository } from '@/core/personalization/page/domain/repositories/page.repository';
 import {
   Contexts,
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { BadRequestError } from '@/shared/application/errors/bad-request-error';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -52,6 +54,25 @@ export class UpdatePageUseCase implements UseCase<Input, void> {
 
     if (!title) {
       throw new BadRequestError(PageErrorCodeApp.INVALID_TITLE);
+    }
+
+    // The editor rewrites the title on every save, and the public slug is
+    // derived from it — without this check two published pages of the same
+    // establishment can resolve to the same URL.
+    const slug = toPageSlug(name);
+
+    if (!slug) {
+      throw new BadRequestError(PageErrorCodeApp.INVALID_NAME);
+    }
+
+    const slugTaken = await this.pageRepository.existsBySlugAndEstablishmentId(
+      slug,
+      loggedUser.establishmentId,
+      page.id,
+    );
+
+    if (slugTaken) {
+      throw new ConflictError(PageErrorCodeApp.PAGE_NAME_ALREADY_EXISTS);
     }
 
     page.update({

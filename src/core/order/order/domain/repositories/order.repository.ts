@@ -21,4 +21,12 @@ export interface OrderRepository
     establishmentId: Id,
     excludeStatusId: Id | null,
   ): Promise<Order[]>;
+
+  /**
+   * Reserves the next order number for the establishment. Order numbers are
+   * sequential per establishment, not platform-wide, so this has to come from
+   * a counter row rather than a Postgres sequence. Must be called inside the
+   * same transaction that inserts the order.
+   */
+  nextOrderNumber(establishmentId: Id): Promise<number>;
 }

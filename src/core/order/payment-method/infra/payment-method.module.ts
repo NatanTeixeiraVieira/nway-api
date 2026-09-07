@@ -11,7 +11,9 @@ import { FindActiveEstablishmentPaymentMethodsForCustomerUseCase } from '@/core/
 import { FindPaymentMethodsPaginatedUseCase } from '@/core/order/payment-method/application/usecases/find-paginated/find-payment-method-paginated.usecase';
 import { FindPaymentMethodsDefaultUseCase } from '@/core/order/payment-method/application/usecases/find-payment-methods-default/find-payment-methods-default.usecase';
 import { UpdatePaymentMethodUseCase } from '@/core/order/payment-method/application/usecases/update-payment-method/update-payment-method.usecase';
+import { PaymentMethodUsageQuery } from '@/core/order/payment-method/application/queries/payment-method-usage.query';
 import { PaymentMethodRepository } from '@/core/order/payment-method/domain/repositories/payment-method.repository';
+import { PaymentMethodUsageTypeOrmQuery } from '@/core/order/payment-method/infra/database/typeorm/queries/payment-method-usage.query';
 import { CustomerPaymentMethodController } from '@/core/order/payment-method/infra/controllers/customer-payment-method.controller';
 import { PaymentMethodController } from '@/core/order/payment-method/infra/controllers/payment-method.controller';
 import { PaymentMethodTypeOrmQuery } from '@/core/order/payment-method/infra/database/typeorm/queries/payment-method.query';
@@ -120,18 +122,25 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         uow: UnitOfWork,
         paymentMethodRepository: PaymentMethodRepository,
         loggedUserService: LoggedUserService,
+        paymentMethodUsageQuery: PaymentMethodUsageQuery,
       ) => {
         return new DeletePaymentMethodUseCase(
           uow,
           paymentMethodRepository,
           loggedUserService,
+          paymentMethodUsageQuery,
         );
       },
       inject: [
         Providers.UNIT_OF_WORK,
         PaymentMethodProviders.PAYMENT_METHOD_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
+        PaymentMethodProviders.PAYMENT_METHOD_USAGE_QUERY,
       ],
+    },
+    {
+      provide: PaymentMethodProviders.PAYMENT_METHOD_USAGE_QUERY,
+      useClass: PaymentMethodUsageTypeOrmQuery,
     },
     {
       provide: FindPaymentMethodsPaginatedUseCase,

@@ -146,8 +146,8 @@ describe('ChangePaymentMethodActivationUseCase unit tests', () => {
         active: true,
       });
 
-      expect(paymentMethodRepository.update).toHaveBeenCalledTimes(1);
-      const created = paymentMethodRepository.update.mock
+      expect(paymentMethodRepository.create).toHaveBeenCalledTimes(1);
+      const created = paymentMethodRepository.create.mock
         .calls[0][0] as PaymentMethod;
       expect(created.name).toBe('Pix');
       expect(created.code).toBe('pix');

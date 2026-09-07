@@ -167,6 +167,7 @@ describe('CreateOrderUseCase unit tests', () => {
 
     orderRepository = {
       create: jest.fn(),
+      nextOrderNumber: jest.fn().mockResolvedValue(1),
     } as unknown as jest.Mocked<OrderRepository>;
 
     orderItemRepository = {

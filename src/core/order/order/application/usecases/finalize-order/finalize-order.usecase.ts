@@ -48,6 +48,10 @@ export class FinalizeOrderUseCase implements UseCase<Input, Output> {
       throw new NotFoundError(OrderErrorCodeApp.ORDER_NOT_FOUND);
     }
 
+    if (order.canceledAt) {
+      throw new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_CANCELED);
+    }
+
     const finalStatus =
       await this.statusRepository.findFinalStatusByEstablishmentId(
         loggedUser.establishmentId,

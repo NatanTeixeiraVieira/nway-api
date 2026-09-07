@@ -5,6 +5,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
@@ -41,6 +42,13 @@ export class DeleteCategoryUseCase implements UseCase<Input, void> {
 
     if (!category) {
       throw new NotFoundError(CategoryErrorCodeApp.CATEGORY_NOT_FOUND);
+    }
+
+    // Same protection DeleteRoleUseCase gives a role that still has
+    // collaborators: deleting the category would leave its products linked to
+    // a row that no longer exists for the catalogue.
+    if (category.products.length > 0) {
+      throw new ConflictError(CategoryErrorCodeApp.CATEGORY_HAS_PRODUCTS);
     }
 
     category.delete({ deletedBy: Id.ensure(loggedUser.id) });

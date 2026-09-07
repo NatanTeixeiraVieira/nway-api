@@ -3,7 +3,10 @@ import { FindCustomerUserByIdService } from '@/core/customer/profile/application
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { FindCollaboratorUserByIdService } from '@/core/establishment/collaborator/application/services/find-collaborator.service';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
-import { LoggedUserService } from '@/shared/application/auth/services/logged-user.service';
+import {
+  LoggedUserService,
+  UserContext,
+} from '@/shared/application/auth/services/logged-user.service';
 import { Providers } from '@/shared/application/constants/providers';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
@@ -11,6 +14,7 @@ import { ForbiddenError } from '@/shared/application/errors/forbidden-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { PermissionsType } from '@/shared/domain/auth/permissions/permissions';
 import { RolesDefinition } from '@/shared/domain/auth/roles/roles';
+import { AUTH_CONTEXT_KEY } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { IS_PUBLIC_KEY } from '@/shared/infra/auth/decorators/authentication.decorator';
 import { PERMISSIONS_KEY } from '@/shared/infra/auth/decorators/permission.decorator';
 import { ROLES_KEY } from '@/shared/infra/auth/decorators/role.decorator';
@@ -62,12 +66,16 @@ export class AuthGuard implements CanActivate {
       context.getClass(),
     ]);
 
+    const declaredContext = this.reflector.getAllAndOverride<
+      UserContext['context'] | undefined
+    >(AUTH_CONTEXT_KEY, [context.getHandler(), context.getClass()]);
+
     if (isPublic) {
-      await this.trySetLoggedUserIfPresent(request);
+      await this.trySetLoggedUserIfPresent(request, declaredContext);
       return true;
     }
 
-    const extracted = this.extractToken(request);
+    const extracted = this.extractToken(request, declaredContext);
 
     if (!extracted) {
       throw new UnauthorizedError(ErrorCodeApp.INVALID_ACCESS_TOKEN);
@@ -154,8 +162,9 @@ export class AuthGuard implements CanActivate {
 
   private async trySetLoggedUserIfPresent(
     request: FastifyRequest,
+    declaredContext?: UserContext['context'],
   ): Promise<void> {
-    const extracted = this.extractToken(request);
+    const extracted = this.extractToken(request, declaredContext);
 
     if (!extracted) return;
 
@@ -206,18 +215,35 @@ export class AuthGuard implements CanActivate {
         );
   }
 
+  // A browser can hold both sessions at once (a collaborator browsing the
+  // storefront). When the route declares which realm it belongs to, only that
+  // realm's cookie is considered — otherwise the establishment cookie would
+  // win on a customer route and the use case would fail resolving the logged
+  // customer. Undeclared routes keep the historical precedence.
   private extractToken(
     request: FastifyRequest,
+    declaredContext?: UserContext['context'],
   ): { token: string; context: 'collaborator' | 'customer' } | null {
     const establishmentToken =
       request.cookies[CookiesConstants.ESTABLISHMENT_ACCESS_TOKEN];
+    const customerToken =
+      request.cookies[CookiesConstants.CUSTOMER_ACCESS_TOKEN];
+
+    if (declaredContext === 'customer') {
+      return customerToken
+        ? { token: customerToken, context: 'customer' }
+        : null;
+    }
+
+    if (declaredContext === 'collaborator') {
+      return establishmentToken
+        ? { token: establishmentToken, context: 'collaborator' }
+        : null;
+    }
 
     if (establishmentToken) {
       return { token: establishmentToken, context: 'collaborator' };
     }
-
-    const customerToken =
-      request.cookies[CookiesConstants.CUSTOMER_ACCESS_TOKEN];
 
     if (customerToken) {
       return { token: customerToken, context: 'customer' };

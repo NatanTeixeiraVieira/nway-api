@@ -1,7 +1,7 @@
 import { EstablishmentRegisterWebhookUseCase } from '@/core/billing/application/usecases/finish-establishment-register-checkout/establishment-register-webhook.usecase';
 import { InitEstablishmentRegisterCheckoutUseCase } from '@/core/billing/application/usecases/init-establishment-register-checkout/init-establishment-register-checkout.usecase';
 import { EstablishmentRegisterWebhookDocResponse } from '@/core/billing/infra/decorators/billing-establishment-register-webhook-doc-response.decorator';
-import { InitEstablishmentRegisterCheckoutDocResponse } from '@/core/billing/infra/decorators/billing-init-establishment-register-checkout-doc-response.decorator copy';
+import { InitEstablishmentRegisterCheckoutDocResponse } from '@/core/billing/infra/decorators/billing-init-establishment-register-checkout-doc-response.decorator';
 import { InitEstablishmentRegisterCheckoutDto } from '@/core/billing/infra/dtos/init-establishment-register-checkout.dto';
 import { InitEstablishmentRegisterCheckoutPresenter } from '@/core/billing/infra/presenters/init-establishment-register-checkout.presenter';
 import { Public } from '@/shared/infra/auth/decorators/authentication.decorator';

@@ -26,6 +26,12 @@ class PromotionPresenter {
 
   @ApiProperty({ description: 'Product promotion is active' })
   active: boolean;
+
+  @ApiProperty({
+    description:
+      'Whether the promotion is discounting the price right now, i.e. it is active and today falls inside its date window',
+  })
+  inEffect: boolean;
 }
 
 class ProductsPresenter {
@@ -69,6 +75,7 @@ class ProductsPresenter {
             value: output.promotionValue,
             showOriginal: output.promotionShowOriginal,
             active: output.promotionActive,
+            inEffect: output.promotionInEffect,
           }
         : null;
     this.mainImageUrl = output.mainImageUrl;

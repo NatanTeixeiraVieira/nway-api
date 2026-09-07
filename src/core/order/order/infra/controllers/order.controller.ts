@@ -1,3 +1,4 @@
+import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { CancelOrderUseCase } from '@/core/order/order/application/usecases/cancel-order/cancel-order.usecase';
 import { CreateOrderUseCase } from '@/core/order/order/application/usecases/create-order/create-order.usecase';
 import { FindMyOrdersPaginatedUseCase } from '@/core/order/order/application/usecases/find-my-orders-paginated/find-my-orders-paginated.usecase';
@@ -21,6 +22,7 @@ import {
   Query,
 } from '@nestjs/common';
 
+@AuthContext('customer')
 @Controller('customer/orders')
 export class OrderController {
   constructor(

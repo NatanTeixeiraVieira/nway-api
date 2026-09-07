@@ -49,6 +49,10 @@ export class ChangeOrderStatusUseCase implements UseCase<Input, Output> {
       throw new NotFoundError(OrderErrorCodeApp.ORDER_NOT_FOUND);
     }
 
+    if (order.canceledAt) {
+      throw new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_CANCELED);
+    }
+
     const finalStatus =
       await this.statusRepository.findFinalStatusByEstablishmentId(
         loggedUser.establishmentId,
@@ -65,6 +69,13 @@ export class ChangeOrderStatusUseCase implements UseCase<Input, Output> {
 
     if (!status) {
       throw new NotFoundError(OrderErrorCodeApp.ORDER_STATUS_NOT_FOUND);
+    }
+
+    // Reaching the final status through here would set statusId without
+    // finishedAt, leaving the order permanently stuck: every later call to
+    // this use case and to finalize is then rejected as ORDER_ALREADY_FINISHED.
+    if (status.isFinal) {
+      throw new ConflictError(OrderErrorCodeApp.FINAL_STATUS_REQUIRES_FINISH);
     }
 
     order.changeStatus(status.id);

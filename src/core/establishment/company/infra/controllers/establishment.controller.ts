@@ -3,7 +3,7 @@ import { ConfirmEstablishmentReactivationUseCase } from '@/core/establishment/co
 import { ConfirmEstablishmentReactivationDto } from '@/core/establishment/company/infra/dtos/confirm-establishment-reactivation.dto';
 import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
 import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
-import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
+import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/delete-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
 import { FindEstablishmentBySlugUseCase } from '@/core/establishment/company/application/usecases/find-by-slug/find-establishment-by-slug.usecase';
 import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';

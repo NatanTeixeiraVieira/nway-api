@@ -1,3 +1,4 @@
+import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { CountFavoritesUseCase } from '@/core/customer/favorite/application/usecases/count/count-favorites.usecase';
 import { FindFavoritesPaginatedUseCase } from '@/core/customer/favorite/application/usecases/find-paginated/find-favorites-paginated.usecase';
 import { ToggleFavoriteUseCase } from '@/core/customer/favorite/application/usecases/toggle/toggle-favorite.usecase';
@@ -19,6 +20,7 @@ import {
   Query,
 } from '@nestjs/common';
 
+@AuthContext('customer')
 @Controller('customer/favorites')
 export class FavoriteController {
   constructor(

@@ -6,5 +6,6 @@ export function toPageSlug(text: string): string {
     .trim()
     .replace(/[^a-z0-9\s-]/g, '') // remove caracteres especiais
     .replace(/\s+/g, '-') // espaços -> hífen
-    .replace(/-+/g, '-'); // evita hífens duplicados
+    .replace(/-+/g, '-') // evita hífens duplicados
+    .replace(/^-|-$/g, ''); // um hífen nas bordas quebraria a URL
 }

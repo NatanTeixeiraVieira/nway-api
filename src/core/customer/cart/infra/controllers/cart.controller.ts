@@ -1,3 +1,4 @@
+import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { AddCartItemUseCase } from '@/core/customer/cart/application/usecases/add-item/add-cart-item.usecase';
 import { GetCartDeliveryQuoteUseCase } from '@/core/customer/cart/application/usecases/get-delivery-quote/get-cart-delivery-quote.usecase';
 import { GetCartUseCase } from '@/core/customer/cart/application/usecases/get-cart/get-cart.usecase';
@@ -29,6 +30,7 @@ import {
   Put,
 } from '@nestjs/common';
 
+@AuthContext('customer')
 @Controller('customer/cart')
 export class CartController {
   constructor(

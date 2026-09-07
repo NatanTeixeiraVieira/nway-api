@@ -1,10 +1,12 @@
 import { PaymentMethodErrorCodeApp } from '@/core/order/payment-method/application/error/code/payment-method-error-code-app';
+import { PaymentMethodUsageQuery } from '@/core/order/payment-method/application/queries/payment-method-usage.query';
 import { PaymentMethodRepository } from '@/core/order/payment-method/domain/repositories/payment-method.repository';
 import {
   Contexts,
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
@@ -21,6 +23,7 @@ export class DeletePaymentMethodUseCase implements UseCase<Input, void> {
     private readonly uow: UnitOfWork,
     private readonly paymentMethodRepository: PaymentMethodRepository,
     private readonly loggedUserService: LoggedUserService,
+    private readonly paymentMethodUsageQuery: PaymentMethodUsageQuery,
   ) {}
 
   async execute(input: Input): Promise<void> {
@@ -43,6 +46,15 @@ export class DeletePaymentMethodUseCase implements UseCase<Input, void> {
       throw new NotFoundError(
         PaymentMethodErrorCodeApp.PAYMENT_METHOD_NOT_FOUND,
       );
+    }
+
+    // Orders keep a snapshot-free FK to this row, so a delivered order is
+    // unaffected by the soft delete — but an order still in flight was placed
+    // expecting to be paid this way.
+    const isInUse = await this.paymentMethodUsageQuery.isUsedByPendingOrder(id);
+
+    if (isInUse) {
+      throw new ConflictError(PaymentMethodErrorCodeApp.PAYMENT_METHOD_IN_USE);
     }
 
     paymentMethod.delete({ deletedBy: Id.ensure(loggedUser.id) });

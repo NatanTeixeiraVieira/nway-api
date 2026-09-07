@@ -29,6 +29,8 @@ export type FindProductsPaginated = Pagination<{
   promotionValue: number | null;
   promotionShowOriginal: boolean;
   promotionActive: boolean;
+  promotionStartAt: Date | null;
+  promotionEndAt: Date | null;
   mainImagePath: string;
   active: boolean;
   categories: {

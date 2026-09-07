@@ -8,13 +8,14 @@ import { PublishEstablishmentRegisteredInQueueHandler } from '@/core/establishme
 import { EstablishmentOutputMapper } from '@/core/establishment/company/application/outputs/establishment.output';
 import { OpeningHourOutputMapper } from '@/core/establishment/company/application/outputs/opening-hour.output';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
+import { PendingOrdersQuery } from '@/core/establishment/company/application/queries/pending-orders.query';
 import { ActivateEstablishmentService } from '@/core/establishment/company/application/services/activate-establishment.service';
 import { CompleteEstablishmentReactivationService } from '@/core/establishment/company/application/services/complete-establishment-reactivation.service';
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
 import { ConfirmEstablishmentReactivationUseCase } from '@/core/establishment/company/application/usecases/confirm-reactivation/confirm-establishment-reactivation.usecase';
 import { CreateOpeningHourUseCase } from '@/core/establishment/company/application/usecases/create-opening-hour/create-opening-hour.usecase';
 import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
-import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/update-opening-hour.usecase';
+import { DeleteOpeningHourUseCase } from '@/core/establishment/company/application/usecases/delete-opening-hour/delete-opening-hour.usecase';
 import { FindAllFontsUseCase } from '@/core/establishment/company/application/usecases/find-all-fonts/find-all-fonts.usecase';
 import { FindEstablishmentBySlugUseCase } from '@/core/establishment/company/application/usecases/find-by-slug/find-establishment-by-slug.usecase';
 import { FindOpeningHoursPaginatedUseCase } from '@/core/establishment/company/application/usecases/find-all-opening-hours/find-all-opening-hours.usecase';
@@ -28,6 +29,7 @@ import { UpdateSettingsUseCase } from '@/core/establishment/company/application/
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentController } from '@/core/establishment/company/infra/controllers/establishment.controller';
 import { EstablishmentTypeOrmQuery } from '@/core/establishment/company/infra/database/typeorm/queries/establishment.query';
+import { PendingOrdersTypeOrmQuery } from '@/core/establishment/company/infra/database/typeorm/queries/pending-orders.query';
 import { EstablishmentTypeOrmRepository } from '@/core/establishment/company/infra/database/typeorm/repositories/establishment-typeorm.repository';
 import { EstablishmentThemeSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment-theme.schema';
 import { EstablishmentSchema } from '@/core/establishment/company/infra/database/typeorm/schemas/establishment.schema';
@@ -317,12 +319,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         establishmentRepository: EstablishmentRepository,
         paymentService: PaymentService,
         loggedUserService: LoggedUserService,
+        pendingOrdersQuery: PendingOrdersQuery,
       ) => {
         return new DeactivateAccountUseCase(
           uow,
           establishmentRepository,
           paymentService,
           loggedUserService,
+          pendingOrdersQuery,
         );
       },
       inject: [
@@ -330,7 +334,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
         Providers.PAYMENT_SERVICE,
         Providers.LOGGED_USER_SERVICE,
+        EstablishmentProviders.PENDING_ORDERS_QUERY,
       ],
+    },
+    {
+      provide: EstablishmentProviders.PENDING_ORDERS_QUERY,
+      useClass: PendingOrdersTypeOrmQuery,
     },
     {
       provide: FindOpeningHoursPaginatedUseCase,

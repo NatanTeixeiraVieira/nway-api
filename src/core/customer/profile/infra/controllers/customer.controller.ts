@@ -1,3 +1,4 @@
+import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { DeactivateCustomerAccountUseCase } from '@/core/customer/profile/application/usecases/deactivate-account/deactivate-account.usecase';
 import { FindCustomerProfileUseCase } from '@/core/customer/profile/application/usecases/find-profile/find-customer-profile.usecase';
 import { ForgotPasswordUseCase } from '@/core/customer/profile/application/usecases/forgot-password/forgot-password.usecase';
@@ -42,6 +43,7 @@ import '@fastify/cookie';
 import { FastifyRequest } from 'fastify';
 import { Throttle } from '@nestjs/throttler';
 
+@AuthContext('customer')
 @Controller('customer')
 export class CustomerController {
   constructor(

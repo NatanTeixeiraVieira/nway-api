@@ -15,9 +15,23 @@ export class OrderTypeOrmRepository implements OrderRepository {
   async create(aggregate: Order): Promise<void> {
     const schema = OrderTypeOrmRepositoryMapper.toSchema(aggregate);
 
-    const saved = await this.orderRepository.save(schema);
+    await this.orderRepository.save(schema);
+  }
 
-    aggregate.assignOrderNumber(saved.orderNumber!);
+  // Single atomic statement: the upsert locks the establishment's counter row
+  // until the surrounding transaction commits, so two concurrent checkouts of
+  // the same store serialise here instead of racing for the same number.
+  async nextOrderNumber(establishmentId: Id): Promise<number> {
+    const [{ last_number: lastNumber }] = await this.orderRepository.query(
+      `INSERT INTO establishment_order_sequences (establishment_id, last_number)
+       VALUES ($1, 1)
+       ON CONFLICT (establishment_id)
+       DO UPDATE SET last_number = establishment_order_sequences.last_number + 1
+       RETURNING last_number`,
+      [establishmentId.value],
+    );
+
+    return Number(lastNumber);
   }
 
   async findById(id: Id, establishmentId: Id): Promise<Order | null> {

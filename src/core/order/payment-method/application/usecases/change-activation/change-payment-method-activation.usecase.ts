@@ -100,7 +100,7 @@ export class ChangePaymentMethodActivationUseCase implements UseCase<
     });
 
     await this.uow.do(async () => {
-      await this.paymentMethodRepository.update(paymentMethod);
+      await this.paymentMethodRepository.create(paymentMethod);
     });
 
     return this.paymentMethodOutputMapper.toOutput(paymentMethod);

@@ -5,6 +5,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -44,8 +45,13 @@ export class DeleteProductReviewUseCase implements UseCase<Input, Output> {
       );
     }
 
+    review.delete();
+
+    if (review.hasErrors()) {
+      throw new EntityValidationError(review.notification.toJSON());
+    }
+
     await this.uow.do(async () => {
-      review.delete();
       await this.productReviewRepository.delete(review);
     });
   }

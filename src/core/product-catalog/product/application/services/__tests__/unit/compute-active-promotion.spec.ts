@@ -35,29 +35,45 @@ describe('computeActivePromotion unit tests', () => {
   it('should return null when now is after promotionEndAt', () => {
     const product = makeProduct();
 
+    // 2024-02-01 09:00 in America/Sao_Paulo, a day past the window.
     expect(
-      computeActivePromotion(product, new Date('2024-02-01T00:00:00Z')),
+      computeActivePromotion(product, new Date('2024-02-01T12:00:00Z')),
     ).toBeNull();
   });
 
-  it('should already be active for the whole UTC day the promotion starts on, even if now is earlier in the day than the stored start time', () => {
+  it('should already be active for the whole establishment day the promotion starts on, even if now is earlier in the day than the stored start time', () => {
     const product = makeProduct({
       promotionStartAt: new Date('2024-01-15T15:00:00Z'),
     });
 
+    // 2024-01-15 05:00 in America/Sao_Paulo.
     expect(
-      computeActivePromotion(product, new Date('2024-01-15T02:00:00Z')),
+      computeActivePromotion(product, new Date('2024-01-15T08:00:00Z')),
     ).not.toBeNull();
   });
 
-  it('should still be active for the whole UTC day the promotion ends on, even if now is later in the day than the stored end time', () => {
+  it('should stay active until the end of the last day in the establishment timezone, not until the end of the UTC day', () => {
     const product = makeProduct({
       promotionEndAt: new Date('2024-01-15T08:00:00Z'),
     });
 
+    // 2024-01-15 22:00 in America/Sao_Paulo — already 2024-01-16 in UTC, so
+    // cutting the day at 00:00 UTC would have ended the promotion three hours
+    // early for the establishment.
     expect(
-      computeActivePromotion(product, new Date('2024-01-15T23:00:00Z')),
+      computeActivePromotion(product, new Date('2024-01-16T01:00:00Z')),
     ).not.toBeNull();
+  });
+
+  it('should end once the establishment day is past the last day of the window', () => {
+    const product = makeProduct({
+      promotionEndAt: new Date('2024-01-15T08:00:00Z'),
+    });
+
+    // 2024-01-16 00:30 in America/Sao_Paulo.
+    expect(
+      computeActivePromotion(product, new Date('2024-01-16T03:30:00Z')),
+    ).toBeNull();
   });
 
   it('should compute the final price and discount percent for a percent-type promotion', () => {

@@ -54,7 +54,9 @@ export class OrderTypeOrmRepositoryMapper {
       establishmentPaymentMethodId:
         aggregate.establishmentPaymentMethodId.value,
       observation: aggregate.observation,
-      orderNumber: aggregate.orderNumber ?? undefined,
+      // Assigned by CreateOrderUseCase before the insert; the database no
+      // longer generates it.
+      orderNumber: aggregate.orderNumber!,
       deliveryPostalCode: aggregate.deliveryPostalCode,
       deliveryStreet: aggregate.deliveryStreet,
       deliveryStreetNumber: aggregate.deliveryStreetNumber,

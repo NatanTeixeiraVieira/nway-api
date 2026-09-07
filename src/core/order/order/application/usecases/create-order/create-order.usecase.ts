@@ -127,6 +127,14 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
       throw new NotFoundError(OrderErrorCodeApp.SYSTEM_STATUS_NOT_FOUND);
     }
 
+    // A product can be deactivated between going into the cart and checkout;
+    // add-cart-item only guards the moment it is added.
+    const hasUnavailableItem = cart.items.some((item) => !item.active);
+
+    if (hasUnavailableItem) {
+      throw new ConflictError(OrderErrorCodeApp.PRODUCT_NO_LONGER_AVAILABLE);
+    }
+
     const hasMissingRequiredAnswer = cart.items.some((item) =>
       item.customFields.some((field) => field.required && !field.currentAnswer),
     );
@@ -202,6 +210,10 @@ export class CreateOrderUseCase implements UseCase<Input, CreateOrderOutput> {
       if (newAddress) {
         await this.customerAddressRepository.create(newAddress);
       }
+
+      order.assignOrderNumber(
+        await this.orderRepository.nextOrderNumber(establishmentId),
+      );
 
       await this.orderRepository.create(order);
 

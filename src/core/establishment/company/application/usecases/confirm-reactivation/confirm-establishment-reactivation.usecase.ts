@@ -90,7 +90,7 @@ export class ConfirmEstablishmentReactivationUseCase implements UseCase<
 
     if (!customerId) {
       throw new BadRequestError(
-        EstablishmentErrorCodeApp.SUBSCTIPTION_NOT_FOUND,
+        EstablishmentErrorCodeApp.SUBSCRIPTION_NOT_FOUND,
       );
     }
 
@@ -135,7 +135,7 @@ export class ConfirmEstablishmentReactivationUseCase implements UseCase<
 
     if (!session.url) {
       throw new BadRequestError(
-        EstablishmentErrorCodeApp.SUBSCTIPTION_NOT_FOUND,
+        EstablishmentErrorCodeApp.SUBSCRIPTION_NOT_FOUND,
       );
     }
 

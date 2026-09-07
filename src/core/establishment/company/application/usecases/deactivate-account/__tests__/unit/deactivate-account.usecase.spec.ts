@@ -1,5 +1,6 @@
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { DeactivateAccountUseCase } from '@/core/establishment/company/application/usecases/deactivate-account/deactivate-account.usecase';
+import { PendingOrdersQuery } from '@/core/establishment/company/application/queries/pending-orders.query';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
 import {
@@ -7,6 +8,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { BadRequestError } from '@/shared/application/errors/bad-request-error';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { PaymentService } from '@/shared/application/services/payment.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
@@ -18,6 +20,7 @@ describe('DeactivateAccountUseCase unit tests', () => {
   let establishmentRepository: jest.Mocked<EstablishmentRepository>;
   let paymentService: jest.Mocked<PaymentService>;
   let loggedUserService: jest.Mocked<LoggedUserService>;
+  let pendingOrdersQuery: jest.Mocked<PendingOrdersQuery>;
 
   const makeCollaborator = (): CollaboratorContext => ({
     id: Id.ensure().value,
@@ -54,11 +57,16 @@ describe('DeactivateAccountUseCase unit tests', () => {
       setLoggedUser: jest.fn(),
     } as unknown as jest.Mocked<LoggedUserService>;
 
+    pendingOrdersQuery = {
+      hasPendingOrders: jest.fn().mockResolvedValue(false),
+    } as unknown as jest.Mocked<PendingOrdersQuery>;
+
     sut = new DeactivateAccountUseCase(
       uow,
       establishmentRepository,
       paymentService,
       loggedUserService,
+      pendingOrdersQuery,
     );
   });
 
@@ -78,11 +86,33 @@ describe('DeactivateAccountUseCase unit tests', () => {
       active: true,
     });
     establishmentRepository.findById.mockResolvedValueOnce(establishment);
+    pendingOrdersQuery.hasPendingOrders.mockResolvedValueOnce(false);
 
     await expect(sut.execute()).rejects.toThrow(
-      new BadRequestError(EstablishmentErrorCodeApp.SUBSCTIPTION_NOT_FOUND),
+      new BadRequestError(EstablishmentErrorCodeApp.SUBSCRIPTION_NOT_FOUND),
     );
 
+    expect(paymentService.cancelSubscription).not.toHaveBeenCalled();
+    expect(establishmentRepository.update).not.toHaveBeenCalled();
+  });
+
+  // Takes precedence over the missing-subscription check: it is the only one
+  // of the two the establishment admin can act on.
+  it('should throw ConflictError when the establishment still has orders in flight, even without a subscription', async () => {
+    const establishment = EstablishmentDataBuilder({
+      subscriptionId: null,
+      active: true,
+    });
+    establishmentRepository.findById.mockResolvedValueOnce(establishment);
+    pendingOrdersQuery.hasPendingOrders.mockResolvedValueOnce(true);
+
+    await expect(sut.execute()).rejects.toThrow(
+      new ConflictError(
+        EstablishmentErrorCodeApp.ESTABLISHMENT_HAS_PENDING_ORDERS,
+      ),
+    );
+
+    expect(establishment.active).toBe(true);
     expect(paymentService.cancelSubscription).not.toHaveBeenCalled();
     expect(establishmentRepository.update).not.toHaveBeenCalled();
   });

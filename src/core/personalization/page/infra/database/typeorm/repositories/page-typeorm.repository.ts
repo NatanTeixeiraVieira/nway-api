@@ -1,3 +1,4 @@
+import { toPageSlug } from '@/core/personalization/page/application/services/page-slug.util';
 import { Page } from '@/core/personalization/page/domain/entities/page.aggregate';
 import { PageRepository } from '@/core/personalization/page/domain/repositories/page.repository';
 import { PageTypeOrmRepositoryMapper } from '@/core/personalization/page/infra/database/typeorm/repositories/page-typeorm-repository.mapper';
@@ -33,6 +34,24 @@ export class PageTypeOrmRepository implements PageRepository {
     });
   }
 
+  async existsBySlugAndEstablishmentId(
+    slug: string,
+    establishmentId: Id,
+    excludeId?: Id,
+  ): Promise<boolean> {
+    const pages = await this.pageRepository
+      .createQueryBuilder('p')
+      .select(['p.id', 'p.title'])
+      .where('p.establishmentId = :establishmentId', {
+        establishmentId: establishmentId.value,
+      })
+      .getMany();
+
+    return pages.some(
+      (page) => page.id !== excludeId?.value && toPageSlug(page.title) === slug,
+    );
+  }
+
   async findLastPositionByEstablishmentId(
     establishmentId: Id,
   ): Promise<Page | null> {
@@ -45,6 +64,12 @@ export class PageTypeOrmRepository implements PageRepository {
     if (!pageSchema) return null;
 
     return PageTypeOrmRepositoryMapper.toEntity(pageSchema);
+  }
+
+  async countByEstablishmentId(establishmentId: Id): Promise<number> {
+    return await this.pageRepository.countBy({
+      establishmentId: establishmentId.value,
+    });
   }
 
   async create(aggregate: Page): Promise<void> {

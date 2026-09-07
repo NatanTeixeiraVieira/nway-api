@@ -1,3 +1,4 @@
+import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { CreateProductReviewUseCase } from '@/core/product-catalog/product-review/application/usecases/create/create-product-review.usecase';
 import { DeleteProductReviewUseCase } from '@/core/product-catalog/product-review/application/usecases/delete/delete-product-review.usecase';
 import { FindProductReviewsPaginatedUseCase } from '@/core/product-catalog/product-review/application/usecases/find-by-product/find-product-reviews-paginated.usecase';
@@ -29,6 +30,7 @@ import {
   Query,
 } from '@nestjs/common';
 
+@AuthContext('customer')
 @Controller('product-review')
 export class ProductReviewController {
   constructor(

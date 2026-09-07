@@ -156,7 +156,11 @@ export class Establishment extends AggregateRoot<
     this.validate();
   }
 
-  deactivate(): void {
+  // Self-service deactivation: the establishment drops its own subscription
+  // and goes inactive, and comes back by paying again. Not to be confused with
+  // deactivatePermanently(), the platform-initiated RF031 flow, which is
+  // undone through the e-mail/token reactivation process instead.
+  deactivateBySelf(): void {
     this.props.active = false;
     this.props.payer = null;
     this.props.nextDueDate = null;

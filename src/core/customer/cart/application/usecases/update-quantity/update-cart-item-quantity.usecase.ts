@@ -5,6 +5,7 @@ import {
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
 import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
+import { EntityValidationError } from '@/shared/application/errors/entity-validation-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { UnauthorizedError } from '@/shared/application/errors/unauthorized-error';
 import { UseCase } from '@/shared/application/usecases/use-case';
@@ -46,6 +47,13 @@ export class UpdateCartItemQuantityUseCase implements UseCase<Input, Output> {
       item.increaseQuantity();
     } else {
       item.decreaseQuantity();
+    }
+
+    // The request carries no quantity, so MAX_ITEM_QUANTITY is the only thing
+    // standing between repeated increments and an order line that overflows
+    // the numeric(10,2) column at checkout.
+    if (item.hasErrors()) {
+      throw new EntityValidationError(item.notification.toJSON());
     }
 
     await this.uow.do(async () => {
