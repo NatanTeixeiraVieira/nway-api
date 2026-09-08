@@ -1,30 +1,3 @@
-// E2E ONLY - run with `pnpm e2e:seed` (nway-api), always against .env.test.
-//
-// Seeds the baseline the Playwright suite in the sibling `nway` repo
-// depends on: two establishments (each with a working collaborator login,
-// two products, two delivery-price radius tiers with a deliberate coverage
-// gap, one active + one inactive payment method, and one extra
-// non-cancellable non-final status) and two customers (each with a working
-// login + default address). Idempotent per establishment/customer — an
-// establishment already found by slug is assumed fully seeded already and
-// its whole catalog block is skipped, so re-running against a leftover
-// `test` schema never duplicates rows.
-//
-// This intentionally bypasses RegisterEstablishmentUseCase and
-// RegisterCustomerUseCase: those orchestrate live external calls (CNPJ
-// lookup, postal-code lookup, email-verification send) that have no place
-// in deterministic test seeding. Instead it reuses the same aggregate
-// construction rules the domain's own unit tests use
-// (EstablishmentDataBuilder, ProductDataBuilder) and the same
-// auth-provisioning services the real use cases call
-// (RegisterCollaboratorService, AuthService), so the resulting accounts
-// and rows are indistinguishable from real ones at request time.
-//
-// Deliberately NOT seeded here: promotions (the promotion-price-drift spec
-// needs precise, test-run-relative timing a static seed can't provide —
-// it creates its own promotional product via API instead, per
-// nway/e2e/README.md's "API-driven per-test setup" layer).
-
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -51,6 +24,7 @@ import { PaymentMethodProviders } from '@/core/order/payment-method/application/
 import { StatusProviders } from '@/core/order/status/application/constants/providers';
 import { EstablishmentDataBuilder } from '@/core/establishment/company/domain/testing/helpers/establishment-data-builder';
 import { Payer } from '@/core/establishment/company/domain/vos/payer.vo';
+import { WeekdaysMapper } from '@/core/establishment/company/domain/vos/weekday.vo';
 import { ProductDataBuilder } from '@/core/product-catalog/product/domain/testing/helpers/product-data-builder';
 import { Slug } from '@/core/establishment/company/domain/vos/slug.vo';
 import { Cnpj } from '@/shared/domain/vos/cnpj.vo';
@@ -86,9 +60,6 @@ const BASELINE_OUTPUT_PATH = path.join(
   '../../nway/e2e/.auth/baseline.json',
 );
 
-// Deterministic, valid CNPJ generator (same check-digit algorithm as
-// validateCnpj in src/shared/domain/validators/class-validator-fields.ts)
-// so establishment A/B each get a distinct, passing CNPJ without guessing.
 function buildValidCnpj(base12: string): string {
   const weightsFirst = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   const weightsSecond = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
@@ -306,6 +277,23 @@ async function seedEstablishment(
       `UPDATE collaborators SET email_verified = now() WHERE email = $1`,
       [seed.collaboratorEmail],
     );
+
+    for (const weekdayId of Object.keys(WeekdaysMapper)) {
+      establishment.addOpeningHour({
+        addedBy: collaboratorId!,
+        weekdayId,
+        startDate: '00:00:00',
+        endDate: '23:59:59',
+      });
+    }
+
+    if (establishment.hasErrors()) {
+      throw new Error(
+        `[seed] invalid opening hours for "${seed.slug}": ${JSON.stringify(establishment.notification.toJSON())}`,
+      );
+    }
+
+    await deps.establishmentRepository.update(establishment);
   });
 
   console.log(`[seed] created establishment "${seed.slug}"`);
@@ -431,10 +419,11 @@ async function seedCatalog(
     code: 'pix',
     createdBy,
   });
-  inactivePaymentMethod.changeActivation({ active: false, updatedBy: createdBy });
+  inactivePaymentMethod.changeActivation({
+    active: false,
+    updatedBy: createdBy,
+  });
 
-  // Every real establishment gets exactly these two via
-  // RegisterEstablishmentUseCase's own uow.do block (system status = the
   // default a new order lands in; final status = "delivered"). Without
   // them, create-order.usecase.ts's findSystemStatusByEstablishmentId
   // lookup fails and no order can ever be created — replicated here since
@@ -474,7 +463,9 @@ async function seedCatalog(
     throw new Error(`[seed] invalid product for "${establishment.slug}"`);
   }
   if (activePaymentMethod.hasErrors() || inactivePaymentMethod.hasErrors()) {
-    throw new Error(`[seed] invalid payment method for "${establishment.slug}"`);
+    throw new Error(
+      `[seed] invalid payment method for "${establishment.slug}"`,
+    );
   }
   if (
     systemStatus.hasErrors() ||
@@ -537,9 +528,7 @@ async function seedCustomer(
     uow: UnitOfWork;
   },
 ) {
-  const alreadyExists = await deps.customerRepository.existsByEmail(
-    seed.email,
-  );
+  const alreadyExists = await deps.customerRepository.existsByEmail(seed.email);
 
   if (alreadyExists) {
     const existing = await deps.customerRepository.findByEmail(
@@ -554,6 +543,19 @@ async function seedCustomer(
   if (customer.hasErrors()) {
     throw new Error(
       `[seed] invalid customer "${seed.email}": ${JSON.stringify(customer.notification.toJSON())}`,
+    );
+  }
+
+  // Customer.register() leaves emailVerified null, same as a real signup
+  // before the verification link is clicked — CustomerLoginUseCase gates
+  // login on it, so an e2e customer that skips this can never log in.
+  const verificationToken = randomUUID();
+  customer.requestEmailVerification(verificationToken);
+  customer.confirmEmailVerification(verificationToken);
+
+  if (customer.hasErrors()) {
+    throw new Error(
+      `[seed] failed to verify email for "${seed.email}": ${JSON.stringify(customer.notification.toJSON())}`,
     );
   }
 
