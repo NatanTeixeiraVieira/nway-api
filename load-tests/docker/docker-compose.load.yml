@@ -1,0 +1,33 @@
+# Standalone load-generator, isolated from both the API process (runs on
+# the host, see ../../README.md) and the main docker-compose.yaml stack.
+# Run from nway-api/:
+#   docker compose -f load-tests/docker/docker-compose.load.yml run --rm load-generator <cmd>
+# Examples:
+#   ... run --rm load-generator artillery run scenarios/product-search.yml
+#   ... run --rm load-generator ts-node concurrency/set-default-address.concurrency.ts
+services:
+  load-generator:
+    build:
+      context: ../..
+      dockerfile: load-tests/docker/Dockerfile
+    env_file:
+      - ../../.env.loadtest
+    environment:
+      # .env.loadtest points DB_HOST/PORT at localhost for host-run scripts
+      # (pnpm loadtest:seed, concurrency scripts). Inside this container
+      # "localhost" is the container itself, so both are overridden here to
+      # reach the host machine instead.
+      - DB_HOST=host.docker.internal
+      - API_BASE_URL=http://host.docker.internal:3335/api/v1
+    extra_hosts:
+      # host.docker.internal already resolves natively on Docker Desktop;
+      # kept explicit so this also works on a plain Docker Engine host
+      # (Linux without Docker Desktop), where it doesn't by default.
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - ../../load-tests:/load-tests
+      - load_generator_node_modules:/load-tests/node_modules
+    working_dir: /load-tests
+
+volumes:
+  load_generator_node_modules:

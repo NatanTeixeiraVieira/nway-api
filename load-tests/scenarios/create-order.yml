@@ -1,0 +1,68 @@
+# Priority: max (write, multi-table transaction, order_number generation
+# under the ON CONFLICT DO UPDATE pattern — see
+# load-tests/concurrency/order-number.concurrency.ts for the dedicated
+# correctness test; this file measures throughput only).
+# POST /customer/orders — customer auth. Requires the postal-code stub
+# server (pnpm loadtest:postal-stub) running — see load-tests/README.md.
+#
+# Uses PRE-authenticated sessions (setup/pre-authenticate.ts) instead of
+# logging in per iteration, and is capped at 1 req/s — none of the routes
+# in this flow (cart/items, payment-methods, orders) have a route-level
+# @Throttle override, so they all inherit the app's global default (120
+# req/60s per route per IP, app.module.ts, hardcoded). See README's
+# "Known findings" for the full explanation of both constraints.
+config:
+  target: 'http://host.docker.internal:3335/api/v1'
+  payload:
+    - path: '../seed/customer-sessions.csv'
+      fields: ['email', 'cookie']
+      order: random
+      skipHeader: true
+    - path: '../seed/establishments.csv'
+      fields: ['establishmentId']
+      order: random
+      skipHeader: true
+  # Note: Cookie is set per-request below, not via config.defaults.headers
+  # — this Artillery version doesn't template payload-sourced variables
+  # correctly inside `defaults`.
+  phases:
+    - name: warm-up
+      duration: 30
+      arrivalRate: 1
+    - name: sustained
+      duration: 150
+      arrivalRate: 1
+  plugins:
+    ensure:
+      thresholds:
+        - 'http.response_time.p95': 800
+        - 'http.response_time.p99': 1500
+
+scenarios:
+  - name: checkout
+    flow:
+      - get:
+          url: '/product/establishment/{{ establishmentId }}/search?page=1&limit=1'
+          capture:
+            - json: '$.items[0].id'
+              as: productId
+      - post:
+          url: '/customer/cart/items'
+          headers:
+            Cookie: '{{ cookie }}'
+          json:
+            productId: '{{ productId }}'
+            quantity: 1
+      - get:
+          url: '/customer/payment-methods'
+          headers:
+            Cookie: '{{ cookie }}'
+          capture:
+            - json: '$.items[0].id'
+              as: paymentMethodId
+      - post:
+          url: '/customer/orders'
+          headers:
+            Cookie: '{{ cookie }}'
+          json:
+            establishmentPaymentMethodId: '{{ paymentMethodId }}'

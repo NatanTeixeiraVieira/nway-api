@@ -1,0 +1,52 @@
+# Priority: max (write, DB-level unique-constraint race — see
+# load-tests/README.md and load-tests/concurrency/toggle-favorite.concurrency.ts
+# for the dedicated correctness test; this file measures throughput only).
+# POST /customer/favorites/items/:productId/toggle — customer auth.
+#
+# Uses PRE-authenticated sessions (setup/pre-authenticate.ts) instead of
+# logging in per iteration — /customer/login is throttled to 5 req/60s per
+# IP (customer.controller.ts:70), so an inline login here would just
+# measure 429s at any real arrival rate. Run
+# `pnpm --dir load-tests exec ts-node setup/pre-authenticate.ts` first.
+config:
+  target: 'http://host.docker.internal:3335/api/v1'
+  payload:
+    - path: '../seed/customer-sessions.csv'
+      fields: ['email', 'cookie']
+      order: random
+      skipHeader: true
+    - path: '../seed/establishments.csv'
+      fields: ['establishmentId']
+      order: random
+      skipHeader: true
+  # Note: Cookie is set per-request below, not via config.defaults.headers
+  # — this Artillery version doesn't template payload-sourced variables
+  # correctly inside `defaults`.
+  # Capped at 1 req/s — no route-level @Throttle override on
+  # favorites/toggle, inherits the app's global default (120 req/60s per
+  # route per IP, app.module.ts, hardcoded). See README's "Known findings".
+  phases:
+    - name: warm-up
+      duration: 30
+      arrivalRate: 1
+    - name: sustained
+      duration: 150
+      arrivalRate: 1
+  plugins:
+    ensure:
+      thresholds:
+        - 'http.response_time.p95': 250
+        - 'http.response_time.p99': 500
+
+scenarios:
+  - name: toggle favorite
+    flow:
+      - get:
+          url: '/product/establishment/{{ establishmentId }}/search?page=1&limit=1'
+          capture:
+            - json: '$.items[0].id'
+              as: productId
+      - post:
+          url: '/customer/favorites/items/{{ productId }}/toggle'
+          headers:
+            Cookie: '{{ cookie }}'

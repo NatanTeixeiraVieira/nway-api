@@ -1,0 +1,32 @@
+# Priority: max (high-volume public read, ILIKE search — see
+# load-tests/README.md). GET /establishment/search — public, no auth.
+#
+# Capped at 1 req/s — no route-level @Throttle override, inherits the
+# app's global default (120 req/60s per route per IP, app.module.ts,
+# hardcoded). See product-search.yml's header comment / README's "Known
+# findings" for the full explanation.
+config:
+  target: 'http://host.docker.internal:3335/api/v1'
+  payload:
+    - path: '../seed/search-terms.csv'
+      fields: ['term']
+      order: random
+      skipHeader: true
+  phases:
+    - name: warm-up
+      duration: 30
+      arrivalRate: 1
+    - name: sustained
+      duration: 180
+      arrivalRate: 1
+  plugins:
+    ensure:
+      thresholds:
+        - 'http.response_time.p95': 300
+        - 'http.response_time.p99': 600
+
+scenarios:
+  - name: search establishments
+    flow:
+      - get:
+          url: '/establishment/search?search={{ term }}&page=1&limit=20'

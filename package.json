@@ -32,7 +32,15 @@
     "migration-run:test": "npx dotenv-cli -e .env.test -- ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./src/shared/infra/database/typeorm/cli.ts migration:run",
     "migration-generate:dev": "npx dotenv-cli -e .env.development -- ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./src/shared/infra/database/typeorm/cli.ts migration:generate ./src/$npm_config_module/infra/database/typeorm/migrations/$npm_config_name",
     "migration-create:dev": "npx dotenv-cli -e .env.development -- ./node_modules/typeorm/cli.js migration:create ./src/$npm_config_module/infra/database/typeorm/migrations/$npm_config_name",
-    "migration-revert:dev": "npx dotenv-cli -e .env.development -- ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./src/shared/infra/database/typeorm/cli.ts migration:revert"
+    "migration-revert:dev": "npx dotenv-cli -e .env.development -- ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./src/shared/infra/database/typeorm/cli.ts migration:revert",
+    "loadtest:postal-stub": "npx dotenv-cli -e .env.loadtest -- ts-node ./load-tests/setup/postal-code-stub-server.ts",
+    "loadtest:wait-for-postgres": "npx dotenv-cli -e .env.loadtest -- ts-node ./load-tests/setup/wait-for-postgres-loadtest.ts",
+    "loadtest:reset-schema": "npx dotenv-cli -e .env.loadtest -- ts-node ./load-tests/setup/reset-schema-loadtest.ts",
+    "loadtest:reset-keycloak": "npx dotenv-cli -e .env.loadtest -- ts-node -r tsconfig-paths/register ./load-tests/setup/reset-keycloak-loadtest.ts",
+    "migration-run:loadtest": "npx dotenv-cli -e .env.loadtest -- ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./src/shared/infra/database/typeorm/cli.ts migration:run",
+    "loadtest:seed": "npx dotenv-cli -e .env.loadtest -- ts-node --project ./tsconfig.json -r tsconfig-paths/register ./load-tests/seed/load-seed.ts",
+    "loadtest:prepare": "pnpm containers:dev && pnpm loadtest:wait-for-postgres && pnpm loadtest:reset-schema && pnpm loadtest:reset-keycloak && pnpm migration-run:loadtest && pnpm loadtest:seed",
+    "loadtest:start": "npx dotenv-cli -e .env.loadtest -- nest start"
   },
   "dependencies": {
     "@casl/ability": "^6.8.0",

@@ -1,0 +1,18 @@
+{
+  // seed/load-seed.ts needs the *root* tsconfig.json (for its `@/` path
+  // alias into ../src) — ts-node resolves config by walking up from the
+  // entry file's own directory, so without an explicit
+  // `--project ./tsconfig.json` on that one script (see package.json's
+  // "loadtest:seed"), this file would shadow the root config for it too.
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2021",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "resolveJsonModule": true,
+    "outDir": "./dist"
+  },
+  "exclude": ["node_modules", "dist", "seed"]
+}

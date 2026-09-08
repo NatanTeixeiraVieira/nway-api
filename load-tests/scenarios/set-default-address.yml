@@ -1,0 +1,49 @@
+# Priority: max (write, real race condition confirmed under true
+# concurrency by load-tests/concurrency/set-default-address.concurrency.ts
+# — this file measures throughput only, at realistic non-colliding
+# arrival rates, not the race itself).
+# PATCH /customer/addresses/:id/default — customer auth.
+#
+# Uses PRE-authenticated sessions (setup/pre-authenticate.ts) instead of
+# logging in per iteration — see favorite-toggle.yml's header comment for
+# why (the login endpoint's 5-req/60s throttle).
+config:
+  target: 'http://host.docker.internal:3335/api/v1'
+  payload:
+    - path: '../seed/customer-sessions.csv'
+      fields: ['email', 'cookie']
+      order: random
+      skipHeader: true
+  # Note: Cookie is set per-request below, not via config.defaults.headers
+  # — this Artillery version doesn't template payload-sourced variables
+  # correctly inside `defaults`.
+  # Capped at 1 req/s — no route-level @Throttle override, inherits the
+  # app's global default (120 req/60s per route per IP, app.module.ts,
+  # hardcoded). See README's "Known findings".
+  phases:
+    - name: warm-up
+      duration: 30
+      arrivalRate: 1
+    - name: sustained
+      duration: 150
+      arrivalRate: 1
+  plugins:
+    ensure:
+      thresholds:
+        - 'http.response_time.p95': 250
+        - 'http.response_time.p99': 500
+
+scenarios:
+  - name: set default address
+    flow:
+      - get:
+          url: '/customer/addresses'
+          headers:
+            Cookie: '{{ cookie }}'
+          capture:
+            - json: '$.items[0].id'
+              as: addressId
+      - patch:
+          url: '/customer/addresses/{{ addressId }}/default'
+          headers:
+            Cookie: '{{ cookie }}'

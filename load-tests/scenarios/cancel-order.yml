@@ -1,0 +1,78 @@
+# Priority: max (write — see
+# load-tests/concurrency/cancel-order.concurrency.ts for the dedicated
+# correctness/duplicate-event test; this file measures throughput only).
+# PUT /customer/orders/:id/cancel — customer auth. Each VU creates its own
+# order first (cancel needs something cancelable), so this scenario also
+# exercises checkout once per iteration — expect combined latency.
+#
+# Uses PRE-authenticated sessions (setup/pre-authenticate.ts) instead of
+# logging in per iteration, and is capped at 1 req/s — none of the routes
+# in this flow have a route-level @Throttle override, so they all inherit
+# the app's global default (120 req/60s per route per IP, app.module.ts,
+# hardcoded). See README's "Known findings" for the full explanation of
+# both constraints. Leave at least ~60s after running create-order.yml
+# before this one — they share the same /customer/orders throttle bucket.
+config:
+  target: 'http://host.docker.internal:3335/api/v1'
+  payload:
+    - path: '../seed/customer-sessions.csv'
+      fields: ['email', 'cookie']
+      order: random
+      skipHeader: true
+    - path: '../seed/establishments.csv'
+      fields: ['establishmentId']
+      order: random
+      skipHeader: true
+  # Note: Cookie is set per-request below, not via config.defaults.headers
+  # — this Artillery version doesn't template payload-sourced variables
+  # correctly inside `defaults`.
+  phases:
+    - name: warm-up
+      duration: 30
+      arrivalRate: 1
+    - name: sustained
+      duration: 90
+      arrivalRate: 1
+  plugins:
+    ensure:
+      thresholds:
+        - 'http.response_time.p95': 400
+        - 'http.response_time.p99': 800
+
+scenarios:
+  - name: checkout then cancel
+    flow:
+      - get:
+          url: '/product/establishment/{{ establishmentId }}/search?page=1&limit=1'
+          capture:
+            - json: '$.items[0].id'
+              as: productId
+      - post:
+          url: '/customer/cart/items'
+          headers:
+            Cookie: '{{ cookie }}'
+          json:
+            productId: '{{ productId }}'
+            quantity: 1
+      - get:
+          url: '/customer/payment-methods'
+          headers:
+            Cookie: '{{ cookie }}'
+          capture:
+            - json: '$.items[0].id'
+              as: paymentMethodId
+      - post:
+          url: '/customer/orders'
+          headers:
+            Cookie: '{{ cookie }}'
+          json:
+            establishmentPaymentMethodId: '{{ paymentMethodId }}'
+          capture:
+            - json: '$.id'
+              as: orderId
+      - put:
+          url: '/customer/orders/{{ orderId }}/cancel'
+          headers:
+            Cookie: '{{ cookie }}'
+          json:
+            reason: 'load-test cancellation'

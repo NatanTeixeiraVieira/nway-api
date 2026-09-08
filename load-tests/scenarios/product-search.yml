@@ -1,0 +1,42 @@
+# Priority: max (high-volume public read, ILIKE search + price/category
+# filters — see load-tests/README.md for the endpoint's full risk profile).
+# GET /product/establishment/:establishmentId/search — public, no auth.
+#
+# Capped at 1 req/s (integer — Artillery rounds fractional arrivalRate up
+# per-second internally, so anything above 1 risks tipping over): this
+# route has no route-level @Throttle override, so it inherits the app's
+# global default (ThrottlerModule.forRoot in app.module.ts, 120 req/60s
+# per route per IP — hardcoded, not env-configurable). Since every request
+# here comes from one IP, that's a hard ~2 req/s ceiling; going higher
+# just measures 429s, not the endpoint. Confirmed as the dominant
+# bottleneck for this route from a single-IP generator — see README's
+# "Known findings".
+config:
+  target: 'http://host.docker.internal:3335/api/v1'
+  payload:
+    - path: '../seed/establishments.csv'
+      fields: ['establishmentId']
+      order: random
+      skipHeader: true
+    - path: '../seed/search-terms.csv'
+      fields: ['term']
+      order: random
+      skipHeader: true
+  phases:
+    - name: warm-up
+      duration: 30
+      arrivalRate: 1
+    - name: sustained
+      duration: 180
+      arrivalRate: 1
+  plugins:
+    ensure:
+      thresholds:
+        - 'http.response_time.p95': 300
+        - 'http.response_time.p99': 600
+
+scenarios:
+  - name: search products
+    flow:
+      - get:
+          url: '/product/establishment/{{ establishmentId }}/search?search={{ term }}&page=1&limit=20'

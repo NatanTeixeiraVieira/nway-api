@@ -1,0 +1,28 @@
+{
+  "name": "nway-load-tests",
+  "version": "0.0.1",
+  "description": "Standalone load-generator project for nway-api — runs isolated from the API process/container. Not part of the main nway-api build or dependency tree.",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "concurrency:address": "ts-node concurrency/set-default-address.concurrency.ts",
+    "concurrency:favorite": "ts-node concurrency/toggle-favorite.concurrency.ts",
+    "concurrency:order-number": "ts-node concurrency/order-number.concurrency.ts",
+    "concurrency:cancel-order": "ts-node concurrency/cancel-order.concurrency.ts",
+    "websocket:fanout": "ts-node websocket/orders-fanout.ts",
+    "print-collaborator-cookie": "ts-node setup/print-collaborator-cookie.ts",
+    "artillery": "artillery"
+  },
+  "dependencies": {
+    "artillery": "2.0.34",
+    "dotenv": "17.2.3",
+    "pg": "8.16.3",
+    "socket.io-client": "4.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.0",
+    "@types/pg": "8.16.0",
+    "ts-node": "10.9.2",
+    "typescript": "5.6.3"
+  }
+}

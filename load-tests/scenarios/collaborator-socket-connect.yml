@@ -1,0 +1,33 @@
+# Priority: high (WebSocket connection volume — how many concurrent
+# collaborator sockets the orders gateway can hold in the same room, NOT
+# fan-out correctness; see load-tests/websocket/orders-fanout.ts for that).
+#
+# Artillery's built-in Socket.IO engine only sends `extraHeaders` (needed
+# here for the `establishment_access_token` cookie) when the `polling`
+# transport is used — see https://www.artillery.io/docs/reference/engines/socketio.
+# The access-token cookie is obtained once, outside Artillery, via
+# `setup/print-collaborator-cookie.ts` and passed in as the
+# LOAD_TEST_COLLABORATOR_COOKIE env var (the dedicated concurrency-fixture
+# collaborator — see load-tests/README.md).
+config:
+  target: 'http://host.docker.internal:3335'
+  socketio:
+    path: '/socket.io'
+    extraHeaders:
+      Cookie: '{{ $processEnvironment.LOAD_TEST_COLLABORATOR_COOKIE }}'
+  phases:
+    - name: round-10
+      duration: 20
+      arrivalCount: 10
+    - name: round-50
+      duration: 20
+      arrivalCount: 50
+    - name: round-100
+      duration: 20
+      arrivalCount: 100
+
+scenarios:
+  - name: hold a connection open
+    engine: socketio
+    flow:
+      - think: 15
