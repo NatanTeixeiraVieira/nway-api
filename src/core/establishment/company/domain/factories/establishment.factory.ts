@@ -72,7 +72,7 @@ export class EstablishmentFactory {
     const theme = this.createTheme({
       primaryColor: new Color('#3B82F6'),
       secondaryColor: new Color('#F1F5F9'),
-      accentColor: new Color('#E0EAFF'),
+      accentColor: new Color('#3B82F6'),
       backgroundColor: new Color('#FAFAFA'),
       surfaceColor: new Color('#FFFFFF'),
       textPrimaryColor: new Color('#1E293B'),
@@ -189,7 +189,7 @@ export class EstablishmentFactory {
     return new Theme({
       primaryColor: theme?.primaryColor ?? new Color('#3B82F6'),
       secondaryColor: theme?.secondaryColor ?? new Color('#F1F5F9'),
-      accentColor: theme?.accentColor ?? new Color('#E0EAFF'),
+      accentColor: theme?.accentColor ?? new Color('#3B82F6'),
       backgroundColor: theme?.backgroundColor ?? new Color('#FAFAFA'),
       surfaceColor: theme?.surfaceColor ?? new Color('#FFFFFF'),
       textPrimaryColor: theme?.textPrimaryColor ?? new Color('#1E293B'),

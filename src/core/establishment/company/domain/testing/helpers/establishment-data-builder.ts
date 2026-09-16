@@ -80,7 +80,7 @@ export function ThemeDataBuilder(props?: Partial<Theme>): Theme {
   return Theme.ensure({
     primaryColor: Color.ensure('#3B82F6'),
     secondaryColor: Color.ensure('#F1F5F9'),
-    accentColor: Color.ensure('#E0EAFF'),
+    accentColor: Color.ensure('#3B82F6'),
     backgroundColor: Color.ensure('#FAFAFA'),
     surfaceColor: Color.ensure('#FFFFFF'),
     textPrimaryColor: Color.ensure('#1E293B'),
