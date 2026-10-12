@@ -8,6 +8,7 @@ import { RegisterCollaboratorService } from '@/core/establishment/collaborator/a
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
 import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
 import { DeleteCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/delete/delete-collaborator.usecase';
+import { FindCollaboratorMeUseCase } from '@/core/establishment/collaborator/application/usecases/find-me/find-collaborator-me.usecase';
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { ForgotPasswordUseCase } from '@/core/establishment/collaborator/application/usecases/forgot-password/forgot-password.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
@@ -217,6 +218,25 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       inject: [
         CollaboratorProviders.COLLABORATOR_QUERY,
         Providers.LOGGED_USER_SERVICE,
+      ],
+    },
+    {
+      provide: FindCollaboratorMeUseCase,
+      useFactory: (
+        collaboratorRepository: CollaboratorRepository,
+        loggedUserService: LoggedUserService,
+        collaboratorOutputMapper: CollaboratorOutputMapper,
+      ) => {
+        return new FindCollaboratorMeUseCase(
+          collaboratorRepository,
+          loggedUserService,
+          collaboratorOutputMapper,
+        );
+      },
+      inject: [
+        CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        Providers.LOGGED_USER_SERVICE,
+        CollaboratorOutputMapper,
       ],
     },
     {

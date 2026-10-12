@@ -1,6 +1,7 @@
 import { CheckEmailUseCase } from '@/core/establishment/collaborator/application/usecases/check-email/check-email.usecase';
 import { CreateCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/create/create-collaborator.usecase';
 import { DeleteCollaboratorUseCase } from '@/core/establishment/collaborator/application/usecases/delete/delete-collaborator.usecase';
+import { FindCollaboratorMeUseCase } from '@/core/establishment/collaborator/application/usecases/find-me/find-collaborator-me.usecase';
 import { FindCollaboratorsPaginatedUseCase } from '@/core/establishment/collaborator/application/usecases/find-paginated/find-collaborators-paginated.usecase';
 import { ForgotPasswordUseCase } from '@/core/establishment/collaborator/application/usecases/forgot-password/forgot-password.usecase';
 import { CollaboratorLoginUseCase } from '@/core/establishment/collaborator/application/usecases/login/collaborator-login.usecase';
@@ -12,6 +13,7 @@ import { UpdateCollaboratorUseCase } from '@/core/establishment/collaborator/app
 import { CollaboratorCheckEmailDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-check-email-doc-response.decorator';
 import { CollaboratorCreateDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-create-doc-response.decorator';
 import { CollaboratorDeleteDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-delete-doc-response.decorator';
+import { CollaboratorFindMeDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-find-me-doc-response.decorator';
 import { CollaboratorForgotPasswordDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-forgot-password-doc-response.decorator';
 import { CollaboratorLoginDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-login-doc-response.decorator';
 import { CollaboratorLogoutDocResponse } from '@/core/establishment/collaborator/infra/decorators/collaborator-logout-doc-response.decorator';
@@ -27,6 +29,7 @@ import { ResendVerifyEmailCodeDto } from '@/core/establishment/collaborator/infr
 import { CollaboratorResetPasswordDto } from '@/core/establishment/collaborator/infra/dtos/reset-password.dto';
 import { UpdateCollaboratorDto } from '@/core/establishment/collaborator/infra/dtos/update-collaborator.dto';
 import { CreateCollaboratorPresenter } from '@/core/establishment/collaborator/infra/presenters/create-collaborator.presenter';
+import { FindCollaboratorMePresenter } from '@/core/establishment/collaborator/infra/presenters/find-collaborator-me.presenter';
 import { FindCollaboratorsPaginatedPresenter } from '@/core/establishment/collaborator/infra/presenters/find-collaborators-paginated.presenter';
 import { CookiesConstants } from '@/shared/application/auth/constants/cookies';
 import { Permissions } from '@/shared/domain/auth/permissions/permissions';
@@ -58,6 +61,7 @@ import { Throttle } from '@nestjs/throttler';
 export class CollaboratorController {
   constructor(
     private readonly findCollaboratorsPaginatedUseCase: FindCollaboratorsPaginatedUseCase,
+    private readonly findCollaboratorMeUseCase: FindCollaboratorMeUseCase,
     private readonly checkEmailUseCase: CheckEmailUseCase,
     private readonly collaboratorLoginUseCase: CollaboratorLoginUseCase,
     private readonly collaboratorLogoutUseCase: CollaboratorLogoutUseCase,
@@ -79,6 +83,13 @@ export class CollaboratorController {
       pagination: paginationQuery,
     });
     return new FindCollaboratorsPaginatedPresenter(output);
+  }
+
+  @CollaboratorFindMeDocResponse()
+  @Get('/me')
+  async findMe(): Promise<FindCollaboratorMePresenter> {
+    const output = await this.findCollaboratorMeUseCase.execute();
+    return new FindCollaboratorMePresenter(output);
   }
 
   @CollaboratorCreateDocResponse()
