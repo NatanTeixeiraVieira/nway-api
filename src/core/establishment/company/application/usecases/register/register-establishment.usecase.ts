@@ -144,7 +144,10 @@ export class RegisterEstablishmentUseCase implements UseCase<
 
     const plan = await this.planQuery.findFirst();
 
-    const city = await this.findCityByNames(postalCodeInfos.city);
+    const city = await this.findCityByNameAndUf(
+      postalCodeInfos.city,
+      postalCodeInfos.uf,
+    );
 
     return Establishment.register({
       postalCode: input.postalCode,
@@ -167,8 +170,11 @@ export class RegisterEstablishmentUseCase implements UseCase<
     });
   }
 
-  private async findCityByNames(cityName: string): Promise<City> {
-    const city = await this.cityQuery.findByName(cityName);
+  private async findCityByNameAndUf(
+    cityName: string,
+    uf: string,
+  ): Promise<City> {
+    const city = await this.cityQuery.findByNameAndUf(cityName, uf);
 
     if (!city) {
       throw new NotFoundError(ErrorCodeApp.CITY_NOT_FOUND);

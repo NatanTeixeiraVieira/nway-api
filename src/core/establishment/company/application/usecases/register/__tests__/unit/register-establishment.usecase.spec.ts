@@ -72,7 +72,7 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
     } as unknown as jest.Mocked<PlanQuery>;
 
     cityQuery = {
-      findByName: jest
+      findByNameAndUf: jest
         .fn()
         .mockResolvedValue(
           new City({ name: 'São Paulo', stateId: Id.ensure() }),
@@ -175,11 +175,33 @@ describe('RegisterEstablishmentUseCase unit tests', () => {
       new NotFoundError(EstablishmentErrorCodeApp.POSTAL_CODE_NOT_FOUND),
     );
 
-    expect(cityQuery.findByName).not.toHaveBeenCalled();
+    expect(cityQuery.findByNameAndUf).not.toHaveBeenCalled();
+  });
+
+  it('should resolve the city by name and UF so same-named cities in other states are not matched', async () => {
+    postalCodeService.findInfosByPostalCode.mockResolvedValueOnce({
+      postalCode: '74000000',
+      uf: 'GO',
+      state: 'Goiás',
+      city: 'Santa Helena',
+      neighborhood: 'Centro',
+      street: 'Rua 1',
+      location: { coordinates: { longitude: '-49.2', latitude: '-16.6' } },
+    });
+    const establishment = EstablishmentDataBuilder();
+    jest.spyOn(Establishment, 'register').mockReturnValue(establishment);
+    jest.spyOn(establishment, 'hasErrors').mockReturnValue(false);
+
+    await sut.execute(validInput());
+
+    expect(cityQuery.findByNameAndUf).toHaveBeenCalledWith(
+      'Santa Helena',
+      'GO',
+    );
   });
 
   it('should throw NotFoundError when the resolved city cannot be found', async () => {
-    cityQuery.findByName.mockResolvedValueOnce(null);
+    cityQuery.findByNameAndUf.mockResolvedValueOnce(null);
 
     await expect(sut.execute(validInput())).rejects.toThrow(
       new NotFoundError(ErrorCodeApp.CITY_NOT_FOUND),

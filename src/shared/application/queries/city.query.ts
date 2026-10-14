@@ -8,6 +8,6 @@ export type FindAllCitiesByState = {
 
 export interface CityQuery {
   findById(id: Id): Promise<City | null>;
-  findByName(name: string): Promise<City | null>;
+  findByNameAndUf(name: string, uf: string): Promise<City | null>;
   findAllByStateId(stateId: string): Promise<[FindAllCitiesByState[], number]>;
 }

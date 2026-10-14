@@ -30,11 +30,12 @@ export class CityTypeOrmQuery implements CityQuery {
     });
   }
 
-  async findByName(name: string): Promise<City | null> {
+  // Municipality names repeat across states, so the name alone is ambiguous.
+  async findByNameAndUf(name: string, uf: string): Promise<City | null> {
     const schema = await this.cityQuery.findOne({
       select: ['id', 'name', 'state'],
       relations: ['state'],
-      where: { name },
+      where: { name, state: { uf } },
     });
 
     if (!schema) return null;

@@ -152,7 +152,7 @@ describe('CreateOrderUseCase unit tests', () => {
 
     cityQuery = {
       findById: jest.fn(),
-      findByName: jest.fn(),
+      findByNameAndUf: jest.fn(),
     } as unknown as jest.Mocked<CityQuery>;
 
     cartDeliveryQuoteService = {
