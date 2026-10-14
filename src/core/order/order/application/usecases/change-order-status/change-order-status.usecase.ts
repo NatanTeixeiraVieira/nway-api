@@ -1,5 +1,6 @@
 import { OrderErrorCodeApp } from '@/core/order/order/application/error/code/order-error-code-app';
 import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
+import { orderTransitionConflict } from '@/core/order/order/application/services/order-transition-conflict';
 import { OrderRepository } from '@/core/order/order/domain/repositories/order.repository';
 import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import {
@@ -78,15 +79,25 @@ export class ChangeOrderStatusUseCase implements UseCase<Input, Output> {
       throw new ConflictError(OrderErrorCodeApp.FINAL_STATUS_REQUIRES_FINISH);
     }
 
+    const previousStatusId = order.statusId;
+
     order.changeStatus(status.id);
 
     if (order.hasErrors()) {
       throw new EntityValidationError(order.notification.toJSON());
     }
 
-    await this.uow.do(async () => {
-      await this.orderRepository.update(order);
-    });
+    const changed = await this.uow.do(() =>
+      this.orderRepository.tryChangeStatus(order, previousStatusId),
+    );
+
+    if (!changed) {
+      throw await orderTransitionConflict(
+        this.orderRepository,
+        order.id,
+        loggedUser.establishmentId,
+      );
+    }
 
     this.orderEventsService.emitOrderStatusChanged(
       loggedUser.establishmentId.value,

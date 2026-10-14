@@ -42,6 +42,7 @@ describe('CancelOrdersBySuspensionService unit tests', () => {
     orderRepository = {
       findActiveByEstablishmentId: jest.fn(),
       update: jest.fn(),
+      tryCancelBySystem: jest.fn().mockResolvedValue(true),
       create: jest.fn(),
       findById: jest.fn(),
       findByIdAndCustomerId: jest.fn(),
@@ -89,8 +90,8 @@ describe('CancelOrdersBySuspensionService unit tests', () => {
       establishmentId,
       finalStatus.id,
     );
-    expect(orderRepository.update).toHaveBeenCalledTimes(2);
-    for (const [updatedOrder] of orderRepository.update.mock.calls) {
+    expect(orderRepository.tryCancelBySystem).toHaveBeenCalledTimes(2);
+    for (const [updatedOrder] of orderRepository.tryCancelBySystem.mock.calls) {
       expect(updatedOrder.canceledAt).not.toBeNull();
       expect(updatedOrder.cancelationSource).toBe('system');
     }
@@ -103,10 +104,26 @@ describe('CancelOrdersBySuspensionService unit tests', () => {
       OrderDataBuilder({ establishmentId, statusId: Id.ensure() }),
     ];
     orderRepository.findActiveByEstablishmentId.mockResolvedValue(orders);
-    orderRepository.update.mockRejectedValueOnce(new Error('db down'));
+    orderRepository.tryCancelBySystem.mockRejectedValueOnce(
+      new Error('db down'),
+    );
 
     await sut.execute(establishmentId);
 
-    expect(orderRepository.update).toHaveBeenCalledTimes(2);
+    expect(orderRepository.tryCancelBySystem).toHaveBeenCalledTimes(2);
+  });
+
+  it('should skip the event and the customer e-mail for an order that was closed concurrently', async () => {
+    const orders = [
+      OrderDataBuilder({ establishmentId, statusId: Id.ensure() }),
+      OrderDataBuilder({ establishmentId, statusId: Id.ensure() }),
+    ];
+    orderRepository.findActiveByEstablishmentId.mockResolvedValue(orders);
+    orderRepository.tryCancelBySystem.mockResolvedValueOnce(false);
+
+    await sut.execute(establishmentId);
+
+    expect(orderEventsService.emitOrderCanceled).toHaveBeenCalledTimes(1);
+    expect(mailService.sendMail).toHaveBeenCalledTimes(1);
   });
 });

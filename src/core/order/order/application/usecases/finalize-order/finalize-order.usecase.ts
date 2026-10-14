@@ -1,5 +1,6 @@
 import { OrderErrorCodeApp } from '@/core/order/order/application/error/code/order-error-code-app';
 import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
+import { orderTransitionConflict } from '@/core/order/order/application/services/order-transition-conflict';
 import { OrderRepository } from '@/core/order/order/domain/repositories/order.repository';
 import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import {
@@ -65,15 +66,25 @@ export class FinalizeOrderUseCase implements UseCase<Input, Output> {
       throw new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_FINISHED);
     }
 
+    const previousStatusId = order.statusId;
+
     order.finish(finalStatus.id);
 
     if (order.hasErrors()) {
       throw new EntityValidationError(order.notification.toJSON());
     }
 
-    await this.uow.do(async () => {
-      await this.orderRepository.update(order);
-    });
+    const finished = await this.uow.do(() =>
+      this.orderRepository.tryFinish(order, previousStatusId),
+    );
+
+    if (!finished) {
+      throw await orderTransitionConflict(
+        this.orderRepository,
+        order.id,
+        loggedUser.establishmentId,
+      );
+    }
 
     this.orderEventsService.emitOrderFinished(
       loggedUser.establishmentId.value,

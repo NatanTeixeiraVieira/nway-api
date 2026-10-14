@@ -56,6 +56,7 @@ describe('FinalizeOrderUseCase unit tests', () => {
       create: jest.fn(),
       findById: jest.fn(),
       update: jest.fn(),
+      tryFinish: jest.fn().mockResolvedValue(true),
     } as unknown as jest.Mocked<OrderRepository>;
 
     statusRepository = {
@@ -98,7 +99,7 @@ describe('FinalizeOrderUseCase unit tests', () => {
     expect(
       statusRepository.findFinalStatusByEstablishmentId,
     ).not.toHaveBeenCalled();
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryFinish).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderFinished).not.toHaveBeenCalled();
   });
 
@@ -118,13 +119,14 @@ describe('FinalizeOrderUseCase unit tests', () => {
       new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_FINISHED),
     );
 
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryFinish).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderFinished).not.toHaveBeenCalled();
   });
 
   it('should finalize the order, persist statusId and finishedAt, and emit the websocket event', async () => {
     const finalStatus = makeFinalStatus();
     const order = OrderDataBuilder({ establishmentId, orderNumber: 4 });
+    const previousStatusId = order.statusId;
     orderRepository.findById.mockResolvedValueOnce(order);
     statusRepository.findFinalStatusByEstablishmentId.mockResolvedValueOnce(
       finalStatus,
@@ -134,7 +136,10 @@ describe('FinalizeOrderUseCase unit tests', () => {
 
     expect(order.statusId).toEqual(finalStatus.id);
     expect(order.finishedAt).toBeInstanceOf(Date);
-    expect(orderRepository.update).toHaveBeenCalledWith(order);
+    expect(orderRepository.tryFinish).toHaveBeenCalledWith(
+      order,
+      previousStatusId,
+    );
     expect(orderEventsService.emitOrderFinished).toHaveBeenCalledWith(
       establishmentId.value,
       {
@@ -146,5 +151,24 @@ describe('FinalizeOrderUseCase unit tests', () => {
         finishedAt: order.finishedAt,
       },
     );
+  });
+
+  it('should reject with ORDER_ALREADY_FINISHED and emit nothing when another request finished the order first', async () => {
+    const finalStatus = makeFinalStatus();
+    const order = OrderDataBuilder({ establishmentId });
+    orderRepository.findById.mockResolvedValueOnce(order);
+    statusRepository.findFinalStatusByEstablishmentId.mockResolvedValueOnce(
+      finalStatus,
+    );
+    orderRepository.tryFinish.mockResolvedValueOnce(false);
+    const finished = OrderDataBuilder({ id: order.id.value, establishmentId });
+    finished.finish(finalStatus.id);
+    orderRepository.findById.mockResolvedValueOnce(finished);
+
+    await expect(sut.execute({ orderId: order.id.value })).rejects.toThrow(
+      new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_FINISHED),
+    );
+
+    expect(orderEventsService.emitOrderFinished).not.toHaveBeenCalled();
   });
 });

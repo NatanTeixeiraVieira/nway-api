@@ -56,6 +56,7 @@ describe('CancelOrderUseCase unit tests', () => {
       findById: jest.fn(),
       findByIdAndCustomerId: jest.fn(),
       update: jest.fn(),
+      tryCancel: jest.fn().mockResolvedValue(true),
     } as unknown as jest.Mocked<OrderRepository>;
 
     statusRepository = {
@@ -97,7 +98,7 @@ describe('CancelOrderUseCase unit tests', () => {
     ).rejects.toThrow(new NotFoundError(OrderErrorCodeApp.ORDER_NOT_FOUND));
 
     expect(statusRepository.findById).not.toHaveBeenCalled();
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryCancel).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderCanceled).not.toHaveBeenCalled();
   });
 
@@ -117,7 +118,7 @@ describe('CancelOrderUseCase unit tests', () => {
     );
 
     expect(statusRepository.findById).not.toHaveBeenCalled();
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryCancel).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderCanceled).not.toHaveBeenCalled();
   });
 
@@ -133,7 +134,7 @@ describe('CancelOrderUseCase unit tests', () => {
       new ConflictError(OrderErrorCodeApp.ORDER_CANCELLATION_NOT_ALLOWED),
     );
 
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryCancel).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderCanceled).not.toHaveBeenCalled();
   });
 
@@ -154,7 +155,7 @@ describe('CancelOrderUseCase unit tests', () => {
     expect(order.statusId).toEqual(originalStatusId);
     expect(order.cancelationReason).toBe('Mudei de ideia');
     expect(order.canceledAt).toBeInstanceOf(Date);
-    expect(orderRepository.update).toHaveBeenCalledWith(order);
+    expect(orderRepository.tryCancel).toHaveBeenCalledWith(order, status.id);
     expect(orderEventsService.emitOrderCanceled).toHaveBeenCalledWith(
       establishmentId.value,
       {
@@ -167,5 +168,29 @@ describe('CancelOrderUseCase unit tests', () => {
         statusColor: status.color.value,
       },
     );
+  });
+
+  it('should reject with ORDER_STATUS_CHANGED_CONCURRENTLY and emit nothing when the store moved the order on before the cancel landed', async () => {
+    const status = makeStatus(true);
+    const order = OrderDataBuilder({
+      establishmentId,
+      customerId,
+      statusId: status.id,
+    });
+    orderRepository.findByIdAndCustomerId.mockResolvedValueOnce(order);
+    statusRepository.findById.mockResolvedValueOnce(status);
+    orderRepository.tryCancel.mockResolvedValueOnce(false);
+    orderRepository.findById.mockResolvedValueOnce(
+      OrderDataBuilder({ id: order.id.value, establishmentId, customerId }),
+    );
+
+    await expect(
+      sut.execute({ orderId: order.id.value, reason: 'Mudei de ideia' }),
+    ).rejects.toThrow(
+      new ConflictError(OrderErrorCodeApp.ORDER_STATUS_CHANGED_CONCURRENTLY),
+    );
+
+    expect(orderRepository.tryCancel).toHaveBeenCalledWith(order, status.id);
+    expect(orderEventsService.emitOrderCanceled).not.toHaveBeenCalled();
   });
 });

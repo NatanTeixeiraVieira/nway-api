@@ -4,6 +4,7 @@ import { OrderTypeOrmRepositoryMapper } from '@/core/order/order/infra/database/
 import { OrderSchema } from '@/core/order/order/infra/database/typeorm/schemas/order.schema';
 import { Id } from '@/shared/domain/vos/id.vo';
 import { InjectRepository } from '@nestjs/typeorm';
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { Repository } from 'typeorm';
 
 export class OrderTypeOrmRepository implements OrderRepository {
@@ -82,5 +83,71 @@ export class OrderTypeOrmRepository implements OrderRepository {
     return schemas.map((schema) =>
       OrderTypeOrmRepositoryMapper.toEntity(schema),
     );
+  }
+
+  async tryCancel(order: Order, expectedStatusId: Id): Promise<boolean> {
+    return this.transition(
+      order,
+      this.cancelationValues(order),
+      expectedStatusId,
+    );
+  }
+
+  async tryCancelBySystem(order: Order): Promise<boolean> {
+    return this.transition(order, this.cancelationValues(order), null);
+  }
+
+  async tryChangeStatus(order: Order, expectedStatusId: Id): Promise<boolean> {
+    return this.transition(
+      order,
+      { statusId: order.statusId.value },
+      expectedStatusId,
+    );
+  }
+
+  async tryFinish(order: Order, expectedStatusId: Id): Promise<boolean> {
+    return this.transition(
+      order,
+      { statusId: order.statusId.value, finishedAt: order.finishedAt },
+      expectedStatusId,
+    );
+  }
+
+  private cancelationValues(order: Order): QueryDeepPartialEntity<OrderSchema> {
+    return {
+      canceledAt: order.canceledAt,
+      cancelationReason: order.cancelationReason,
+      cancelationSource: order.cancelationSource,
+    };
+  }
+
+  // Only the columns the transition owns are written, guarded by the state
+  // the caller read. A whole-aggregate save() here is what let a concurrent
+  // cancel and status change overwrite each other.
+  private async transition(
+    order: Order,
+    values: QueryDeepPartialEntity<OrderSchema>,
+    expectedStatusId: Id | null,
+  ): Promise<boolean> {
+    const queryBuilder = this.orderRepository
+      .createQueryBuilder()
+      .update(OrderSchema)
+      .set(values)
+      .where('id = :id', { id: order.id.value })
+      .andWhere('establishment_id = :establishmentId', {
+        establishmentId: order.establishmentId.value,
+      })
+      .andWhere('canceled_at IS NULL')
+      .andWhere('finished_at IS NULL');
+
+    if (expectedStatusId) {
+      queryBuilder.andWhere('status_id = :expectedStatusId', {
+        expectedStatusId: expectedStatusId.value,
+      });
+    }
+
+    const result = await queryBuilder.execute();
+
+    return (result.affected ?? 0) > 0;
   }
 }

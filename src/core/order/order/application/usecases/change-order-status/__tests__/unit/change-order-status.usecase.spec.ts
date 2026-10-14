@@ -66,6 +66,7 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
       create: jest.fn(),
       findById: jest.fn(),
       update: jest.fn(),
+      tryChangeStatus: jest.fn().mockResolvedValue(true),
     } as unknown as jest.Mocked<OrderRepository>;
 
     statusRepository = {
@@ -105,7 +106,7 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
     ).rejects.toThrow(new NotFoundError(OrderErrorCodeApp.ORDER_NOT_FOUND));
 
     expect(statusRepository.findById).not.toHaveBeenCalled();
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryChangeStatus).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderStatusChanged).not.toHaveBeenCalled();
   });
 
@@ -128,7 +129,7 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
     );
 
     expect(statusRepository.findById).not.toHaveBeenCalled();
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryChangeStatus).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderStatusChanged).not.toHaveBeenCalled();
   });
 
@@ -143,12 +144,13 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
       new NotFoundError(OrderErrorCodeApp.ORDER_STATUS_NOT_FOUND),
     );
 
-    expect(orderRepository.update).not.toHaveBeenCalled();
+    expect(orderRepository.tryChangeStatus).not.toHaveBeenCalled();
     expect(orderEventsService.emitOrderStatusChanged).not.toHaveBeenCalled();
   });
 
   it('should change the order status, persist it and emit the websocket event', async () => {
     const order = OrderDataBuilder({ establishmentId, orderNumber: 4 });
+    const previousStatusId = order.statusId;
     const status = makeStatus();
     orderRepository.findById.mockResolvedValueOnce(order);
     statusRepository.findById.mockResolvedValueOnce(status);
@@ -156,7 +158,10 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
     await sut.execute({ orderId: order.id.value, statusId: status.id.value });
 
     expect(order.statusId).toEqual(status.id);
-    expect(orderRepository.update).toHaveBeenCalledWith(order);
+    expect(orderRepository.tryChangeStatus).toHaveBeenCalledWith(
+      order,
+      previousStatusId,
+    );
     expect(orderEventsService.emitOrderStatusChanged).toHaveBeenCalledWith(
       establishmentId.value,
       {
@@ -167,5 +172,29 @@ describe('ChangeOrderStatusUseCase unit tests', () => {
         statusColor: status.color.value,
       },
     );
+  });
+
+  it('should reject with ORDER_ALREADY_CANCELED and emit nothing when the order was canceled after it was read', async () => {
+    const order = OrderDataBuilder({ establishmentId });
+    const previousStatusId = order.statusId;
+    const status = makeStatus();
+    orderRepository.findById.mockResolvedValueOnce(order);
+    statusRepository.findById.mockResolvedValueOnce(status);
+    orderRepository.tryChangeStatus.mockResolvedValueOnce(false);
+    const canceled = OrderDataBuilder({ id: order.id.value, establishmentId });
+    canceled.cancel('Mudei de ideia');
+    orderRepository.findById.mockResolvedValueOnce(canceled);
+
+    await expect(
+      sut.execute({ orderId: order.id.value, statusId: status.id.value }),
+    ).rejects.toThrow(
+      new ConflictError(OrderErrorCodeApp.ORDER_ALREADY_CANCELED),
+    );
+
+    expect(orderRepository.tryChangeStatus).toHaveBeenCalledWith(
+      order,
+      previousStatusId,
+    );
+    expect(orderEventsService.emitOrderStatusChanged).not.toHaveBeenCalled();
   });
 });

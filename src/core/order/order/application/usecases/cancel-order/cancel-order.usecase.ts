@@ -1,5 +1,6 @@
 import { OrderErrorCodeApp } from '@/core/order/order/application/error/code/order-error-code-app';
 import { OrderEventsService } from '@/core/order/order/application/services/order-events.service';
+import { orderTransitionConflict } from '@/core/order/order/application/services/order-transition-conflict';
 import { OrderRepository } from '@/core/order/order/domain/repositories/order.repository';
 import { StatusRepository } from '@/core/order/status/domain/repositories/status.repository';
 import {
@@ -70,9 +71,19 @@ export class CancelOrderUseCase implements UseCase<Input, Output> {
       throw new EntityValidationError(order.notification.toJSON());
     }
 
-    await this.uow.do(async () => {
-      await this.orderRepository.update(order);
-    });
+    // Guarded on the status allowCancellation was checked against: if the
+    // store moved the order on in the meantime, that check no longer holds.
+    const canceled = await this.uow.do(() =>
+      this.orderRepository.tryCancel(order, status.id),
+    );
+
+    if (!canceled) {
+      throw await orderTransitionConflict(
+        this.orderRepository,
+        order.id,
+        order.establishmentId,
+      );
+    }
 
     this.orderEventsService.emitOrderCanceled(order.establishmentId.value, {
       id: order.id.value,

@@ -29,4 +29,18 @@ export interface OrderRepository
    * same transaction that inserts the order.
    */
   nextOrderNumber(establishmentId: Id): Promise<number>;
+
+  /*
+   * Conditional writes for each state transition. Each one only applies if
+   * the order is still open (not canceled, not finished) and - where an
+   * expected status is given - still in the status the caller's business
+   * rule was checked against. They return false when a concurrent request
+   * got there first; the caller must treat that as a conflict, never retry
+   * blindly, since the rule it validated may no longer hold.
+   */
+  tryCancel(order: Order, expectedStatusId: Id): Promise<boolean>;
+  /** Platform-initiated cancellation: wins over any status change. */
+  tryCancelBySystem(order: Order): Promise<boolean>;
+  tryChangeStatus(order: Order, expectedStatusId: Id): Promise<boolean>;
+  tryFinish(order: Order, expectedStatusId: Id): Promise<boolean>;
 }

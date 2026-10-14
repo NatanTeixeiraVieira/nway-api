@@ -57,9 +57,13 @@ export class CancelOrdersBySuspensionService {
           establishmentId,
         );
 
-        await this.uow.do(async () => {
-          await this.orderRepository.update(order);
-        });
+        const canceled = await this.uow.do(() =>
+          this.orderRepository.tryCancelBySystem(order),
+        );
+
+        // Finished or canceled by someone else since the listing: nothing
+        // left to cancel, and the customer must not get a cancellation mail.
+        if (!canceled) continue;
 
         this.orderEventsService.emitOrderCanceled(establishmentId.value, {
           id: order.id.value,
