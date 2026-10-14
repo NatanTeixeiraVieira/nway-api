@@ -1,4 +1,5 @@
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { HttpService } from '@/shared/application/services/http.service';
 import { AuthKeycloackService } from '@/shared/infra/auth/services/keycloack/auth-keycloack.service';
 
@@ -18,6 +19,8 @@ describe('AuthKeycloackService unit tests', () => {
 
     envConfigService = {
       getAuthServiceBaseUrl: jest.fn().mockReturnValue('http://localhost:8080'),
+      getPlatformAdminUserLogin: jest.fn().mockReturnValue('admin'),
+      getPlatformAdminUserPassword: jest.fn().mockReturnValue('admin-password'),
     } as unknown as jest.Mocked<EnvConfigService>;
 
     sut = new AuthKeycloackService(
@@ -61,6 +64,53 @@ describe('AuthKeycloackService unit tests', () => {
 
       await expect(sut.endSession('a-refresh-token')).rejects.toThrow(
         'ECONNREFUSED',
+      );
+    });
+  });
+
+  describe('user lookup by email', () => {
+    const loginResponse = {
+      data: { access_token: 'admin-token', refresh_token: 'admin-refresh' },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+    };
+
+    it('should throw USER_NOT_FOUND when Keycloak returns no user for the email', async () => {
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce({
+        data: [],
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+      });
+
+      await expect(
+        sut.resetPassword('ghost@mail.com', 'new-password'),
+      ).rejects.toThrow(new NotFoundError('USER_NOT_FOUND'));
+
+      expect(httpService.put).not.toHaveBeenCalled();
+    });
+
+    it('should use the id of the first matching user', async () => {
+      httpService.post.mockResolvedValueOnce(loginResponse);
+      httpService.get.mockResolvedValueOnce({
+        data: [{ id: 'user-1' }],
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+      });
+      httpService.put.mockResolvedValueOnce({
+        data: undefined,
+        status: 204,
+        statusText: 'No Content',
+        headers: {},
+      });
+
+      await sut.resetPassword('user@mail.com', 'new-password');
+
+      expect(httpService.put.mock.calls[0][0]).toBe(
+        'http://localhost:8080/admin/realms/super-admin/users/user-1/reset-password',
       );
     });
   });

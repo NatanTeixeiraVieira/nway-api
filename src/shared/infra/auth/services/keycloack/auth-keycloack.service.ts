@@ -6,6 +6,7 @@ import {
   UpdateAuthUserParams,
 } from '@/shared/application/auth/services/auth.service';
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { ErrorCodeApp } from '@/shared/application/errors/code/error-code-app';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { HttpService } from '@/shared/application/services/http.service';
 import { randomBytes } from 'node:crypto';
@@ -304,14 +305,14 @@ export class AuthKeycloackService implements AuthService {
       },
     });
 
-    if (!user) {
-      throw new NotFoundError('USER_NOT_FOUND');
+    // Keycloak answers 200 with an empty array when no user matches, so the
+    // response object itself is always truthy.
+    if (!user.data.length) {
+      throw new NotFoundError(ErrorCodeApp.USER_NOT_FOUND);
     }
 
-    const userId = user.data[0].id;
-
     return {
-      userId,
+      userId: user.data[0].id,
     };
   }
 
