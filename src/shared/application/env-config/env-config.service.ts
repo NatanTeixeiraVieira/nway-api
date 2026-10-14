@@ -40,6 +40,7 @@ export interface EnvConfigService {
   getSupabaseSecretKey(): string;
   getSupabaseUrl(): string;
   getMongoUri(): string;
+  getExternalHttpTimeoutMs(): number;
 
   /**
    * Only should be used in test environment.

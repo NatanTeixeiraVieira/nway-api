@@ -4,6 +4,8 @@ import {
 } from '@/shared/application/env-config/env-config.service';
 import { ConfigService } from '@nestjs/config';
 
+const DEFAULT_EXTERNAL_HTTP_TIMEOUT_MS = 5000;
+
 export class EnvConfigNestjsService implements EnvConfigService {
   constructor(private readonly configService: ConfigService) {}
 
@@ -217,5 +219,15 @@ export class EnvConfigNestjsService implements EnvConfigService {
 
   getMongoUri(): string {
     return this.configService.get<string>('MONGO_URI') as string;
+  }
+
+  getExternalHttpTimeoutMs(): number {
+    const timeout = Number(
+      this.configService.get<string>('EXTERNAL_HTTP_TIMEOUT_MS'),
+    );
+
+    return Number.isFinite(timeout) && timeout > 0
+      ? timeout
+      : DEFAULT_EXTERNAL_HTTP_TIMEOUT_MS;
   }
 }

@@ -6,6 +6,7 @@ import { EntityValidationErrorFilter } from '@/shared/infra/exception-filters/en
 import { ForbiddenErrorFilter } from '@/shared/infra/exception-filters/forbidden-error/forbidden-error.filter';
 import { GlobalErrorFilter } from '@/shared/infra/exception-filters/global-error/global-error.filter';
 import { NotFoundErrorFilter } from '@/shared/infra/exception-filters/not-found-error/not-found-error.filter';
+import { ServiceUnavailableErrorFilter } from '@/shared/infra/exception-filters/service-unavailable-error/service-unavailable-error.filter';
 import { UnauthorizedErrorFilter } from '@/shared/infra/exception-filters/unauthorized-error/unauthorized-error.filter';
 import { buildValidationExceptionFactory } from '@/shared/infra/exception-filters/validation-pipe-exception-factory';
 import fastifyCookie from '@fastify/cookie';
@@ -87,6 +88,7 @@ export async function applyGlobalConfigs(
     new ConflictErrorFilter(),
     new UnauthorizedErrorFilter(),
     new ForbiddenErrorFilter(),
+    new ServiceUnavailableErrorFilter(),
   );
 
   // Every part is buffered in full by ParseMultipartInterceptor, so these
