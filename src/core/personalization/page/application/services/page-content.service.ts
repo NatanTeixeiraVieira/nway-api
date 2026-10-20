@@ -11,6 +11,5 @@ export interface PageContentService {
   findByContentId(contentId: Id): Promise<Content | null>;
   save(id: Id, content: Content): Promise<void>;
   update(id: Id, content: Content): Promise<void>;
-  validate(content: Content): Promise<void>;
   findMainInfos(content: Content): PageContentMainInfos;
 }

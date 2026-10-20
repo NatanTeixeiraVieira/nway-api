@@ -37,6 +37,4 @@ export class PageContentMongodbService implements PageContentService {
       title: content?.pages?.[0]?.settings?.title ?? null,
     };
   }
-
-  async validate(content: Content): Promise<void> {}
 }

@@ -52,7 +52,6 @@ describe('CreatePageUseCase unit tests', () => {
       findByContentId: jest.fn(),
       save: jest.fn(),
       update: jest.fn(),
-      validate: jest.fn(),
       findMainInfos: jest.fn(),
     } as unknown as jest.Mocked<PageContentService>;
 

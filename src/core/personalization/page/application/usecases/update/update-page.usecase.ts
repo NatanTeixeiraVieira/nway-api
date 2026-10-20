@@ -3,6 +3,7 @@ import {
   Content,
   PageContentService,
 } from '@/core/personalization/page/application/services/page-content.service';
+import { PageContentSanitizer } from '@/core/personalization/page/application/services/page-content-sanitizer.service';
 import { toPageSlug } from '@/core/personalization/page/application/services/page-slug.util';
 import { PageRepository } from '@/core/personalization/page/domain/repositories/page.repository';
 import {
@@ -27,6 +28,7 @@ export class UpdatePageUseCase implements UseCase<Input, void> {
     private readonly uow: UnitOfWork,
     private readonly pageRepository: PageRepository,
     private readonly pageContentService: PageContentService,
+    private readonly pageContentSanitizer: PageContentSanitizer,
     private readonly loggedUserService: LoggedUserService,
   ) {}
 
@@ -44,9 +46,9 @@ export class UpdatePageUseCase implements UseCase<Input, void> {
       throw new NotFoundError(PageErrorCodeApp.PAGE_NOT_FOUND);
     }
 
-    const { name, title } = this.pageContentService.findMainInfos(
-      input.content,
-    );
+    const content = this.pageContentSanitizer.sanitize(input.content);
+
+    const { name, title } = this.pageContentService.findMainInfos(content);
 
     if (!name) {
       throw new BadRequestError(PageErrorCodeApp.INVALID_NAME);
@@ -86,9 +88,8 @@ export class UpdatePageUseCase implements UseCase<Input, void> {
     }
 
     await this.uow.do(async () => {
-      await this.pageContentService.validate(input.content);
       await this.pageRepository.update(page);
-      await this.pageContentService.update(page.contentId, input.content);
+      await this.pageContentService.update(page.contentId, content);
     });
   }
 }

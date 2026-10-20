@@ -1,6 +1,7 @@
 import { PageProviders } from '@/core/personalization/page/application/constants/providers';
 import { PageOutputMapper } from '@/core/personalization/page/application/outputs/page.output';
 import { PageQuery } from '@/core/personalization/page/application/queries/page.query';
+import { PageContentSanitizer } from '@/core/personalization/page/application/services/page-content-sanitizer.service';
 import { PageContentService } from '@/core/personalization/page/application/services/page-content.service';
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
 import { DeletePageUseCase } from '@/core/personalization/page/application/usecases/delete/delete-page.usecase';
@@ -14,6 +15,7 @@ import { PageRepository } from '@/core/personalization/page/domain/repositories/
 import { PageTypeOrmQuery } from '@/core/personalization/page/infra/database/typeorm/query/page-typeorm.query';
 import { PageTypeOrmRepository } from '@/core/personalization/page/infra/database/typeorm/repositories/page-typeorm.repository';
 import { PageSchema } from '@/core/personalization/page/infra/database/typeorm/schemas/page.schema';
+import { GrapesJsPageContentSanitizer } from '@/core/personalization/page/infra/services/page-content-sanitizer/grapesjs/grapesjs-page-content-sanitizer.service';
 import { PageContentMongodbService } from '@/core/personalization/page/infra/services/page-content/mongodb/page-content-mongodb.service';
 import {
   ContentSchema,
@@ -59,6 +61,10 @@ import { PageController } from './controllers/page.controller';
       useClass: PageContentMongodbService,
     },
     {
+      provide: PageProviders.PAGE_CONTENT_SANITIZER,
+      useClass: GrapesJsPageContentSanitizer,
+    },
+    {
       provide: CreatePageUseCase,
       useFactory: (
         uow: UnitOfWork,
@@ -89,12 +95,14 @@ import { PageController } from './controllers/page.controller';
         uow: UnitOfWork,
         pageRepository: PageRepository,
         pageContentService: PageContentService,
+        pageContentSanitizer: PageContentSanitizer,
         loggedUserService: LoggedUserService,
       ) => {
         return new UpdatePageUseCase(
           uow,
           pageRepository,
           pageContentService,
+          pageContentSanitizer,
           loggedUserService,
         );
       },
@@ -102,6 +110,7 @@ import { PageController } from './controllers/page.controller';
         Providers.UNIT_OF_WORK,
         PageProviders.PAGE_REPOSITORY,
         PageProviders.PAGE_CONTENT_SERVICE,
+        PageProviders.PAGE_CONTENT_SANITIZER,
         Providers.LOGGED_USER_SERVICE,
       ],
     },
