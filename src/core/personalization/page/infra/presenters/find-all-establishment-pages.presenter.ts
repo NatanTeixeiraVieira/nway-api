@@ -1,3 +1,4 @@
+import { EditLockEditorPresenter } from '@/core/establishment/edit-lock/infra/presenters/edit-lock.presenter';
 import { FindAllEstablishmentPagesOutput } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
 import { FindAllPresenter } from '@/shared/infra/presenters/find-all.presenter';
 import { ApiProperty } from '@nestjs/swagger';
@@ -31,6 +32,13 @@ class PagePresenter {
   })
   isActive: boolean;
 
+  @ApiProperty({
+    description: 'Collaborator currently editing the page, if any',
+    type: EditLockEditorPresenter,
+    nullable: true,
+  })
+  editingBy: EditLockEditorPresenter | null;
+
   constructor(output: FindAllEstablishmentPagesOutput['items'][number]) {
     this.id = output.id;
     this.title = output.title;
@@ -39,6 +47,9 @@ class PagePresenter {
     this.templateCode = output.templateCode;
     this.slug = output.slug;
     this.isActive = output.isActive;
+    this.editingBy = output.editingBy
+      ? new EditLockEditorPresenter(output.editingBy)
+      : null;
   }
 }
 

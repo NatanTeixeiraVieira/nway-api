@@ -1,3 +1,6 @@
+import { EditLockProviders } from '@/core/establishment/edit-lock/application/constants/providers';
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockModule } from '@/core/establishment/edit-lock/infra/edit-lock.module';
 import { CollaboratorProviders } from '@/core/establishment/collaborator/application/constants/providers';
 import { ActivateCollaboratorAdminService } from '@/core/establishment/collaborator/application/services/activate-collaborator.service';
 import { RegisterCollaboratorService } from '@/core/establishment/collaborator/application/services/register-collaborator.service';
@@ -66,6 +69,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
+    EditLockModule,
     TypeOrmModule.forFeature([
       EstablishmentSchema,
       FontSchema,
@@ -225,6 +229,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         storageService: StorageService,
         establishmentRepository: EstablishmentRepository,
         establishmentQuery: EstablishmentQuery,
+        assertEditLockService: AssertEditLockService,
       ) => {
         return new CongigurePersonalizationUseCase(
           uow,
@@ -232,6 +237,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
           storageService,
           establishmentRepository,
           establishmentQuery,
+          assertEditLockService,
         );
       },
       inject: [
@@ -240,6 +246,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         Providers.STORAGE_SERVICE,
         EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
         EstablishmentProviders.ESTABLISHMENT_QUERY,
+        EditLockProviders.ASSERT_EDIT_LOCK_SERVICE,
       ],
     },
     {
@@ -248,17 +255,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         uow: UnitOfWork,
         loggedUserService: LoggedUserService,
         establishmentRepository: EstablishmentRepository,
+        assertEditLockService: AssertEditLockService,
       ) => {
         return new UpdateSettingsUseCase(
           uow,
           loggedUserService,
           establishmentRepository,
+          assertEditLockService,
         );
       },
       inject: [
         Providers.UNIT_OF_WORK,
         Providers.LOGGED_USER_SERVICE,
         EstablishmentProviders.ESTABLISHMENT_REPOSITORY,
+        EditLockProviders.ASSERT_EDIT_LOCK_SERVICE,
       ],
     },
     {

@@ -1,3 +1,7 @@
+import { EditLockQuery } from '@/core/establishment/edit-lock/application/queries/edit-lock.query';
+import { EditLockProviders } from '@/core/establishment/edit-lock/application/constants/providers';
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockModule } from '@/core/establishment/edit-lock/infra/edit-lock.module';
 import { CategoryProviders } from '@/core/product-catalog/category/application/constants/providers';
 import { VinculateProductInCategoryService } from '@/core/product-catalog/category/application/services/vinculate-product-in-category.service';
 import { CategoryModule } from '@/core/product-catalog/category/infra/category.module';
@@ -41,6 +45,7 @@ import { ProductController } from './controllers/product.controller';
 @Module({
   imports: [
     DatabaseModule,
+    EditLockModule,
     CategoryModule,
     EstablishmentModule,
     ProductReviewModule,
@@ -103,6 +108,7 @@ import { ProductController } from './controllers/product.controller';
         productOutputMapper: ProductOutputMapper,
         vinculateProductInCategoryService: VinculateProductInCategoryService,
         storageService: StorageService,
+        assertEditLockService: AssertEditLockService,
       ) => {
         return new UpdateProductUseCase(
           uow,
@@ -112,6 +118,7 @@ import { ProductController } from './controllers/product.controller';
           productOutputMapper,
           vinculateProductInCategoryService,
           storageService,
+          assertEditLockService,
         );
       },
       inject: [
@@ -122,6 +129,7 @@ import { ProductController } from './controllers/product.controller';
         ProductOutputMapper,
         CategoryProviders.VINCULATE_PRODUCT_IN_CATEGORY_SERVICE,
         Providers.STORAGE_SERVICE,
+        EditLockProviders.ASSERT_EDIT_LOCK_SERVICE,
       ],
     },
     {
@@ -130,17 +138,20 @@ import { ProductController } from './controllers/product.controller';
         productQuery: ProductQuery,
         loggedUserService: LoggedUserService,
         storageService: StorageService,
+        editLockQuery: EditLockQuery,
       ) => {
         return new FindProductsPaginatedUseCase(
           productQuery,
           loggedUserService,
           storageService,
+          editLockQuery,
         );
       },
       inject: [
         ProductProviders.PRODUCT_QUERY,
         Providers.LOGGED_USER_SERVICE,
         Providers.STORAGE_SERVICE,
+        EditLockProviders.EDIT_LOCK_QUERY,
       ],
     },
     {

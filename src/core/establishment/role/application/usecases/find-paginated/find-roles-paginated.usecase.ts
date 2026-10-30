@@ -1,4 +1,9 @@
 import {
+  EditLockEditor,
+  EditLockQuery,
+} from '@/core/establishment/edit-lock/application/queries/edit-lock.query';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
+import {
   FindRolesPaginated,
   RoleQuery,
 } from '@/core/establishment/role/application/queries/role.query';
@@ -15,15 +20,23 @@ type Input = {
   pagination: PaginationParams;
 };
 
-type Output = FindRolesPaginated;
+export type FindRolesPaginatedOutput = Omit<FindRolesPaginated, 'items'> & {
+  items: (FindRolesPaginated['items'][number] & {
+    editingBy: EditLockEditor | null;
+  })[];
+};
 
-export class FindRolesPaginatedUseCase implements UseCase<Input, Output> {
+export class FindRolesPaginatedUseCase implements UseCase<
+  Input,
+  FindRolesPaginatedOutput
+> {
   constructor(
     private readonly roleQuery: RoleQuery,
     private readonly loggedUserService: LoggedUserService,
+    private readonly editLockQuery: EditLockQuery,
   ) {}
 
-  async execute({ pagination }: Input): Promise<Output> {
+  async execute({ pagination }: Input): Promise<FindRolesPaginatedOutput> {
     const loggedUser = this.loggedUserService.getLoggedUser(
       Contexts.COLLABORATOR,
     );
@@ -32,9 +45,24 @@ export class FindRolesPaginatedUseCase implements UseCase<Input, Output> {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }
 
-    return await this.roleQuery.findAllRolesByEstablishmentId(
-      loggedUser?.establishmentId,
+    const roles = await this.roleQuery.findAllRolesByEstablishmentId(
+      loggedUser.establishmentId,
       pagination,
     );
+
+    const editors = await this.editLockQuery.findActiveEditors(
+      loggedUser.establishmentId,
+      EditLockResourceTypes.ROLE,
+      roles.items.map(({ id }) => id),
+      loggedUser.id,
+    );
+
+    return {
+      ...roles,
+      items: roles.items.map((role) => ({
+        ...role,
+        editingBy: editors.get(role.id) ?? null,
+      })),
+    };
   }
 }

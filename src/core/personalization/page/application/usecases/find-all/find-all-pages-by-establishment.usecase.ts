@@ -1,4 +1,9 @@
 import {
+  EditLockEditor,
+  EditLockQuery,
+} from '@/core/establishment/edit-lock/application/queries/edit-lock.query';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
+import {
   FindPages,
   PageQuery,
 } from '@/core/personalization/page/application/queries/page.query';
@@ -18,7 +23,7 @@ import { UseCase } from '@/shared/application/usecases/use-case';
 type Input = undefined;
 
 export type FindAllEstablishmentPagesOutput = FindAllOutput<
-  FindPages & { slug: string }
+  FindPages & { slug: string; editingBy: EditLockEditor | null }
 >;
 
 export class FindAllEstablishmentPagesUseCase implements UseCase<
@@ -28,6 +33,7 @@ export class FindAllEstablishmentPagesUseCase implements UseCase<
   constructor(
     private readonly pageQuery: PageQuery,
     private readonly loggedUserService: LoggedUserService,
+    private readonly editLockQuery: EditLockQuery,
   ) {}
 
   async execute(): Promise<FindAllEstablishmentPagesOutput> {
@@ -43,8 +49,19 @@ export class FindAllEstablishmentPagesUseCase implements UseCase<
       loggedUser.establishmentId,
     );
 
+    const editors = await this.editLockQuery.findActiveEditors(
+      loggedUser.establishmentId,
+      EditLockResourceTypes.PAGE,
+      pages.map(({ id }) => id),
+      loggedUser.id,
+    );
+
     return FindAllOutputMapper.toOutput(
-      pages.map((page) => ({ ...page, slug: toPageSlug(page.title) })),
+      pages.map((page) => ({
+        ...page,
+        slug: toPageSlug(page.title),
+        editingBy: editors.get(page.id) ?? null,
+      })),
       total,
     );
   }

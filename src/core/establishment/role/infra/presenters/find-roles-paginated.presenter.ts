@@ -1,4 +1,5 @@
-import { FindRolesPaginated } from '@/core/establishment/role/application/queries/role.query';
+import { EditLockEditorPresenter } from '@/core/establishment/edit-lock/infra/presenters/edit-lock.presenter';
+import { FindRolesPaginatedOutput } from '@/core/establishment/role/application/usecases/find-paginated/find-roles-paginated.usecase';
 import { PaginationPresenter } from '@/shared/infra/presenters/pagination.presenter';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -28,7 +29,14 @@ class RolesPresenter {
   @ApiProperty({ description: 'Functionalities infos' })
   functionalities: FunctionalityPresenter[];
 
-  constructor(output: FindRolesPaginated['items'][number]) {
+  @ApiProperty({
+    description: 'Collaborator currently editing the role, if any',
+    type: EditLockEditorPresenter,
+    nullable: true,
+  })
+  editingBy: EditLockEditorPresenter | null;
+
+  constructor(output: FindRolesPaginatedOutput['items'][number]) {
     this.id = output.id;
     this.name = output.name;
     this.description = output.description;
@@ -37,14 +45,17 @@ class RolesPresenter {
       id,
       name,
     }));
+    this.editingBy = output.editingBy
+      ? new EditLockEditorPresenter(output.editingBy)
+      : null;
   }
 }
 
 export class FindRolesPaginatedPresenter extends PaginationPresenter<
   RolesPresenter,
-  FindRolesPaginated
+  FindRolesPaginatedOutput
 > {
-  constructor(output: FindRolesPaginated) {
+  constructor(output: FindRolesPaginatedOutput) {
     super(output, RolesPresenter);
   }
 }

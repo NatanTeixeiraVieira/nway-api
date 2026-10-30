@@ -1,3 +1,5 @@
+import { RequiresEditLockDoc } from '@/core/establishment/edit-lock/infra/decorators/edit-lock-doc-response.decorator';
+import { EditSessionId } from '@/core/establishment/edit-lock/infra/decorators/edit-session-id.decorator';
 import { CreatePageUseCase } from '@/core/personalization/page/application/usecases/create/create-page.usecase';
 import { DeletePageUseCase } from '@/core/personalization/page/application/usecases/delete/delete-page.usecase';
 import { FindAllEstablishmentPagesUseCase } from '@/core/personalization/page/application/usecases/find-all/find-all-pages-by-establishment.usecase';
@@ -105,13 +107,19 @@ export class PageController {
   }
 
   @PageUpdateDocResponse()
+  @RequiresEditLockDoc()
   @Permission(Permissions.PAGE_UPDATE)
   @Put(':id')
   async updatePage(
     @Param('id') id: string,
     @Body() updatePageDto: UpdatePageDto,
+    @EditSessionId() editSessionId?: string,
   ): Promise<void> {
-    await this.updatePageUseCase.execute({ id, ...updatePageDto });
+    await this.updatePageUseCase.execute({
+      id,
+      ...updatePageDto,
+      editSessionId,
+    });
   }
 
   @PageDeleteDocResponse()

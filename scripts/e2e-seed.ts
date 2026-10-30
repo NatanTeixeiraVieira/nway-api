@@ -85,6 +85,9 @@ type EstablishmentSeed = {
   name: string;
   cnpjBase: string;
   collaboratorEmail: string;
+  // A second collaborator of the same establishment, for flows about two
+  // people working on the same data (e.g. the edit lock).
+  secondCollaboratorEmail?: string;
 };
 
 type CustomerSeed = {
@@ -96,6 +99,7 @@ type CustomerSeed = {
     street: string;
     neighborhood: string;
     cityName: string;
+    uf: string;
   };
 };
 
@@ -106,6 +110,7 @@ const ESTABLISHMENTS: EstablishmentSeed[] = [
     name: 'E2E Establishment A',
     cnpjBase: '112223330001',
     collaboratorEmail: 'e2e-establishment-a@nway.test',
+    secondCollaboratorEmail: 'e2e-establishment-a-2@nway.test',
   },
   {
     key: 'b',
@@ -149,6 +154,7 @@ const CUSTOMERS: CustomerSeed[] = [
       street: 'Avenida Paulista',
       neighborhood: 'Centro',
       cityName: 'São Paulo',
+      uf: 'SP',
     },
   },
   {
@@ -166,6 +172,7 @@ const CUSTOMERS: CustomerSeed[] = [
       street: 'Avenida Rio Branco',
       neighborhood: 'Centro',
       cityName: 'Rio de Janeiro',
+      uf: 'RJ',
     },
   },
 ];
@@ -304,6 +311,43 @@ async function seedEstablishment(
     isNew: true,
     collaboratorId: collaboratorId ?? new Id(),
   };
+}
+
+async function seedSecondCollaborator(
+  establishmentId: string,
+  seed: EstablishmentSeed & { secondCollaboratorEmail: string },
+  deps: {
+    registerCollaboratorService: RegisterCollaboratorService;
+    authServiceEstablishment: AuthService;
+    dataSource: DataSource;
+  },
+): Promise<void> {
+  try {
+    await deps.registerCollaboratorService.register({
+      establishmentId: Id.ensure(establishmentId),
+      name: `${seed.name} Second Collaborator`,
+      email: seed.secondCollaboratorEmail,
+      password: E2E_PASSWORD,
+    });
+  } catch (error) {
+    if (error instanceof ConflictError) {
+      console.log(
+        `[seed] collaborator "${seed.secondCollaboratorEmail}" already exists, skipping`,
+      );
+      return;
+    }
+    throw error;
+  }
+
+  // Same activation the admin collaborator gets in seedEstablishment, done
+  // by hand: ActivateCollaboratorAdminService only looks up the admin.
+  await deps.dataSource.query(
+    `UPDATE collaborators SET active = true, email_verified = now() WHERE email = $1`,
+    [seed.secondCollaboratorEmail],
+  );
+  await deps.authServiceEstablishment.activateAuthUser(
+    seed.secondCollaboratorEmail,
+  );
 }
 
 async function seedCatalog(
@@ -559,7 +603,10 @@ async function seedCustomer(
     );
   }
 
-  const city = await deps.cityQuery.findByName(seed.address.cityName);
+  const city = await deps.cityQuery.findByNameAndUf(
+    seed.address.cityName,
+    seed.address.uf,
+  );
   if (!city) {
     throw new Error(
       `[seed] city "${seed.address.cityName}" not found for customer "${seed.email}"`,
@@ -613,6 +660,9 @@ async function main() {
     const authServiceCustomer = await app.resolve<AuthService>(
       Providers.AUTH_SERVICE_CUSTOMER,
     );
+    const authServiceEstablishment = await app.resolve<AuthService>(
+      Providers.AUTH_SERVICE_ESTABLISHMENT,
+    );
 
     const establishmentQuery = await app.resolve<EstablishmentQuery>(
       EstablishmentProviders.ESTABLISHMENT_QUERY,
@@ -650,7 +700,7 @@ async function main() {
 
     const dataSource = app.get(DataSource);
 
-    const city = await cityQuery.findByName('São Paulo');
+    const city = await cityQuery.findByNameAndUf('São Paulo', 'SP');
     if (!city) {
       throw new Error(
         '[seed] city "São Paulo" not found — did migrations run against the `test` schema?',
@@ -670,6 +720,7 @@ async function main() {
         id: string;
         slug: string;
         collaboratorEmail: string;
+        secondCollaboratorEmail?: string;
         productId?: string;
         secondProductId?: string;
         promoActiveProductId?: string;
@@ -694,6 +745,14 @@ async function main() {
         uow,
       });
 
+      if (result.isNew && seed.secondCollaboratorEmail) {
+        await seedSecondCollaborator(
+          result.id,
+          { ...seed, secondCollaboratorEmail: seed.secondCollaboratorEmail },
+          { registerCollaboratorService, authServiceEstablishment, dataSource },
+        );
+      }
+
       let catalog: Awaited<ReturnType<typeof seedCatalog>> | null = null;
       if (result.isNew) {
         catalog = await seedCatalog(result, {
@@ -709,6 +768,7 @@ async function main() {
         id: result.id,
         slug: seed.slug,
         collaboratorEmail: seed.collaboratorEmail,
+        secondCollaboratorEmail: seed.secondCollaboratorEmail,
         ...catalog,
       };
     }

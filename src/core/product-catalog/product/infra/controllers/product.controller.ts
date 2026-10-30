@@ -1,3 +1,5 @@
+import { RequiresEditLockDoc } from '@/core/establishment/edit-lock/infra/decorators/edit-lock-doc-response.decorator';
+import { EditSessionId } from '@/core/establishment/edit-lock/infra/decorators/edit-session-id.decorator';
 import { AuthContext } from '@/shared/infra/auth/decorators/auth-context.decorator';
 import { CreateProductUseCase } from '@/core/product-catalog/product/application/usecases/create/create-product.usecase';
 import { FindProductByIdUseCase } from '@/core/product-catalog/product/application/usecases/find-by-id/find-product-by-id.usecase';
@@ -139,16 +141,19 @@ export class ProductController {
   }
 
   @ProductUpdateDocResponse()
+  @RequiresEditLockDoc()
   @Permission(Permissions.PRODUCT_UPDATE)
   @Multipart()
   @Put('/:id')
   async updateProduct(
     @Param('id') id: string,
     @Body() updateProductDto: UpdateProductMultipartDto,
+    @EditSessionId() editSessionId?: string,
   ): Promise<void> {
     await this.updateProductUseCase.execute({
       ...updateProductDto.dto,
       id,
+      editSessionId,
       images: updateProductDto.images,
     });
   }

@@ -1,3 +1,4 @@
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
 import { PageContentSanitizer } from '@/core/personalization/page/application/services/page-content-sanitizer.service';
 import { PageContentService } from '@/core/personalization/page/application/services/page-content.service';
 import { UpdatePageUseCase } from '@/core/personalization/page/application/usecases/update/update-page.usecase';
@@ -17,6 +18,7 @@ describe('UpdatePageUseCase unit tests', () => {
   let pageContentService: jest.Mocked<PageContentService>;
   let pageContentSanitizer: jest.Mocked<PageContentSanitizer>;
   let loggedUserService: jest.Mocked<LoggedUserService>;
+  let assertEditLockService: jest.Mocked<AssertEditLockService>;
 
   const establishmentId = Id.ensure();
 
@@ -72,12 +74,17 @@ describe('UpdatePageUseCase unit tests', () => {
       setLoggedUser: jest.fn(),
     } as unknown as jest.Mocked<LoggedUserService>;
 
+    assertEditLockService = {
+      assertHeld: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<AssertEditLockService>;
+
     sut = new UpdatePageUseCase(
       uow,
       pageRepository,
       pageContentService,
       pageContentSanitizer,
       loggedUserService,
+      assertEditLockService,
     );
   });
 

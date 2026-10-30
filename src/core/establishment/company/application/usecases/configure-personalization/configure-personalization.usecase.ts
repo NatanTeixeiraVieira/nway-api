@@ -1,3 +1,5 @@
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { Establishment } from '@/core/establishment/company/domain/entities/establishment.aggregate';
@@ -37,6 +39,7 @@ type Input = {
     id: string;
     size: number;
   };
+  editSessionId?: string;
 };
 
 export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
@@ -48,6 +51,7 @@ export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
     private readonly storageService: StorageService,
     private readonly establishmentRepository: EstablishmentRepository,
     private readonly establishmentQuery: EstablishmentQuery,
+    private readonly assertEditLockService: AssertEditLockService,
   ) {}
 
   async execute(input: Input): Promise<void> {
@@ -58,6 +62,11 @@ export class CongigurePersonalizationUseCase implements UseCase<Input, void> {
     if (!this.loggedUser) {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }
+
+    await this.assertEditLockService.assertHeld({
+      resourceType: EditLockResourceTypes.ESTABLISHMENT,
+      sessionId: input.editSessionId,
+    });
 
     const establishment = await this.establishmentRepository.findById(
       this.loggedUser.establishmentId,

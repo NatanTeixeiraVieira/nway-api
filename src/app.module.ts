@@ -23,6 +23,7 @@ import { CustomerModule } from './core/customer/profile/infra/customer.module';
 import { CollaboratorModule } from './core/establishment/collaborator/infra/collaborator.module';
 import { EstablishmentModule } from './core/establishment/company/infra/establishment.module';
 import { FunctionalityModule } from './core/establishment/functionality/infra/functionality.module';
+import { EditLockModule } from './core/establishment/edit-lock/infra/edit-lock.module';
 import { RoleModule } from './core/establishment/role/infra/role.module';
 import { OrderModule } from './core/order/order/infra/order.module';
 import { SuperAdminAuthModule } from './core/super-admin/auth/infra/super-admin-auth.module';
@@ -64,6 +65,7 @@ import { AppController } from './app.controller';
     PaymentModule,
     ReferenceModule,
     RoleModule,
+    EditLockModule,
     HttpModule,
     EnvConfigModule,
     CnpjModule,

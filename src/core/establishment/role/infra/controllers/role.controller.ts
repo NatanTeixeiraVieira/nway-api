@@ -1,3 +1,5 @@
+import { RequiresEditLockDoc } from '@/core/establishment/edit-lock/infra/decorators/edit-lock-doc-response.decorator';
+import { EditSessionId } from '@/core/establishment/edit-lock/infra/decorators/edit-session-id.decorator';
 import { CreateRoleUseCase } from '@/core/establishment/role/application/usecases/create-role/create-role.usecase';
 import { DeleteRoleUseCase } from '@/core/establishment/role/application/usecases/delete-role/delete-role.usecase';
 import { FindRolesPaginatedUseCase } from '@/core/establishment/role/application/usecases/find-paginated/find-roles-paginated.usecase';
@@ -57,13 +59,19 @@ export class RoleController {
   }
 
   @RoleUpdateDocResponse()
+  @RequiresEditLockDoc()
   @Permission(Permissions.ROLE_UPDATE)
   @Put('/:id')
   async updateRole(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateRoleDto: UpdateRoleDto,
+    @EditSessionId() editSessionId?: string,
   ): Promise<void> {
-    await this.updateRoleUseCase.execute({ ...updateRoleDto, id });
+    await this.updateRoleUseCase.execute({
+      ...updateRoleDto,
+      id,
+      editSessionId,
+    });
   }
 
   @RoleDeleteDocResponse()

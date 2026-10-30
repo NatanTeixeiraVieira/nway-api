@@ -1,3 +1,7 @@
+import { EditLockQuery } from '@/core/establishment/edit-lock/application/queries/edit-lock.query';
+import { EditLockProviders } from '@/core/establishment/edit-lock/application/constants/providers';
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockModule } from '@/core/establishment/edit-lock/infra/edit-lock.module';
 import { PageProviders } from '@/core/personalization/page/application/constants/providers';
 import { PageOutputMapper } from '@/core/personalization/page/application/outputs/page.output';
 import { PageQuery } from '@/core/personalization/page/application/queries/page.query';
@@ -34,6 +38,7 @@ import { PageController } from './controllers/page.controller';
 @Module({
   imports: [
     DatabaseModule,
+    EditLockModule,
     TypeOrmModule.forFeature([PageSchema]),
     MongooseModule.forRootAsync({
       inject: [Providers.ENV_CONFIG_SERVICE],
@@ -97,6 +102,7 @@ import { PageController } from './controllers/page.controller';
         pageContentService: PageContentService,
         pageContentSanitizer: PageContentSanitizer,
         loggedUserService: LoggedUserService,
+        assertEditLockService: AssertEditLockService,
       ) => {
         return new UpdatePageUseCase(
           uow,
@@ -104,6 +110,7 @@ import { PageController } from './controllers/page.controller';
           pageContentService,
           pageContentSanitizer,
           loggedUserService,
+          assertEditLockService,
         );
       },
       inject: [
@@ -112,6 +119,7 @@ import { PageController } from './controllers/page.controller';
         PageProviders.PAGE_CONTENT_SERVICE,
         PageProviders.PAGE_CONTENT_SANITIZER,
         Providers.LOGGED_USER_SERVICE,
+        EditLockProviders.ASSERT_EDIT_LOCK_SERVICE,
       ],
     },
     {
@@ -156,13 +164,19 @@ import { PageController } from './controllers/page.controller';
       useFactory: (
         pageQuery: PageQuery,
         loggedUserService: LoggedUserService,
+        editLockQuery: EditLockQuery,
       ) => {
         return new FindAllEstablishmentPagesUseCase(
           pageQuery,
           loggedUserService,
+          editLockQuery,
         );
       },
-      inject: [PageProviders.PAGE_QUERY, Providers.LOGGED_USER_SERVICE],
+      inject: [
+        PageProviders.PAGE_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+        EditLockProviders.EDIT_LOCK_QUERY,
+      ],
     },
     {
       provide: FindOneEstablishmentPageUseCase,

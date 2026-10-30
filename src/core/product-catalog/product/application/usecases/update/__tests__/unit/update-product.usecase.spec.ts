@@ -1,3 +1,5 @@
+import { EditLockErrorCodeApp } from '@/core/establishment/edit-lock/application/error/code/edit-lock-error-code-app';
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
 import { VinculateProductInCategoryService } from '@/core/product-catalog/category/application/services/vinculate-product-in-category.service';
 import { ProductErrorCodeApp } from '@/core/product-catalog/product/application/error/code/product-error-code-app';
 import { ProductOutputMapper } from '@/core/product-catalog/product/application/outputs/product.output';
@@ -10,6 +12,7 @@ import {
   CollaboratorContext,
   LoggedUserService,
 } from '@/shared/application/auth/services/logged-user.service';
+import { ConflictError } from '@/shared/application/errors/conflict-error';
 import { NotFoundError } from '@/shared/application/errors/not-found-error';
 import { StorageService } from '@/shared/application/services/storage.service';
 import { UnitOfWork } from '@/shared/domain/repositories/unit-of-work';
@@ -24,6 +27,7 @@ describe('UpdateProductUseCase unit tests', () => {
   let productOutputMapper: { toOutput: jest.Mock };
   let vinculateProductInCategoryService: jest.Mocked<VinculateProductInCategoryService>;
   let storageService: jest.Mocked<StorageService>;
+  let assertEditLockService: jest.Mocked<AssertEditLockService>;
 
   const makeCollaborator = (): CollaboratorContext => ({
     id: Id.ensure().value,
@@ -84,6 +88,10 @@ describe('UpdateProductUseCase unit tests', () => {
       deleteProductImages: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<StorageService>;
 
+    assertEditLockService = {
+      assertHeld: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<AssertEditLockService>;
+
     sut = new UpdateProductUseCase(
       uow,
       productRepository,
@@ -92,6 +100,7 @@ describe('UpdateProductUseCase unit tests', () => {
       productOutputMapper as unknown as ProductOutputMapper,
       vinculateProductInCategoryService,
       storageService,
+      assertEditLockService,
     );
   });
 
@@ -103,6 +112,25 @@ describe('UpdateProductUseCase unit tests', () => {
     );
 
     expect(storageService.uploadProductImages).not.toHaveBeenCalled();
+  });
+
+  it('should refuse the save before uploading anything when this tab does not hold the edit lock', async () => {
+    assertEditLockService.assertHeld.mockRejectedValueOnce(
+      new ConflictError(EditLockErrorCodeApp.EDIT_LOCK_NOT_HELD),
+    );
+
+    await expect(
+      sut.execute(
+        baseInput({
+          images: [{ buffer: Buffer.from('a'), extension: '.png' } as never],
+        }),
+      ),
+    ).rejects.toThrow(
+      new ConflictError(EditLockErrorCodeApp.EDIT_LOCK_NOT_HELD),
+    );
+
+    expect(storageService.uploadProductImages).not.toHaveBeenCalled();
+    expect(productRepository.update).not.toHaveBeenCalled();
   });
 
   it('should delete every currently stored image and replace them with the newly uploaded ones', async () => {

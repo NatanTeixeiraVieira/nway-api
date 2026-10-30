@@ -1,3 +1,5 @@
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
 import { FunctionalityQuery } from '@/core/establishment/functionality/application/queries/functionality.query';
 import { RoleErrorCodeApp } from '@/core/establishment/role/application/error/code/role-error-code-app';
 import { RoleRepository } from '@/core/establishment/role/domain/repositories/role.repository';
@@ -18,6 +20,7 @@ type Input = {
   name: string;
   description: string;
   functionalities: string[];
+  editSessionId?: string;
 };
 
 export class UpdateRoleUseCase implements UseCase<Input, void> {
@@ -26,6 +29,7 @@ export class UpdateRoleUseCase implements UseCase<Input, void> {
     private readonly roleRepository: RoleRepository,
     private readonly loggedUserService: LoggedUserService,
     private readonly functionalityQuery: FunctionalityQuery,
+    private readonly assertEditLockService: AssertEditLockService,
   ) {}
 
   async execute(input: Input): Promise<void> {
@@ -36,6 +40,12 @@ export class UpdateRoleUseCase implements UseCase<Input, void> {
     if (!loggedUser) {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }
+
+    await this.assertEditLockService.assertHeld({
+      resourceType: EditLockResourceTypes.ROLE,
+      resourceId: input.id,
+      sessionId: input.editSessionId,
+    });
 
     const role = await this.roleRepository.findById(
       Id.ensure(input.id),

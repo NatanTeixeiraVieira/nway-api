@@ -1,3 +1,5 @@
+import { RequiresEditLockDoc } from '@/core/establishment/edit-lock/infra/decorators/edit-lock-doc-response.decorator';
+import { EditSessionId } from '@/core/establishment/edit-lock/infra/decorators/edit-session-id.decorator';
 import { CongigurePersonalizationUseCase } from '@/core/establishment/company/application/usecases/configure-personalization/configure-personalization.usecase';
 import { ConfirmEstablishmentReactivationUseCase } from '@/core/establishment/company/application/usecases/confirm-reactivation/confirm-establishment-reactivation.usecase';
 import { ConfirmEstablishmentReactivationDto } from '@/core/establishment/company/infra/dtos/confirm-establishment-reactivation.dto';
@@ -131,12 +133,17 @@ export class EstablishmentController {
     return new RegisterEstablishmentPresenter(output);
   }
 
+  @RequiresEditLockDoc()
   @Put('/update-settings')
   @Permission(Permissions.COMPANY_UPDATE_SETTINGS)
   async updateSettings(
     @Body() updateSettingsDto: UpdateSettingsDto,
+    @EditSessionId() editSessionId?: string,
   ): Promise<void> {
-    return await this.updateSettingsUseCase.execute(updateSettingsDto);
+    return await this.updateSettingsUseCase.execute({
+      ...updateSettingsDto,
+      editSessionId,
+    });
   }
 
   @Put('/deactivate')
@@ -146,14 +153,17 @@ export class EstablishmentController {
   }
 
   @EstablishmentConfigurePersonalizationDocResponse()
+  @RequiresEditLockDoc()
   @Put('/configure-personalization')
   @Multipart()
   @Permission(Permissions.COMPANY_CONFIGURE_PERSONALIZATION)
   async configurePersonalization(
     @Body() configurePersonalizationDto: CongiguraPersonalizationMultipartDto,
+    @EditSessionId() editSessionId?: string,
   ): Promise<void> {
     return await this.congiguraPersonalizationUseCase.execute({
       ...configurePersonalizationDto.dto,
+      editSessionId,
       faviconImage: configurePersonalizationDto.faviconImage?.[0] ?? null,
       logoImage: configurePersonalizationDto.logoImage?.[0] ?? null,
     });

@@ -1,3 +1,4 @@
+import { EditLockEditorPresenter } from '@/core/establishment/edit-lock/infra/presenters/edit-lock.presenter';
 import { FindProductsPaginatedOutput } from '@/core/product-catalog/product/application/usecases/find-paginated/find-products-paginated.usecase';
 import { PromotionType } from '@/core/product-catalog/product/domain/vos/promotion.vo';
 import { PaginationPresenter } from '@/shared/infra/presenters/pagination.presenter';
@@ -62,6 +63,13 @@ class ProductsPresenter {
   @ApiProperty({ description: 'Categories infos' })
   categories: ProductCategoryPresenter[];
 
+  @ApiProperty({
+    description: 'Collaborator currently editing the product, if any',
+    type: EditLockEditorPresenter,
+    nullable: true,
+  })
+  editingBy: EditLockEditorPresenter | null;
+
   constructor(output: FindProductsPaginatedOutput['items'][number]) {
     this.id = output.id;
     this.name = output.name;
@@ -81,6 +89,9 @@ class ProductsPresenter {
     this.mainImageUrl = output.mainImageUrl;
     this.active = output.active;
     this.categories = output.categories.map(({ id, name }) => ({ id, name }));
+    this.editingBy = output.editingBy
+      ? new EditLockEditorPresenter(output.editingBy)
+      : null;
   }
 }
 

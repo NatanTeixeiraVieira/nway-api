@@ -1,3 +1,5 @@
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
 import { VinculateProductInCategoryService } from '@/core/product-catalog/category/application/services/vinculate-product-in-category.service';
 import { ProductErrorCodeApp } from '@/core/product-catalog/product/application/error/code/product-error-code-app';
 import {
@@ -25,6 +27,7 @@ import { Id } from '@/shared/domain/vos/id.vo';
 
 export type Input = {
   id: string;
+  editSessionId?: string;
   name: string;
   price: number;
   description: string | null;
@@ -52,6 +55,7 @@ export class UpdateProductUseCase implements UseCase<Input, ProductOutput> {
     private readonly productOutputMapper: ProductOutputMapper,
     private readonly vinculateProductInCategoryService: VinculateProductInCategoryService,
     private readonly storageService: StorageService,
+    private readonly assertEditLockService: AssertEditLockService,
   ) {}
 
   async execute(input: Input): Promise<ProductOutput> {
@@ -62,6 +66,12 @@ export class UpdateProductUseCase implements UseCase<Input, ProductOutput> {
     if (!loggedUser) {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }
+
+    await this.assertEditLockService.assertHeld({
+      resourceType: EditLockResourceTypes.PRODUCT,
+      resourceId: input.id,
+      sessionId: input.editSessionId,
+    });
 
     const product = await this.productRepository.findById(
       Id.ensure(input.id),

@@ -1,4 +1,9 @@
 import {
+  EditLockEditor,
+  EditLockQuery,
+} from '@/core/establishment/edit-lock/application/queries/edit-lock.query';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
+import {
   FindProductsPaginated,
   ProductQuery,
 } from '@/core/product-catalog/product/application/queries/product.query';
@@ -38,6 +43,7 @@ export type FindProductsPaginatedOutput = Omit<
      * here so the panel and the storefront can never disagree.
      */
     promotionInEffect: boolean;
+    editingBy: EditLockEditor | null;
   })[];
 };
 
@@ -49,6 +55,7 @@ export class FindProductsPaginatedUseCase implements UseCase<
     private readonly productQuery: ProductQuery,
     private readonly loggedUserService: LoggedUserService,
     private readonly storageService: StorageService,
+    private readonly editLockQuery: EditLockQuery,
   ) {}
 
   async execute({
@@ -74,11 +81,19 @@ export class FindProductsPaginatedUseCase implements UseCase<
         filters,
       );
 
-    return this.toOutput(products);
+    const editors = await this.editLockQuery.findActiveEditors(
+      loggedUser.establishmentId,
+      EditLockResourceTypes.PRODUCT,
+      products.items.map(({ id }) => id),
+      loggedUser.id,
+    );
+
+    return this.toOutput(products, editors);
   }
 
   private toOutput(
     products: FindProductsPaginated,
+    editors: Map<string, EditLockEditor>,
   ): FindProductsPaginatedOutput {
     return {
       ...products,
@@ -94,6 +109,7 @@ export class FindProductsPaginatedUseCase implements UseCase<
             promotionStartAt,
             promotionEndAt,
           }),
+          editingBy: editors.get(rest.id) ?? null,
         }),
       ),
     };

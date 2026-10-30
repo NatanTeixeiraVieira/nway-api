@@ -1,3 +1,5 @@
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
 import { EstablishmentErrorCodeApp } from '@/core/establishment/company/application/errors/code/establishment-error-code-app';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import {
@@ -15,6 +17,7 @@ type Input = {
   name: string;
   description: string | null;
   slug: string;
+  editSessionId?: string;
 };
 
 export class UpdateSettingsUseCase implements UseCase<Input, void> {
@@ -22,6 +25,7 @@ export class UpdateSettingsUseCase implements UseCase<Input, void> {
     private readonly uow: UnitOfWork,
     private readonly loggedUserService: LoggedUserService,
     private readonly establishmentRepository: EstablishmentRepository,
+    private readonly assertEditLockService: AssertEditLockService,
   ) {}
 
   async execute(input: Input): Promise<void> {
@@ -32,6 +36,11 @@ export class UpdateSettingsUseCase implements UseCase<Input, void> {
     if (!loggedUser) {
       throw new UnauthorizedError(ErrorCodeApp.LOGGED_USER_NOT_FOUND);
     }
+
+    await this.assertEditLockService.assertHeld({
+      resourceType: EditLockResourceTypes.ESTABLISHMENT,
+      sessionId: input.editSessionId,
+    });
 
     const establishment = await this.establishmentRepository.findById(
       loggedUser.establishmentId,

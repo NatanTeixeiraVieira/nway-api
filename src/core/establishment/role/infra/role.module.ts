@@ -1,3 +1,7 @@
+import { EditLockQuery } from '@/core/establishment/edit-lock/application/queries/edit-lock.query';
+import { EditLockProviders } from '@/core/establishment/edit-lock/application/constants/providers';
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockModule } from '@/core/establishment/edit-lock/infra/edit-lock.module';
 import { RoleProviders } from '@/core/establishment/role/application/constants/providers';
 import { RoleOutputMapper } from '@/core/establishment/role/application/outputs/role.output';
 import { RoleQuery } from '@/core/establishment/role/application/queries/role.query';
@@ -27,6 +31,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     TypeOrmModule.forFeature([RoleSchema, RoleFunctionalitySchema]),
     DatabaseModule,
     FunctionalityModule,
+    EditLockModule,
   ],
   controllers: [RoleController],
   providers: [
@@ -56,10 +61,19 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       useFactory: (
         roleQuery: RoleQuery,
         loggedUserService: LoggedUserService,
+        editLockQuery: EditLockQuery,
       ) => {
-        return new FindRolesPaginatedUseCase(roleQuery, loggedUserService);
+        return new FindRolesPaginatedUseCase(
+          roleQuery,
+          loggedUserService,
+          editLockQuery,
+        );
       },
-      inject: [RoleProviders.ROLE_QUERY, Providers.LOGGED_USER_SERVICE],
+      inject: [
+        RoleProviders.ROLE_QUERY,
+        Providers.LOGGED_USER_SERVICE,
+        EditLockProviders.EDIT_LOCK_QUERY,
+      ],
     },
     {
       provide: CreateRoleUseCase,
@@ -93,12 +107,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         roleRepository: RoleRepository,
         loggedUserService: LoggedUserService,
         functionalityQuery: FunctionalityQuery,
+        assertEditLockService: AssertEditLockService,
       ) => {
         return new UpdateRoleUseCase(
           uow,
           roleRepository,
           loggedUserService,
           functionalityQuery,
+          assertEditLockService,
         );
       },
       inject: [
@@ -106,6 +122,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         RoleProviders.ROLE_REPOSITORY,
         Providers.LOGGED_USER_SERVICE,
         FuncionalityProviders.FUNCTIONALITY_QUERY,
+        EditLockProviders.ASSERT_EDIT_LOCK_SERVICE,
       ],
     },
     {

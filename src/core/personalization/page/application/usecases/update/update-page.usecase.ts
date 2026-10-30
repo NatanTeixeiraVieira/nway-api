@@ -1,3 +1,5 @@
+import { AssertEditLockService } from '@/core/establishment/edit-lock/application/services/assert-edit-lock.service';
+import { EditLockResourceTypes } from '@/core/establishment/edit-lock/domain/repositories/edit-lock.repository';
 import { PageErrorCodeApp } from '@/core/personalization/page/application/error/code/page-error-code-app';
 import {
   Content,
@@ -21,6 +23,7 @@ import { Id } from '@/shared/domain/vos/id.vo';
 type Input = {
   id: string;
   content: Content;
+  editSessionId?: string;
 };
 
 export class UpdatePageUseCase implements UseCase<Input, void> {
@@ -30,12 +33,19 @@ export class UpdatePageUseCase implements UseCase<Input, void> {
     private readonly pageContentService: PageContentService,
     private readonly pageContentSanitizer: PageContentSanitizer,
     private readonly loggedUserService: LoggedUserService,
+    private readonly assertEditLockService: AssertEditLockService,
   ) {}
 
   async execute(input: Input): Promise<void> {
     const loggedUser = this.loggedUserService.getLoggedUser(
       Contexts.COLLABORATOR,
     );
+
+    await this.assertEditLockService.assertHeld({
+      resourceType: EditLockResourceTypes.PAGE,
+      resourceId: input.id,
+      sessionId: input.editSessionId,
+    });
 
     const page = await this.pageRepository.findById(
       Id.ensure(input.id),

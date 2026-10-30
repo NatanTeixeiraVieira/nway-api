@@ -22,6 +22,7 @@ config({ path: path.join(__dirname, '../.env.test') });
 
 const ESTABLISHMENT_EMAILS = [
   'e2e-establishment-a@nway.test',
+  'e2e-establishment-a-2@nway.test',
   'e2e-establishment-b@nway.test',
   'e2e-establishment-c@nway.test',
   'e2e-establishment-d@nway.test',
