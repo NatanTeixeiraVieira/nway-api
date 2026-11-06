@@ -14,7 +14,9 @@ import { UnauthorizedError } from '@/shared/application/errors/unauthorized-erro
 import { UseCase } from '@/shared/application/usecases/use-case';
 import { Id } from '@/shared/domain/vos/id.vo';
 
-type Input = void;
+type Input = {
+  postalCode?: string;
+};
 
 export class GetCartDeliveryQuoteUseCase implements UseCase<
   Input,
@@ -26,7 +28,7 @@ export class GetCartDeliveryQuoteUseCase implements UseCase<
     private readonly loggedUserService: LoggedUserService,
   ) {}
 
-  async execute(): Promise<CartDeliveryQuote> {
+  async execute(input: Input): Promise<CartDeliveryQuote> {
     const loggedUser = this.loggedUserService.getLoggedUser(Contexts.CUSTOMER);
 
     if (!loggedUser) {
@@ -41,6 +43,10 @@ export class GetCartDeliveryQuoteUseCase implements UseCase<
       throw new NotFoundError(CartErrorCodeApp.CART_EMPTY);
     }
 
-    return this.cartDeliveryQuoteService.quote(customerId, establishmentId);
+    return this.cartDeliveryQuoteService.quote(
+      customerId,
+      establishmentId,
+      input.postalCode,
+    );
   }
 }

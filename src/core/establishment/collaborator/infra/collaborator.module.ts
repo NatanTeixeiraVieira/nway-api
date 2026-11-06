@@ -23,6 +23,7 @@ import { CollaboratorTypeOrmQuery } from '@/core/establishment/collaborator/infr
 import { CollaboratorTypeOrmRepository } from '@/core/establishment/collaborator/infra/database/typeorm/repositories/collaborator-typeorm.repository';
 import { CollaboratorSchema } from '@/core/establishment/collaborator/infra/database/typeorm/schemas/collaborator.schema';
 import { EstablishmentProviders } from '@/core/establishment/company/application/constants/providers';
+import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import { EstablishmentRepository } from '@/core/establishment/company/domain/repositories/establishment.repository';
 import { EstablishmentModule } from '@/core/establishment/company/infra/establishment.module';
 import { RoleProviders } from '@/core/establishment/role/application/constants/providers';
@@ -224,17 +225,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       provide: FindCollaboratorMeUseCase,
       useFactory: (
         collaboratorRepository: CollaboratorRepository,
+        establishmentQuery: EstablishmentQuery,
         loggedUserService: LoggedUserService,
         collaboratorOutputMapper: CollaboratorOutputMapper,
       ) => {
         return new FindCollaboratorMeUseCase(
           collaboratorRepository,
+          establishmentQuery,
           loggedUserService,
           collaboratorOutputMapper,
         );
       },
       inject: [
         CollaboratorProviders.COLLABORATOR_REPOSITORY,
+        EstablishmentProviders.ESTABLISHMENT_QUERY,
         Providers.LOGGED_USER_SERVICE,
         CollaboratorOutputMapper,
       ],

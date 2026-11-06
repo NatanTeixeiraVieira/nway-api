@@ -28,7 +28,11 @@ const ESTABLISHMENT_EMAILS = [
   'e2e-establishment-d@nway.test',
 ];
 
-const CUSTOMER_EMAILS = ['e2e-customer-1@nway.test', 'e2e-customer-2@nway.test'];
+const CUSTOMER_EMAILS = [
+  'e2e-customer-1@nway.test',
+  'e2e-customer-2@nway.test',
+  'e2e-customer-3@nway.test',
+];
 
 async function getAdminToken(realm: string, clientId: string): Promise<string> {
   const baseUrl = process.env.KEYCLOACK_URL;

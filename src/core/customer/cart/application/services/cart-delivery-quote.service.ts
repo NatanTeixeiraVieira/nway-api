@@ -19,22 +19,38 @@ export class CartDeliveryQuoteService {
     private readonly deliveryPriceQuery: DeliveryPriceQuery,
   ) {}
 
-  async quote(customerId: Id, establishmentId: Id): Promise<CartDeliveryQuote> {
+  // The default address wins over the informed postal code because it is the
+  // one create-order delivers to, so the quoted price is the charged price.
+  async quote(
+    customerId: Id,
+    establishmentId: Id,
+    postalCode?: string,
+  ): Promise<CartDeliveryQuote> {
     const defaultAddress =
       await this.customerAddressRepository.findDefaultByCustomerId(customerId);
 
-    if (!defaultAddress) return { available: false, price: null };
+    if (defaultAddress) {
+      return this.quoteForAddress(defaultAddress, establishmentId);
+    }
 
-    return this.quoteForAddress(defaultAddress, establishmentId);
+    if (!postalCode) return { available: false, price: null };
+
+    return this.quoteForPostalCode(postalCode, establishmentId);
   }
 
   async quoteForAddress(
     address: CustomerAddress,
     establishmentId: Id,
   ): Promise<CartDeliveryQuote> {
-    const postalInfo = await this.postalCodeService.findInfosByPostalCode(
-      address.postalCode.value,
-    );
+    return this.quoteForPostalCode(address.postalCode.value, establishmentId);
+  }
+
+  private async quoteForPostalCode(
+    postalCode: string,
+    establishmentId: Id,
+  ): Promise<CartDeliveryQuote> {
+    const postalInfo =
+      await this.postalCodeService.findInfosByPostalCode(postalCode);
 
     if (!postalInfo) return { available: false, price: null };
 

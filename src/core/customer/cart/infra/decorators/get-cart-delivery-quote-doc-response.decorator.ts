@@ -9,7 +9,7 @@ export function GetCartDeliveryQuoteDocResponse() {
     DocResponse({
       operation: {
         summary:
-          "It computes the delivery price for the cart's establishment using the customer default address",
+          "It computes the delivery price for the cart's establishment using the customer default address or, without one, the informed postal code",
       },
       success: {
         status: 200,

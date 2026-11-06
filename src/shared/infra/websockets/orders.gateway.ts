@@ -92,6 +92,8 @@ export class OrdersGateway
       }
 
       if (!(await this.mayWatchOrders(authContext))) {
+        // Lets the panel stop reconnecting: a new token would not grant access.
+        client.emit('orders.access-denied');
         client.disconnect();
         return;
       }

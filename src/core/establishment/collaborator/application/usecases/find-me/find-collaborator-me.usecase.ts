@@ -4,6 +4,7 @@ import {
   CollaboratorOutputMapper,
 } from '@/core/establishment/collaborator/application/outputs/collaborator.output';
 import { CollaboratorRepository } from '@/core/establishment/collaborator/domain/repositories/collaborator.repository';
+import { EstablishmentQuery } from '@/core/establishment/company/application/queries/establishment.query';
 import {
   Contexts,
   LoggedUserService,
@@ -16,17 +17,22 @@ import { Id } from '@/shared/domain/vos/id.vo';
 
 type Input = void;
 
+export type FindCollaboratorMeOutput = CollaboratorOutput & {
+  establishmentName: string | null;
+};
+
 export class FindCollaboratorMeUseCase implements UseCase<
   Input,
-  CollaboratorOutput
+  FindCollaboratorMeOutput
 > {
   constructor(
     private readonly collaboratorRepository: CollaboratorRepository,
+    private readonly establishmentQuery: EstablishmentQuery,
     private readonly loggedUserService: LoggedUserService,
     private readonly collaboratorOutputMapper: CollaboratorOutputMapper,
   ) {}
 
-  async execute(): Promise<CollaboratorOutput> {
+  async execute(): Promise<FindCollaboratorMeOutput> {
     const loggedUser = this.loggedUserService.getLoggedUser(
       Contexts.COLLABORATOR,
     );
@@ -44,6 +50,14 @@ export class FindCollaboratorMeUseCase implements UseCase<
       throw new NotFoundError(CollaboratorErrorCodeApp.COLLABORATOR_NOT_FOUND);
     }
 
-    return this.collaboratorOutputMapper.toOutput(collaborator);
+    const establishment =
+      await this.establishmentQuery.findEstablishmentSettings(
+        loggedUser.establishmentId,
+      );
+
+    return {
+      ...this.collaboratorOutputMapper.toOutput(collaborator),
+      establishmentName: establishment?.name ?? null,
+    };
   }
 }

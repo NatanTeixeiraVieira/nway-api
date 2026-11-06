@@ -91,7 +91,7 @@ type EstablishmentSeed = {
 };
 
 type CustomerSeed = {
-  key: '1' | '2';
+  key: '1' | '2' | '3';
   email: string;
   name: string;
   address: {
@@ -100,7 +100,7 @@ type CustomerSeed = {
     neighborhood: string;
     cityName: string;
     uf: string;
-  };
+  } | null;
 };
 
 const ESTABLISHMENTS: EstablishmentSeed[] = [
@@ -174,6 +174,14 @@ const CUSTOMERS: CustomerSeed[] = [
       cityName: 'Rio de Janeiro',
       uf: 'RJ',
     },
+  },
+  {
+    key: '3',
+    email: 'e2e-customer-3@nway.test',
+    name: 'E2E Customer Three',
+    // No address on purpose: first-order checkout, where freight is quoted
+    // from the postal code typed into the form.
+    address: null,
   },
 ];
 
@@ -603,24 +611,54 @@ async function seedCustomer(
     );
   }
 
-  const city = await deps.cityQuery.findByNameAndUf(
-    seed.address.cityName,
-    seed.address.uf,
+  const address = seed.address
+    ? await buildCustomerAddress(
+        seed,
+        seed.address,
+        customer.id,
+        deps.cityQuery,
+      )
+    : null;
+
+  await deps.uow.do(async () => {
+    await deps.customerRepository.create(customer);
+    if (address) await deps.customerAddressRepository.create(address);
+    await deps.authServiceCustomer.createAuthUser({
+      email: seed.email,
+      enabled: true,
+      emailVerified: true,
+      password: E2E_PASSWORD,
+    });
+  });
+
+  console.log(`[seed] created customer "${seed.email}"`);
+  return { id: customer.id.value, addressId: address?.id.value ?? null };
+}
+
+async function buildCustomerAddress(
+  seed: CustomerSeed,
+  seedAddress: NonNullable<CustomerSeed['address']>,
+  customerId: Customer['id'],
+  cityQuery: CityQuery,
+) {
+  const city = await cityQuery.findByNameAndUf(
+    seedAddress.cityName,
+    seedAddress.uf,
   );
   if (!city) {
     throw new Error(
-      `[seed] city "${seed.address.cityName}" not found for customer "${seed.email}"`,
+      `[seed] city "${seedAddress.cityName}" not found for customer "${seed.email}"`,
     );
   }
 
   const address = CustomerAddress.create({
-    customerId: customer.id,
+    customerId,
     name: 'Casa',
-    postalCode: seed.address.postalCode,
-    street: seed.address.street,
+    postalCode: seedAddress.postalCode,
+    street: seedAddress.street,
     streetNumber: '900',
     complement: null,
-    neighborhood: seed.address.neighborhood,
+    neighborhood: seedAddress.neighborhood,
     cityId: city.id,
     isDefault: true,
   });
@@ -631,19 +669,7 @@ async function seedCustomer(
     );
   }
 
-  await deps.uow.do(async () => {
-    await deps.customerRepository.create(customer);
-    await deps.customerAddressRepository.create(address);
-    await deps.authServiceCustomer.createAuthUser({
-      email: seed.email,
-      enabled: true,
-      emailVerified: true,
-      password: E2E_PASSWORD,
-    });
-  });
-
-  console.log(`[seed] created customer "${seed.email}"`);
-  return { id: customer.id.value, addressId: address.id.value };
+  return address;
 }
 
 async function main() {

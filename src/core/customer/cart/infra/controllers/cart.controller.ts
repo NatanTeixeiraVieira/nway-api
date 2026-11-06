@@ -12,6 +12,7 @@ import { RemoveCartItemDocResponse } from '@/core/customer/cart/infra/decorators
 import { SetCartItemAnswersDocResponse } from '@/core/customer/cart/infra/decorators/set-cart-item-answers-doc-response.decorator';
 import { UpdateCartItemQuantityDocResponse } from '@/core/customer/cart/infra/decorators/update-cart-item-quantity-doc-response.decorator';
 import { AddCartItemDto } from '@/core/customer/cart/infra/dtos/add-cart-item.dto';
+import { GetCartDeliveryQuoteQueryDto } from '@/core/customer/cart/infra/dtos/get-cart-delivery-quote-query.dto';
 import { SetCartItemAnswersDto } from '@/core/customer/cart/infra/dtos/set-cart-item-answers.dto';
 import { UpdateCartItemQuantityDto } from '@/core/customer/cart/infra/dtos/update-cart-item-quantity.dto';
 import { CartDeliveryQuotePresenter } from '@/core/customer/cart/infra/presenters/cart-delivery-quote.presenter';
@@ -28,6 +29,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 
 @AuthContext('customer')
@@ -93,8 +95,10 @@ export class CartController {
 
   @GetCartDeliveryQuoteDocResponse()
   @Get('/delivery-price')
-  async getDeliveryQuote(): Promise<CartDeliveryQuotePresenter> {
-    const output = await this.getCartDeliveryQuoteUseCase.execute();
+  async getDeliveryQuote(
+    @Query() query: GetCartDeliveryQuoteQueryDto,
+  ): Promise<CartDeliveryQuotePresenter> {
+    const output = await this.getCartDeliveryQuoteUseCase.execute(query);
     return new CartDeliveryQuotePresenter(output);
   }
 }
