@@ -77,7 +77,7 @@ export class RegisterCollaboratorService {
   private async sendActivateAccountEmailCode(email: string, code: string) {
     await this.mailService.sendMail({
       to: email,
-      subject: 'Ative o cadastro do estabelecimento no Nextway',
+      subject: 'Ative o cadastro do estabelecimento no NWay',
       content: buildCollaboratorActivateAccountEmail({ code }),
     });
   }

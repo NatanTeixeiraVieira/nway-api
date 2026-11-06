@@ -177,7 +177,6 @@ export class ProductTypeOrmQuery implements ProductQuery {
       where: {
         establishmentId: establishmentId.value,
         id: id.value,
-        active: true,
       },
     });
 
@@ -257,7 +256,7 @@ export class ProductTypeOrmQuery implements ProductQuery {
           WHERE img2.product_id = p.id
         )`,
       )
-      .addSelect(EFFECTIVE_PRICE_SQL, 'effectivePrice')
+      .addSelect(EFFECTIVE_PRICE_SQL, 'effective_price')
       .where('p.establishmentId = :establishmentId', {
         establishmentId: establishmentId.value,
       })
@@ -290,9 +289,9 @@ export class ProductTypeOrmQuery implements ProductQuery {
     }
 
     if (options.sortBy === 'price_asc') {
-      queryBuilder.orderBy('effectivePrice', 'ASC');
+      queryBuilder.orderBy('effective_price', 'ASC');
     } else if (options.sortBy === 'price_desc') {
-      queryBuilder.orderBy('effectivePrice', 'DESC');
+      queryBuilder.orderBy('effective_price', 'DESC');
     } else {
       queryBuilder.orderBy('p.createdAt', 'DESC');
     }

@@ -44,7 +44,7 @@ export class ResendVerifyEmailCodeUseCase implements UseCase<Input, void> {
     try {
       await this.mailService.sendMail({
         to: email,
-        subject: 'Ative o cadastro do estabelecimento no Nextway',
+        subject: 'Ative o cadastro do estabelecimento no NWay',
         content: buildCollaboratorActivateAccountEmail({ code: newCode }),
       });
     } catch (error) {

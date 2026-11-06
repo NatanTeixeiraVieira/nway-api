@@ -135,9 +135,9 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
   },
   COMPANY_VIEW_PERSONALIZATION: {
     code: extractPermission(Permissions.COMPANY_VIEW_PERSONALIZATION),
-    name: 'Visaulizar as configurações da personalização',
+    name: 'Visualizar as configurações da personalização',
     description:
-      'Permite visaulizar as cores, fontes, logo, favicon, nome da loja e se vai mostrar produtos relacionados nos detalhes dos produtos',
+      'Permite visualizar as cores, fontes, logo, favicon, nome da loja e se vai mostrar produtos relacionados nos detalhes dos produtos',
   },
   COMPANY_CREATE_OPENING_HOUR: {
     code: extractPermission(Permissions.COMPANY_CREATE_OPENING_HOUR),
@@ -153,9 +153,9 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
   },
   COMPANY_DELETE_OPENING_HOUR: {
     code: extractPermission(Permissions.COMPANY_DELETE_OPENING_HOUR),
-    name: 'Delete horário de funcionamento',
+    name: 'Deletar horário de funcionamento',
     description:
-      'Permite delete os horários de funcionamento do estabelecimento',
+      'Permite deletar os horários de funcionamento do estabelecimento',
   },
   ORDER_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.ORDER_FIND_ALL_PAGINATED),
@@ -207,17 +207,17 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
   },
   PAYMENT_METHOD_CREATE: {
     code: extractPermission(Permissions.PAYMENT_METHOD_CREATE),
-    name: 'Criar categoria',
+    name: 'Criar método de pagamento',
     description: 'Permite criar métodos de pagamento',
   },
   PAYMENT_METHOD_UPDATE: {
     code: extractPermission(Permissions.PAYMENT_METHOD_UPDATE),
-    name: 'Atualizar categoria',
+    name: 'Atualizar método de pagamento',
     description: 'Permite atualizar métodos de pagamento',
   },
   PAYMENT_METHOD_DELETE: {
     code: extractPermission(Permissions.PAYMENT_METHOD_DELETE),
-    name: 'Deletar categoria',
+    name: 'Deletar método de pagamento',
     description: 'Permite deletar métodos de pagamento',
   },
   PAYMENT_METHOD_CHANGE_ACTIVATION: {
@@ -227,7 +227,7 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
   },
   DELIVERY_PRICE_FIND_ALL_PAGINATED: {
     code: extractPermission(Permissions.DELIVERY_PRICE_FIND_ALL_PAGINATED),
-    name: 'Listar status (paginado)',
+    name: 'Listar preços do frete (paginado)',
     description: 'Permite listar preço do frete de forma paginada',
   },
   DELIVERY_PRICE_CREATE: {
@@ -252,9 +252,9 @@ const functionalitiesMapper: Record<PermissionsKeys, FunctionalityProps> = {
   },
   COMPANY_VIEW_OPENING_HOUR: {
     code: extractPermission(Permissions.COMPANY_VIEW_OPENING_HOUR),
-    name: 'Visaulizar os horários de funcionamento',
+    name: 'Visualizar os horários de funcionamento',
     description:
-      'Permite visaulizar os horários de funcionamento de um estabelecimento',
+      'Permite visualizar os horários de funcionamento de um estabelecimento',
   },
 };
 

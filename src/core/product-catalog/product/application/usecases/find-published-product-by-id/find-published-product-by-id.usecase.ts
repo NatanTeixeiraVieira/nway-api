@@ -86,7 +86,7 @@ export class FindPublishedProductByIdUseCase implements UseCase<
       Id.ensure(productId),
     );
 
-    if (!product) {
+    if (!product || !product.active) {
       throw new NotFoundError(ProductErrorCodeApp.PRODUCT_NOT_FOUND);
     }
 

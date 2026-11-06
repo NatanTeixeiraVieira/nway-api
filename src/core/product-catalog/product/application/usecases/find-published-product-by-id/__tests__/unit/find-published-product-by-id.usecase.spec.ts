@@ -140,6 +140,16 @@ describe('FindPublishedProductByIdUseCase unit tests', () => {
     expect(productQuery.findRelatedProducts).not.toHaveBeenCalled();
   });
 
+  it('should throw NotFoundError when the product is inactive', async () => {
+    productQuery.findProductByEstablishmentAndId.mockResolvedValueOnce(
+      makeProduct({ active: false }),
+    );
+
+    await expect(sut.execute({ establishmentId, productId })).rejects.toThrow(
+      new NotFoundError(ProductErrorCodeApp.PRODUCT_NOT_FOUND),
+    );
+  });
+
   it('should return relatedProducts empty when show related products is disabled', async () => {
     productQuery.findProductByEstablishmentAndId.mockResolvedValueOnce(
       makeProduct(),
