@@ -1,0 +1,132 @@
+name: Deploy
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+# Queues deploys instead of cancelling one that may be halfway through.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.21.0
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - run: pnpm test
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.image.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/api/Dockerfile
+          push: true
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Keep only the latest image versions
+        uses: actions/delete-package-versions@v5
+        continue-on-error: true
+        with:
+          package-name: ${{ github.event.repository.name }}
+          package-type: container
+          min-versions-to-keep: 10
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      SSH_TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+      APP_DIR: /opt/nway
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' > ~/.ssh/config
+
+      - name: Upload deploy files
+        run: tar -C deploy -czf - . | ssh "$SSH_TARGET" "mkdir -p $APP_DIR && tar -xzf - -C $APP_DIR"
+
+      # Values go through stdin so they never appear in a remote process list.
+      - name: Upload configuration
+        env:
+          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
+          SUPABASE_CA_CERT: ${{ secrets.SUPABASE_CA_CERT }}
+        run: |
+          printf '%s\n' "$ENV_PRODUCTION" | ssh "$SSH_TARGET" "umask 077 && cat > $APP_DIR/.env.production"
+          # World-readable on purpose: it's a public certificate, read by non-root containers.
+          printf '%s\n' "$SUPABASE_CA_CERT" | ssh "$SSH_TARGET" "mkdir -p $APP_DIR/certs && cat > $APP_DIR/certs/supabase-ca.crt && chmod 644 $APP_DIR/certs/supabase-ca.crt"
+
+      - name: Deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          IMAGE: ${{ needs.build.outputs.image }}
+        run: |
+          printf '%s' "$GITHUB_TOKEN" | ssh "$SSH_TARGET" "docker login ghcr.io -u $ACTOR --password-stdin"
+          ssh "$SSH_TARGET" "API_IMAGE=$IMAGE API_IMAGE_TAG=$GITHUB_SHA $APP_DIR/scripts/deploy.sh"
+
+      # The job token dies with this job anyway, so don't leave it on the server.
+      - name: Log out of the registry
+        if: always()
+        run: ssh "$SSH_TARGET" "docker logout ghcr.io" || true
+
+      # Warning only: Cloudflare bot protection may challenge CI runner IPs.
+      - name: Check the public URL
+        env:
+          API_DOMAIN: ${{ vars.API_DOMAIN }}
+        run: |
+          if ! curl -fsS --retry 6 --retry-delay 10 --retry-all-errors "https://$API_DOMAIN/api/health"; then
+            echo "::warning::https://$API_DOMAIN/api/health did not answer from the CI runner"
+          fi

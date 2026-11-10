@@ -1,0 +1,56 @@
+# Only cloudflared can reach this container, so CF-Connecting-IP can be trusted.
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+real_ip_header CF-Connecting-IP;
+
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  ''      close;
+}
+
+server {
+  listen 80 default_server;
+  server_name _;
+
+  location = /nginx-health {
+    access_log off;
+    return 200;
+  }
+
+  location / {
+    return 444;
+  }
+}
+
+server {
+  listen 80;
+  server_name ${API_DOMAIN};
+
+  # 10 images of 5 MB each, plus the multipart overhead and text fields.
+  client_max_body_size 55m;
+
+  # A variable forces re-resolution, so nginx boots without the API and follows
+  # its new IP after every deploy.
+  resolver 127.0.0.11 valid=10s ipv6=off;
+  set $api_upstream http://api:3333;
+
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  # Overwritten instead of appended: the API trusts exactly one hop.
+  proxy_set_header X-Forwarded-For $remote_addr;
+  proxy_set_header X-Forwarded-Proto https;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+
+  location /socket.io/ {
+    proxy_pass $api_upstream;
+    proxy_buffering off;
+    proxy_read_timeout 1h;
+    proxy_send_timeout 1h;
+  }
+
+  location / {
+    proxy_pass $api_upstream;
+  }
+}

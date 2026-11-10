@@ -16,6 +16,9 @@ export interface EnvConfigService {
   getDbPassword(): string;
   getDbSchema(): string;
   getDbLogs(): boolean;
+  getDbSsl(): boolean;
+  getDbSslCaPath(): string | undefined;
+  getDbPoolMax(): number;
   getRabbitMQUri(): string;
   getRabbitMQUser(): string;
   getRabbitMQPassword(): string;
@@ -31,6 +34,7 @@ export interface EnvConfigService {
   getOrigin(): string;
   getAllowedMethods(): string;
   getCookiesSecret(): string;
+  getCookiesDomain(): string | undefined;
   getEstablishmentAccessTokenExpiresIn(): number;
   getEstablishmentRefreshTokenExpiresIn(): number;
   getCustomerAccessTokenExpiresIn(): number;

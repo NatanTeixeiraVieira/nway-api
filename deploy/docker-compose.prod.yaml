@@ -1,0 +1,168 @@
+# No service here may declare `ports`: all traffic enters through the outbound
+# Cloudflare Tunnel, and everything else talks over the Docker networks.
+name: nway
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '5'
+
+x-api-base: &api-base
+  image: ${API_IMAGE:?API_IMAGE is required}:${API_IMAGE_TAG:?API_IMAGE_TAG is required}
+  init: true
+  env_file:
+    - .env.production
+    - .env.keycloak-keys
+  environment: &api-environment
+    DB_SSL_CA_PATH: /run/certs/supabase-ca.crt
+    NODE_OPTIONS: --max-old-space-size=256
+    # Used only by the containers below, the API has no business holding them.
+    KEYCLOACK_ADMIN_PASSWORD: ''
+    KC_DB_PASSWORD: ''
+    SUPER_ADMIN_PASSWORD: ''
+    TUNNEL_TOKEN: ''
+  volumes:
+    - ./certs/supabase-ca.crt:/run/certs/supabase-ca.crt:ro
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.7
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
+    depends_on:
+      nginx:
+        condition: service_healthy
+    networks:
+      - edge
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    <<: *logging
+
+  nginx:
+    image: nginx:1.30.6-alpine
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN is required}
+    volumes:
+      - ./nginx/nway.conf.template:/etc/nginx/templates/default.conf.template:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1/nginx-health']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - edge
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    <<: *logging
+
+  api:
+    <<: [*api-base, *logging]
+    restart: unless-stopped
+    expose:
+      - '3333'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:3333/api/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    networks:
+      - edge
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  migrate:
+    <<: [*api-base, *logging]
+    profiles: [tools]
+    command: node node_modules/typeorm/cli.js -d dist/shared/infra/database/typeorm/cli.js migration:run
+    networks:
+      - edge
+
+  keycloak-keys:
+    <<: [*api-base, *logging]
+    profiles: [tools]
+    command: node /sync-keycloak-keys.js
+    env_file:
+      - .env.production
+    volumes:
+      - ./scripts/sync-keycloak-keys.js:/sync-keycloak-keys.js:ro
+    networks:
+      - edge
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.5.0
+    command: start --import-realm
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS_KC_HEAP: -Xms64m -Xmx300m
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOACK_ADMIN:?KEYCLOACK_ADMIN is required}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOACK_ADMIN_PASSWORD:?KEYCLOACK_ADMIN_PASSWORD is required}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${DB_HOST:?DB_HOST is required}:${DB_PORT:-5432}/${DB_NAME:-postgres}?sslmode=verify-full&sslrootcert=/run/certs/supabase-ca.crt
+      KC_DB_SCHEMA: keycloak
+      KC_DB_USERNAME: ${KC_DB_USERNAME:?KC_DB_USERNAME is required}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?KC_DB_PASSWORD is required}
+      KC_DB_POOL_INITIAL_SIZE: '1'
+      KC_DB_POOL_MIN_SIZE: '1'
+      KC_DB_POOL_MAX_SIZE: '5'
+      # Reached only over the Docker network, never through nginx.
+      KC_HTTP_ENABLED: 'true'
+      KC_HOSTNAME_STRICT: 'false'
+      KC_HEALTH_ENABLED: 'true'
+      KC_CACHE: local
+      # Read by the --import-realm placeholders in keycloak/realms/*.json.
+      KEYCLOACK_CUSTOMER_CLIENT_ID: ${KEYCLOACK_CUSTOMER_CLIENT_ID:?KEYCLOACK_CUSTOMER_CLIENT_ID is required}
+      KEYCLOACK_ESTABLISHMENT_CLIENT_ID: ${KEYCLOACK_ESTABLISHMENT_CLIENT_ID:?KEYCLOACK_ESTABLISHMENT_CLIENT_ID is required}
+      KEYCLOACK_SUPER_ADMIN_CLIENT_ID: ${KEYCLOACK_SUPER_ADMIN_CLIENT_ID:?KEYCLOACK_SUPER_ADMIN_CLIENT_ID is required}
+      KEYCLOACK_ADMIN_USER_LOGIN: ${KEYCLOACK_ADMIN_USER_LOGIN:?KEYCLOACK_ADMIN_USER_LOGIN is required}
+      KEYCLOACK_ADMIN_USER_PASSWORD: ${KEYCLOACK_ADMIN_USER_PASSWORD:?KEYCLOACK_ADMIN_USER_PASSWORD is required}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:?SUPER_ADMIN_EMAIL is required}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:?SUPER_ADMIN_PASSWORD is required}
+    volumes:
+      - ./keycloak/realms:/opt/keycloak/data/import:ro
+      - ./certs/supabase-ca.crt:/run/certs/supabase-ca.crt:ro
+    healthcheck:
+      # The image ships without curl or wget.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      # The first boot creates the whole schema over the network.
+      start_period: 300s
+    networks:
+      - edge
+    deploy:
+      resources:
+        limits:
+          memory: 640M
+    <<: *logging
+
+networks:
+  # Has internet egress (Supabase, MongoDB Atlas, Stripe, SMTP, Cloudflare).
+  edge:

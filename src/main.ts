@@ -18,7 +18,9 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter(),
+    // Exactly one trusted hop: the nginx container, which sets X-Forwarded-For
+    // to the real client IP. The per-IP rate limiter depends on this.
+    new FastifyAdapter({ trustProxy: 1 }),
     { rawBody: true },
   );
 
@@ -28,7 +30,7 @@ async function bootstrap() {
 
   await applyGlobalConfigs(app, envConfigService);
 
-  await app.listen(envConfigService.getPort());
+  await app.listen(envConfigService.getPort(), '0.0.0.0');
 }
 
 bootstrap();

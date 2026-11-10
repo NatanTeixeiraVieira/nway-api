@@ -5,6 +5,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 
 const DEFAULT_EXTERNAL_HTTP_TIMEOUT_MS = 5000;
+const DEFAULT_DB_POOL_MAX = 10;
 
 export class EnvConfigNestjsService implements EnvConfigService {
   constructor(private readonly configService: ConfigService) {}
@@ -57,6 +58,22 @@ export class EnvConfigNestjsService implements EnvConfigService {
 
   getDbLogs(): boolean {
     return (this.configService.get<string>('DB_LOGS') as string) === 'true';
+  }
+
+  getDbSsl(): boolean {
+    return this.configService.get<string>('DB_SSL') === 'true';
+  }
+
+  getDbSslCaPath(): string | undefined {
+    return this.configService.get<string>('DB_SSL_CA_PATH') || undefined;
+  }
+
+  getDbPoolMax(): number {
+    const poolMax = Number(this.configService.get<string>('DB_POOL_MAX'));
+
+    return Number.isInteger(poolMax) && poolMax > 0
+      ? poolMax
+      : DEFAULT_DB_POOL_MAX;
   }
 
   getDbUsername(): string {
@@ -159,6 +176,10 @@ export class EnvConfigNestjsService implements EnvConfigService {
 
   getCookiesSecret(): string {
     return this.configService.get<string>('COOKIES_SECRET') as string;
+  }
+
+  getCookiesDomain(): string | undefined {
+    return this.configService.get<string>('COOKIES_DOMAIN') || undefined;
   }
 
   getEstablishmentAccessTokenExpiresIn(): number {

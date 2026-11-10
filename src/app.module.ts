@@ -1,6 +1,6 @@
 import { DeliveryPriceModule } from '@/core/order/delivery-price/infra/delivery-price-module.module';
-import { Providers } from '@/shared/application/constants/providers';
-import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+// import { Providers } from '@/shared/application/constants/providers';
+// import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
 import { AuthGuard } from '@/shared/infra/auth/guards/auth.guard';
 import { DatabaseModule } from '@/shared/infra/database/database.module';
 import { EnvConfigModule } from '@/shared/infra/env-config/env-config.module';
@@ -10,7 +10,7 @@ import { CnpjModule } from '@/shared/infra/services/cnpj/cnpj-service.module';
 import { HttpModule } from '@/shared/infra/services/http/http.module';
 import { MailServiceModule } from '@/shared/infra/services/mail/mail.module';
 import { PostalCodeModule } from '@/shared/infra/services/postal-code/postal-code.module';
-import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
+// import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -74,12 +74,13 @@ import { AppController } from './app.controller';
     DatabaseModule,
     EstablishmentModule,
     EventsModule,
-    RabbitMQModule.forRootAsync({
-      useFactory: (envConfigService: EnvConfigService) => ({
-        uri: envConfigService.getRabbitMQUri(),
-      }),
-      inject: [Providers.ENV_CONFIG_SERVICE],
-    }),
+    // Disabled: nothing publishes to or consumes from the broker yet.
+    // RabbitMQModule.forRootAsync({
+    //   useFactory: (envConfigService: EnvConfigService) => ({
+    //     uri: envConfigService.getRabbitMQUri(),
+    //   }),
+    //   inject: [Providers.ENV_CONFIG_SERVICE],
+    // }),
     CollaboratorModule,
     SuperAdminAuthModule,
     SuperAdminEstablishmentModule,

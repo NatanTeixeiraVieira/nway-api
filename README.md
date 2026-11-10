@@ -101,3 +101,7 @@ src/
 The super-admin profile has no database table and no self-service signup —
 creating one is a manual Keycloak admin-console procedure. See
 [`docs/super-admin-keycloak-setup.md`](./docs/super-admin-keycloak-setup.md).
+
+## Deploy
+
+Pushing to `main` deploys to production. See [`DEPLOY.md`](./DEPLOY.md) for the first-time setup and day-to-day operations.

@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+.cursor
+.vscode
+.env*
+node_modules
+dist
+coverage
+deploy
+*.md
+*.log

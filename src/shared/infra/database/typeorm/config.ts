@@ -1,7 +1,7 @@
 import { EnvConfigService } from '@/shared/application/env-config/env-config.service';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { Client } from 'pg';
-import 'tsconfig-paths/register';
+import { Client, ClientConfig } from 'pg';
 import { DataSourceOptions } from 'typeorm';
 import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 
@@ -11,6 +11,20 @@ type DataSourceOptionsBuilder = (
 
 const moduleName = process.env.npm_config_module || '';
 
+const buildSslOptions = (
+  envConfigService: EnvConfigService,
+): PostgresConnectionOptions['ssl'] => {
+  if (!envConfigService.getDbSsl()) return false;
+
+  const caPath = envConfigService.getDbSslCaPath();
+
+  // Without a CA the connection is still encrypted, but the server's identity
+  // is not verified.
+  return caPath
+    ? { ca: readFileSync(caPath, 'utf8'), rejectUnauthorized: true }
+    : { rejectUnauthorized: false };
+};
+
 async function createSchema(options: PostgresConnectionOptions) {
   const appClient = new Client({
     host: options.host,
@@ -18,6 +32,7 @@ async function createSchema(options: PostgresConnectionOptions) {
     user: options.username,
     password: options.password,
     database: options.database,
+    ssl: options.ssl as ClientConfig['ssl'],
   });
 
   try {
@@ -49,6 +64,7 @@ export async function setupDatabase(options: PostgresConnectionOptions) {
     user: options.username,
     password: options.password,
     database: 'postgres',
+    ssl: options.ssl as ClientConfig['ssl'],
   });
 
   try {
@@ -93,12 +109,14 @@ export const buildDataSourceOptions: DataSourceOptionsBuilder = (
   password: envConfigService.getDbPassword(),
   database: envConfigService.getDbName(),
   schema: envConfigService.getDbSchema(),
+  ssl: buildSslOptions(envConfigService),
   extra: {
-    // uuid-ossp/pg_trgm extensions live in "public"; keep it in the
-    // path so unqualified functions like uuid_generate_v4() resolve
-    // there, while unqualified DDL still lands in the target schema
-    // (first entry).
-    options: `-c search_path=${envConfigService.getDbSchema()},public`,
+    max: envConfigService.getDbPoolMax(),
+    // uuid-ossp/pg_trgm extensions live in "public" locally and in
+    // "extensions" on Supabase; keep both in the path so unqualified functions
+    // like uuid_generate_v4() resolve, while unqualified DDL still lands in
+    // the target schema (first entry).
+    options: `-c search_path=${envConfigService.getDbSchema()},public,extensions`,
   },
   entities: [
     // path.resolve(

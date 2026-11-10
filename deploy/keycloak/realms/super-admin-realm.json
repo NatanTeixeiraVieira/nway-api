@@ -1,0 +1,43 @@
+{
+  "realm": "super-admin",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 600,
+  "ssoSessionIdleTimeout": 86400,
+  "ssoSessionMaxLifespan": 86400,
+  "clientSessionIdleTimeout": 86400,
+  "clientSessionMaxLifespan": 86400,
+  "roles": {
+    "realm": [{ "name": "super-admin" }]
+  },
+  "clients": [
+    {
+      "clientId": "${KEYCLOACK_SUPER_ADMIN_CLIENT_ID}",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "${SUPER_ADMIN_EMAIL}",
+      "email": "${SUPER_ADMIN_EMAIL}",
+      "firstName": "Super",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SUPER_ADMIN_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["super-admin"]
+    }
+  ]
+}
