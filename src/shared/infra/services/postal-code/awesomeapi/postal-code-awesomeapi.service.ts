@@ -36,12 +36,16 @@ export class PostalCodeAwesomeApiService implements PostalCodeService {
     postalCode: string,
   ): Promise<PostalCodeServiceResponse | null> {
     const apiUrl = this.envCofigService.getPostalCodeApiBaseUrl();
+    const apiKey = this.envCofigService.getPostalCodeApiKey();
 
     let data: PostalCodeResponse;
 
     try {
       const response = await this.httpService.get<PostalCodeResponse>(
         `${apiUrl}/${postalCode}`,
+        {
+          headers: apiKey ? { 'x-api-key': apiKey } : undefined,
+        },
       );
       data = response.data;
     } catch (error) {
