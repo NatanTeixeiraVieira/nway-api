@@ -37,6 +37,7 @@ describe('PostalCodeAwesomeApiService unit tests', () => {
       getPostalCodeApiBaseUrl: jest
         .fn()
         .mockReturnValue('https://cep.example.com/json'),
+      getPostalCodeApiKey: jest.fn().mockReturnValue('some-api-key'),
     } as unknown as jest.Mocked<EnvConfigService>;
 
     loggerError = jest.spyOn(Logger.prototype, 'error').mockImplementation();
